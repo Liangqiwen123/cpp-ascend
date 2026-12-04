@@ -1,0 +1,16 @@
+{
+  "name": "cpp-ascend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "从现代 C++、Android NDK 到端侧模型推理优化的交互式学习平台",
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "validate": "node scripts/validate.mjs",
+    "test": "node scripts/validate.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

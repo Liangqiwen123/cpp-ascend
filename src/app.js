@@ -1,0 +1,2096 @@
+import {
+  COMPILERS,
+  DIFFICULTY,
+  FEATURED_CODE,
+  LESSONS,
+  LESSON_MAP,
+  LESSONS_BY_TRACK,
+  SITE,
+  TOTAL_MINUTES,
+  TOTAL_TESTS,
+  TRACKS,
+  getLessonNeighbors,
+  getTrack,
+} from "./data/index.js";
+import { CodeEditor } from "./editor.js";
+import { CompilerServiceError, runCpp, runExercise } from "./compiler.js";
+import { brandMark, icon } from "./icons.js";
+import * as store from "./store.js";
+import {
+  clamp,
+  debounce,
+  escapeHtml,
+  formatDuration,
+  formatMinutes,
+  formatTimeAgo,
+  lineDiff,
+  normalizeOutput,
+  percent,
+} from "./utils.js";
+import { highlightCpp } from "./highlight.js";
+
+const app = document.getElementById("app");
+const toastRoot = document.getElementById("toast-root");
+const modalRoot = document.createElement("div");
+modalRoot.id = "modal-root";
+document.body.append(modalRoot);
+
+const PLAYGROUND_KEY = "__playground__";
+
+const DEFAULT_PLAYGROUND = `#include <iostream>
+#include <vector>
+#include <numeric>
+#include <cmath>
+
+int main() {
+    std::vector<double> logits{1.0, 2.0, 3.0};
+
+    const double max_logit = *std::max_element(logits.begin(), logits.end());
+    std::vector<double> exps(logits.size());
+    double sum = 0.0;
+    for (std::size_t i = 0; i < logits.size(); ++i) {
+        exps[i] = std::exp(logits[i] - max_logit);
+        sum += exps[i];
+    }
+
+    std::cout << "softmax:";
+    std::cout.precision(4);
+    for (double value : exps) {
+        std::cout << ' ' << value / sum;
+    }
+    std::cout << '\\n';
+    return 0;
+}`;
+
+const PLAYGROUND_SAMPLES = [
+  {
+    id: "softmax",
+    name: "stable_softmax.cpp",
+    label: "稳定 Softmax",
+    code: DEFAULT_PLAYGROUND,
+  },
+  {
+    id: "quant",
+    name: "quant_dot.cpp",
+    label: "int8 量化点积",
+    code: `#include <iostream>
+#include <vector>
+#include <cstdint>
+
+int main() {
+    std::vector<int> a{1, 2, 3, 4};
+    std::vector<int> b{10, 20, 30, 40};
+    const int zero_point = 10;
+    const double scale = 0.5;
+
+    std::int32_t acc = 0;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        acc += a[i] * (b[i] - zero_point);
+    }
+
+    std::cout << "acc: " << acc << "\\n";
+    std::cout << "result: " << acc * scale << "\\n";
+    return 0;
+}`,
+  },
+  {
+    id: "parallel",
+    name: "parallel_sum.cpp",
+    label: "四线程归约",
+    code: `#include <iostream>
+#include <thread>
+#include <vector>
+#include <numeric>
+
+int main() {
+    constexpr int N = 100000;
+    constexpr int T = 4;
+    std::vector<long long> partial(T, 0);
+    std::vector<std::thread> workers;
+
+    for (int t = 0; t < T; ++t) {
+        const int begin = t * N / T + 1;
+        const int end = (t + 1) * N / T;
+        workers.emplace_back([&, t, begin, end] {
+            for (int i = begin; i <= end; ++i) {
+                partial[t] += static_cast<long long>(i) * i;
+            }
+        });
+    }
+    for (auto& worker : workers) worker.join();
+
+    std::cout << "sum: "
+              << std::accumulate(partial.begin(), partial.end(), 0LL)
+              << "\\n";
+    return 0;
+}`,
+  },
+  {
+    id: "layout",
+    name: "tensor_layout.cpp",
+    label: "NCHW / NHWC",
+    code: `#include <iostream>
+#include <cstddef>
+
+int main() {
+    const int N = 2, C = 3, H = 4, W = 5;
+    const int n = 1, c = 2, h = 1, w = 3;
+
+    const std::size_t nchw = ((n * C + c) * H + h) * W + w;
+    const std::size_t nhwc = ((n * H + h) * W + w) * C + c;
+
+    std::cout << "nchw: " << nchw << "\\n";
+    std::cout << "nhwc: " << nhwc << "\\n";
+    return 0;
+}`,
+  },
+];
+
+const state = {
+  route: parseRoute(),
+  editor: null,
+  lesson: null,
+  running: false,
+  runToken: 0,
+  online: navigator.onLine,
+  sidebarOpen: false,
+};
+
+applyTheme(store.getTheme());
+ensureHash();
+
+function ensureHash() {
+  if (!window.location.hash) {
+    history.replaceState(null, "", "#/");
+  }
+}
+
+function parseRoute() {
+  const raw = (window.location.hash || "#/").replace(/^#/, "");
+  const path = raw.split("?")[0] || "/";
+  if (path === "/" || path === "") return { name: "home" };
+  if (path === "/path") return { name: "path" };
+  if (path === "/playground") return { name: "playground" };
+  if (path === "/progress") return { name: "progress" };
+  const match = path.match(/^\/learn\/([a-z0-9-]+)$/);
+  if (match && LESSON_MAP.has(match[1])) return { name: "lesson", id: match[1] };
+  return { name: "not-found" };
+}
+
+function completionStats() {
+  const completed = LESSONS.filter((lesson) => store.isCompleted(lesson.id)).length;
+  return { completed, total: LESSONS.length, pct: percent(completed, LESSONS.length) };
+}
+
+function getResumeLesson() {
+  return LESSONS.find((lesson) => !store.isCompleted(lesson.id)) || LESSONS[0];
+}
+
+function trackStats(track) {
+  const lessons = LESSONS_BY_TRACK.get(track.id);
+  const completed = lessons.filter((lesson) => store.isCompleted(lesson.id)).length;
+  return { completed, total: lessons.length, pct: percent(completed, lessons.length) };
+}
+
+function difficultyMeta(level) {
+  return DIFFICULTY[level] || DIFFICULTY[1];
+}
+
+function pad(number) {
+  return String(number).padStart(2, "0");
+}
+
+function renderApp({ preserveScroll = false } = {}) {
+  if (state.editor && state.lesson) {
+    store.saveDraft(state.lesson.id, state.editor.getValue());
+  }
+  state.runToken += 1;
+  state.running = false;
+  state.editor = null;
+  state.lesson = null;
+  document.body.classList.remove("sidebar-open", "modal-open");
+
+  const route = state.route;
+  let content = "";
+  if (route.name === "home" || route.name === "path") content = renderHome();
+  else if (route.name === "lesson") content = renderLessonPage(LESSON_MAP.get(route.id));
+  else if (route.name === "playground") content = renderPlayground();
+  else if (route.name === "progress") content = renderProgress();
+  else content = renderNotFound();
+
+  app.innerHTML = `
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    ${renderHeader()}
+    <main id="main">${content}</main>
+    ${renderFooter()}
+    <div class="reading-progress" id="reading-progress"></div>
+  `;
+
+  updateDocumentTitle();
+  updateReadingProgress();
+
+  if (route.name === "lesson") mountLessonPage();
+  if (route.name === "playground") mountPlayground();
+  if (route.name === "path") {
+    requestAnimationFrame(() => {
+      document.getElementById("curriculum")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  } else if (!preserveScroll) {
+    window.scrollTo(0, 0);
+  }
+
+  requestAnimationFrame(() => {
+    document.getElementById("boot")?.setAttribute("data-ready", "true");
+  });
+}
+
+function updateDocumentTitle() {
+  const route = state.route;
+  if (route.name === "lesson") {
+    const lesson = LESSON_MAP.get(route.id);
+    document.title = `${lesson.title} · C++ Ascend`;
+  } else if (route.name === "playground") {
+    document.title = "自由编译训练场 · C++ Ascend";
+  } else if (route.name === "progress") {
+    document.title = "学习进度 · C++ Ascend";
+  } else {
+    document.title = "C++ Ascend · 从现代 C++ 到端侧推理";
+  }
+}
+
+function renderHeader() {
+  const route = state.route;
+  const active = (name) =>
+    route.name === name || (name === "path" && route.name === "home") ? "is-active" : "";
+  const resume = getResumeLesson();
+  const resumeLabel =
+    completionStats().completed === 0
+      ? "开始学习"
+      : completionStats().completed === LESSONS.length
+        ? "复习第一节"
+        : "继续学习";
+
+  return `
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="#/" class="brand" aria-label="C++ Ascend 首页">
+          ${brandMark(38)}
+          <span class="brand-copy">
+            <span class="brand-word">C++ <b>ASCEND</b></span>
+            <span class="brand-sub">FROM C++ TO EDGE AI</span>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="主导航">
+          <a href="#/path" class="${active("path")}">学习路径</a>
+          <a href="#/playground" class="${active("playground")}">自由编译</a>
+          <a href="#/progress" class="${active("progress")}">学习进度</a>
+        </nav>
+
+        <div class="header-actions">
+          <span class="status-pill ${state.online ? "" : "is-offline"}" id="online-pill" title="在线编译服务状态">
+            <span class="status-dot"></span>
+            <span>${state.online ? "在线沙箱" : "当前离线"}</span>
+          </span>
+          <button class="icon-btn" data-action="toggle-theme" aria-label="切换主题" title="切换主题">
+            ${icon(store.getTheme() === "dark" ? "sun" : "moon", 17)}
+          </button>
+          <a class="icon-btn hide-mobile" href="${SITE.repo}" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库" title="GitHub 仓库">
+            ${icon("github", 17)}
+          </a>
+          <a class="btn btn-primary btn-sm header-cta" href="#/learn/${resume.id}">
+            ${resumeLabel}
+            ${icon("arrow-right", 15)}
+          </a>
+          <button class="icon-btn mobile-menu-btn" data-action="toggle-menu" aria-label="打开菜单" aria-expanded="false">
+            ${icon("menu", 19)}
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-panel" id="mobile-panel">
+        <a href="#/" class="${active("home")}">首页</a>
+        <a href="#/path" class="${active("path")}">学习路径</a>
+        <a href="#/playground" class="${active("playground")}">自由编译</a>
+        <a href="#/progress" class="${active("progress")}">学习进度</a>
+        <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub ${icon("arrow-up-right", 14)}</a>
+        <div class="mobile-panel-foot">
+          <span class="status-pill ${state.online ? "" : "is-offline"}"><span class="status-dot"></span>${state.online ? "在线沙箱可用" : "当前离线"}</span>
+          <a class="btn btn-primary btn-sm" href="#/learn/${resume.id}">${resumeLabel}</a>
+        </div>
+      </div>
+    </header>
+  `;
+}
+
+function renderFooter() {
+  return `
+    <footer class="site-footer">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="#/" class="brand">
+            ${brandMark(34)}
+            <span class="brand-copy">
+              <span class="brand-word">C++ <b>ASCEND</b></span>
+              <span class="brand-sub">LEARN · BUILD · OPTIMIZE</span>
+            </span>
+          </a>
+          <p>从现代 C++ 到 Android NDK，再到端侧模型推理优化。<br />每一关，都能在线写、在线跑、在线对。</p>
+        </div>
+        <div class="footer-column">
+          <span class="footer-title">学习</span>
+          <a href="#/path">学习路径</a>
+          <a href="#/learn/${getResumeLesson().id}">继续学习</a>
+          <a href="#/progress">学习进度</a>
+        </div>
+        <div class="footer-column">
+          <span class="footer-title">工具</span>
+          <a href="#/playground">自由编译训练场</a>
+          <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+          <a href="${SITE.repo}/issues" target="_blank" rel="noopener noreferrer">反馈问题</a>
+        </div>
+        <div class="footer-column">
+          <span class="footer-title">运行环境</span>
+          <span class="footer-muted">GCC 13.2 / Clang 17</span>
+          <span class="footer-muted">C++20 · Wandbox</span>
+          <a href="https://wandbox.org/" target="_blank" rel="noopener noreferrer">编译服务 ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© ${new Date().getFullYear()} C++ Ascend · Built for people who learn by shipping.</span>
+        <span class="footer-local">${icon("lock", 13)} 进度与代码仅保存在你的浏览器</span>
+      </div>
+    </footer>
+  `;
+}
+
+function renderHome() {
+  const stats = completionStats();
+  const resume = getResumeLesson();
+  const nextLesson = LESSONS.find((lesson) => !store.isCompleted(lesson.id)) || LESSONS[0];
+  const codeLines = FEATURED_CODE.split("\n");
+
+  return `
+    <div class="page home-page">
+      <section class="hero">
+        <div class="hero-grid-overlay" aria-hidden="true"></div>
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="live-dot"></span>
+              <span>${LESSONS.length} 个知识点 · ${TOTAL_TESTS} 个自动测试 · 4 条进阶路径</span>
+            </div>
+            <h1>
+              把 C++ 学到<br />
+              <span class="gradient-text">能跑在手机上</span>
+            </h1>
+            <p class="hero-lead">
+              不是另一套语法教程。这里从现代 C++ 的工程习惯出发，穿过性能、JNI 与 NEON，
+              最终落到端侧模型的 int8 推理内核。每个知识点都有真实编译器和可对比的练习结果。
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="#/learn/${resume.id}">
+                ${stats.completed === 0 ? "从第一节开始" : "继续学习"}
+                ${icon("arrow-right", 18)}
+              </a>
+              <a class="btn btn-ghost btn-lg" href="#/path">
+                ${icon("compass", 17)}
+                浏览学习地图
+              </a>
+            </div>
+            <div class="hero-note">
+              ${icon("check-circle", 15)}
+              无需安装环境 · 浏览器内真实编译 · 进度自动保存
+            </div>
+            <div class="hero-metrics">
+              <div class="hero-metric">
+                <strong>${stats.completed}<span>/${LESSONS.length}</span></strong>
+                <small>已完成知识点</small>
+              </div>
+              <div class="hero-metric">
+                <strong>${TOTAL_TESTS}</strong>
+                <small>自动测试用例</small>
+              </div>
+              <div class="hero-metric">
+                <strong>${Math.round(TOTAL_MINUTES / 60)}<span>h</span></strong>
+                <small>完整学习时长</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="在线编译界面示意">
+            <div class="orbit-chip chip-cpp">C++20</div>
+            <div class="orbit-chip chip-ndk">Android NDK</div>
+            <div class="orbit-chip chip-neon">ARM NEON</div>
+            <div class="orbit-chip chip-int8">INT8</div>
+            <div class="terminal-window">
+              <div class="terminal-bar">
+                <span class="window-dots"><i></i><i></i><i></i></span>
+                <span class="terminal-file">quant_kernel.cpp</span>
+                <span class="terminal-lang">C++20</span>
+              </div>
+              <div class="terminal-code">
+                <div class="code-lines">
+                  ${codeLines
+                    .map(
+                      (line, index) => `
+                    <div class="code-line">
+                      <span class="line-no">${String(index + 1).padStart(2, "0")}</span>
+                      <span class="line-code">${highlightCpp(line)}</span>
+                    </div>`,
+                    )
+                    .join("")}
+                </div>
+              </div>
+              <div class="terminal-output">
+                <div class="terminal-output-head">
+                  <span><span class="status-dot"></span> build succeeded</span>
+                  <span>0.42s</span>
+                </div>
+                <div class="terminal-output-code">
+                  <span class="prompt">$</span> ./quant_kernel<br />
+                  <span class="out">acc: 200</span><br />
+                  <span class="out">result: 100.00</span>
+                </div>
+                <div class="terminal-test-row">
+                  <span class="test-passed">${icon("check", 13)} 3 / 3 tests passed</span>
+                  <span class="terminal-pulse"></span>
+                </div>
+              </div>
+            </div>
+            <div class="hero-float-card">
+              <span class="float-icon">${icon("zap", 15)}</span>
+              <span><strong>真实工具链</strong><small>不是伪代码运行器</small></span>
+            </div>
+          </div>
+        </div>
+        <div class="container skill-strip">
+          <span class="skill-strip-label">YOU WILL TOUCH</span>
+          <div class="skill-tags">
+            <span>Modern C++</span><span>RAII</span><span>STL</span><span>Concurrency</span>
+            <span>CMake</span><span>JNI</span><span>NEON</span><span>Quantization</span>
+            <span>GEMM</span><span>Softmax</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section curriculum-section" id="curriculum">
+        <div class="container">
+          <div class="section-heading split-heading">
+            <div>
+              <div class="section-label"><span>01</span> LEARNING PATH</div>
+              <h2>一条从语法到硅片的路径</h2>
+              <p>四个阶段，二十四次刻意练习。每个阶段都不是“看完了”，而是“写对了”。</p>
+            </div>
+            <div class="section-side-note">
+              <span class="big-number">${stats.pct}%</span>
+              <span>你的整体进度</span>
+              <div class="mini-progress"><i style="width:${stats.pct}%"></i></div>
+            </div>
+          </div>
+
+          <div class="track-grid">
+            ${TRACKS.map((track) => renderTrackCard(track)).join("")}
+          </div>
+
+          <div class="path-footer">
+            <div class="path-footer-line"></div>
+            <div class="path-footer-copy">
+              <span class="mono">END STATE</span>
+              <strong>能写、能编译、能定位瓶颈、能解释每一次优化。</strong>
+            </div>
+            <a href="#/learn/${nextLesson.id}" class="text-link">从当前进度继续 ${icon("arrow-right", 15)}</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section loop-section">
+        <div class="container">
+          <div class="section-heading">
+            <div class="section-label"><span>02</span> THE LOOP</div>
+            <h2>学习闭环，不是看完就算</h2>
+            <p>每个知识点都遵循同一个节奏：理解、动手、对照、修正。</p>
+          </div>
+          <div class="loop-grid">
+            <article class="loop-card">
+              <span class="loop-index">01</span>
+              <span class="loop-icon">${icon("book-open", 22)}</span>
+              <h3>读得懂</h3>
+              <p>概念、代码、常见坑点一次讲清。不是 API 速查，而是能迁移到工程里的心智模型。</p>
+              <span class="loop-tag">CONCEPT</span>
+            </article>
+            <article class="loop-card">
+              <span class="loop-index">02</span>
+              <span class="loop-icon">${icon("code", 22)}</span>
+              <h3>写得出</h3>
+              <p>内嵌代码编辑器带语法高亮、自动缩进和快捷键，写完直接交给 GCC / Clang 编译。</p>
+              <span class="loop-tag">PRACTICE</span>
+            </article>
+            <article class="loop-card">
+              <span class="loop-index">03</span>
+              <span class="loop-icon">${icon("diff", 22)}</span>
+              <h3>对得上</h3>
+              <p>提交后逐条运行测试，把预期输出和你的输出并排展开，差异行直接标红标绿。</p>
+              <span class="loop-tag">COMPARE</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section compiler-section">
+        <div class="container">
+          <div class="compiler-band">
+            <div class="compiler-glow" aria-hidden="true"></div>
+            <div class="compiler-copy">
+              <div class="section-label light"><span>03</span> REAL TOOLCHAIN</div>
+              <h2>浏览器里，<br />真的在编译 C++</h2>
+              <p>
+                代码发送到隔离的在线沙箱，由 GCC 13.2 或 Clang 17 以 C++20 标准编译运行。
+                没有“伪执行”，没有预设答案，只有真实的编译器输出。
+              </p>
+              <ul class="check-list">
+                <li>${icon("check", 15)} 标准输入 / 输出与多组测试</li>
+                <li>${icon("check", 15)} 编译错误与运行错误分开呈现</li>
+                <li>${icon("check", 15)} 支持 std::thread 与并行代码</li>
+              </ul>
+              <a class="btn btn-light" href="#/playground">打开自由编译训练场 ${icon("arrow-up-right", 16)}</a>
+            </div>
+            <div class="compiler-demo" aria-hidden="true">
+              <div class="demo-line"><span class="demo-prompt">$</span> g++ -std=c++20 -O3 main.cpp -o main</div>
+              <div class="demo-line"><span class="demo-prompt">$</span> ./main</div>
+              <div class="demo-output">Hello, Ada!<br />Track: core</div>
+              <div class="demo-divider"></div>
+              <div class="demo-result"><span class="test-passed">${icon("check", 13)} compile ok</span><span>0.42s</span></div>
+              <div class="demo-result"><span class="test-passed">${icon("check", 13)} tests passed</span><span>2 / 2</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section final-cta-section">
+        <div class="container">
+          <div class="final-cta">
+            <div class="final-cta-orbit" aria-hidden="true"></div>
+            <span class="section-label centered"><span>04</span> START HERE</span>
+            <h2>下一行 C++，<br /><span class="gradient-text">从第一节开始。</span></h2>
+            <p>如果只记住一件事：理解来自亲手写对，而不是看过。</p>
+            <div class="hero-actions centered">
+              <a class="btn btn-primary btn-lg" href="#/learn/${resume.id}">${stats.completed ? "继续上次的进度" : "进入第 01 关"} ${icon("arrow-right", 17)}</a>
+              <a class="btn btn-ghost btn-lg" href="#/progress">查看进度 ${icon("chart", 16)}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function renderTrackCard(track) {
+  const lessons = LESSONS_BY_TRACK.get(track.id);
+  const stats = trackStats(track);
+  return `
+    <article class="track-card track-${track.id}">
+      <div class="track-top">
+        <div class="track-icon">${icon(track.icon, 24)}</div>
+        <div class="track-code">${track.code}</div>
+        <span class="track-range">${track.range}</span>
+      </div>
+      <h3>${track.title}</h3>
+      <p class="track-tagline">${track.tagline}</p>
+      <p class="track-description">${track.description}</p>
+      <div class="track-progress">
+        <div class="track-progress-head">
+          <span>${stats.completed} / ${stats.total} completed</span>
+          <strong>${stats.pct}%</strong>
+        </div>
+        <div class="progress-track"><i style="width:${stats.pct}%"></i></div>
+      </div>
+      <div class="track-lessons">
+        ${lessons
+          .map((lesson) => {
+            const done = store.isCompleted(lesson.id);
+            return `
+              <a href="#/learn/${lesson.id}" class="track-lesson ${done ? "is-done" : ""}">
+                <span class="lesson-marker">${done ? icon("check", 12) : pad(lesson.order)}</span>
+                <span class="track-lesson-title">${lesson.title}</span>
+                <span class="track-lesson-time">${lesson.minutes}m</span>
+                ${icon("chevron-right", 13, "track-chevron")}
+              </a>
+            `;
+          })
+          .join("")}
+      </div>
+      <div class="track-foot">
+        <span>${formatMinutes(lessons.reduce((sum, l) => sum + l.minutes, 0))}</span>
+        <a href="#/learn/${(lessons.find((l) => !store.isCompleted(l.id)) || lessons[0]).id}" class="text-link">
+          进入阶段 ${icon("arrow-right", 14)}
+        </a>
+      </div>
+    </article>
+  `;
+}
+
+function renderLessonPage(lesson) {
+  const track = getTrack(lesson.trackId);
+  const neighbors = getLessonNeighbors(lesson.id);
+  const stats = completionStats();
+  const completed = store.isCompleted(lesson.id);
+  const diff = difficultyMeta(lesson.difficulty);
+
+  return `
+    <div class="page lesson-page">
+      <div class="lesson-layout container-wide">
+        ${renderLessonSidebar(lesson, stats)}
+        <article class="lesson-article">
+          <header class="lesson-hero">
+            <div class="lesson-mobile-bar">
+              <button class="btn btn-ghost btn-sm" data-action="open-sidebar">
+                ${icon("book", 15)} 课程目录
+              </button>
+              <span>${stats.completed} / ${stats.total} 已完成</span>
+            </div>
+            <div class="lesson-breadcrumb">
+              <a href="#/">首页</a>
+              ${icon("chevron-right", 12)}
+              <a href="#/path">${track.title}</a>
+              ${icon("chevron-right", 12)}
+              <span>Lesson ${pad(lesson.order)}</span>
+            </div>
+            <div class="lesson-kicker">${track.code} · LESSON ${pad(lesson.order)}</div>
+            <h1>${lesson.title}</h1>
+            <p class="lesson-subtitle">${lesson.subtitle}</p>
+            <div class="lesson-meta">
+              <span class="difficulty ${diff.className}"><i></i>${diff.label}</span>
+              <span>${icon("clock", 14)} ${lesson.minutes} 分钟</span>
+              <span>${icon("target", 14)} ${lesson.exercise.tests.length} 个测试</span>
+              <span class="lesson-state ${completed ? "is-done" : ""}" id="lesson-state">
+                ${icon(completed ? "check-circle" : "flag", 14)}
+                ${completed ? "已完成" : "待完成"}
+              </span>
+            </div>
+            <div class="lesson-tags">${lesson.tags.map((tag) => `<span>${tag}</span>`).join("")}</div>
+            <div class="objectives-card">
+              <div class="objectives-icon">${icon("target", 21)}</div>
+              <div>
+                <div class="objectives-eyebrow">AFTER THIS LESSON</div>
+                <h2>学完你将能够</h2>
+                <ul>
+                  ${lesson.objectives.map((item) => `<li>${icon("check", 14)}<span>${item}</span></li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          </header>
+
+          <section class="knowledge-section">
+            <div class="section-label"><span>01</span> CONCEPT</div>
+            <div class="knowledge">
+              ${renderConcepts(lesson)}
+            </div>
+          </section>
+
+          ${renderExercise(lesson, completed)}
+          ${renderLessonPager(neighbors)}
+          <div class="lesson-bottom-note">
+            <span>${icon("info", 14)} 内容是静态的，代码是真实的。遇到不确定的行为，改一行、跑一次。</span>
+            <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">发现错误？去 GitHub 提 issue ${icon("arrow-up-right", 13)}</a>
+          </div>
+        </article>
+      </div>
+      <button class="sidebar-scrim" data-action="close-sidebar" aria-label="关闭课程目录" tabindex="-1"></button>
+    </div>
+  `;
+}
+
+function renderLessonSidebar(lesson, stats) {
+  return `
+    <aside class="lesson-sidebar" id="lesson-sidebar" aria-label="课程目录">
+      <div class="sidebar-sticky">
+        <div class="sidebar-top">
+          <div>
+            <div class="sidebar-eyebrow">COURSE MAP</div>
+            <h2>学习路径</h2>
+          </div>
+          <button class="icon-btn sidebar-close" data-action="close-sidebar" aria-label="关闭课程目录">${icon("close", 18)}</button>
+        </div>
+        <div class="sidebar-progress">
+          <div class="sidebar-ring" style="--p:${stats.pct}%">
+            <span>${stats.pct}%</span>
+          </div>
+          <div class="sidebar-progress-copy">
+            <strong>${stats.completed} / ${stats.total}</strong>
+            <span>知识点已完成</span>
+            <a href="#/progress">查看完整进度 ${icon("chevron-right", 11)}</a>
+          </div>
+        </div>
+        <nav class="lesson-nav">
+          ${TRACKS.map((track) => {
+            const lessons = LESSONS_BY_TRACK.get(track.id);
+            const trackDone = lessons.every((item) => store.isCompleted(item.id));
+            return `
+              <div class="lesson-nav-group">
+                <div class="lesson-nav-heading">
+                  <span class="nav-track-dot track-${track.id}"></span>
+                  <span>${track.title}</span>
+                  ${trackDone ? icon("check-circle", 13) : ""}
+                </div>
+                ${lessons
+                  .map((item) => {
+                    const done = store.isCompleted(item.id);
+                    const current = item.id === lesson.id;
+                    return `
+                      <a href="#/learn/${item.id}" class="lesson-nav-item ${done ? "is-done" : ""} ${current ? "is-current" : ""}" ${current ? 'aria-current="page"' : ""}>
+                        <span class="nav-marker">${done ? icon("check", 11) : pad(item.order)}</span>
+                        <span class="nav-title">${item.title}</span>
+                      </a>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            `;
+          }).join("")}
+        </nav>
+        <a class="sidebar-back" href="#/path">${icon("arrow-left", 14)} 返回学习地图</a>
+      </div>
+    </aside>
+  `;
+}
+
+function renderConcepts(lesson) {
+  let codeIndex = 0;
+  return lesson.concepts
+    .map((block) => {
+      if (block.type === "p") return `<p class="concept-paragraph">${block.text}</p>`;
+      if (block.type === "h") return `<h2 class="concept-heading">${icon("chevron-right", 17)}${block.text}</h2>`;
+      if (block.type === "code") {
+        codeIndex += 1;
+        const id = `code-block-${lesson.id}-${codeIndex}`;
+        return `
+          <div class="content-code">
+            <div class="content-code-head">
+              <span class="content-code-title">${icon("code", 14)} ${block.title || "C++"}</span>
+              <div class="content-code-actions">
+                <span class="content-code-lang">${block.language || "C++"}</span>
+                <button class="copy-btn" data-action="copy-code" data-target="${id}" aria-label="复制代码">${icon("copy", 13)}<span>复制</span></button>
+              </div>
+            </div>
+            <pre class="content-code-body" id="${id}"><code>${highlightCpp(block.code)}</code></pre>
+          </div>
+        `;
+      }
+      if (block.type === "callout") {
+        const icons = { tip: "lightbulb", warn: "alert", danger: "alert" };
+        return `
+          <div class="callout ${block.tone || "tip"}">
+            <div class="callout-icon">${icon(icons[block.tone] || "info", 19)}</div>
+            <div>
+              <strong>${block.title}</strong>
+              <p>${block.text}</p>
+            </div>
+          </div>
+        `;
+      }
+      if (block.type === "list") {
+        return `<ul class="concept-list">${block.items.map((item) => `<li>${icon("check", 14)}<span>${item}</span></li>`).join("")}</ul>`;
+      }
+      if (block.type === "table") {
+        return `
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${block.headers.map((header) => `<th>${header}</th>`).join("")}</tr></thead>
+              <tbody>
+                ${block.rows
+                  .map((row) => `<tr>${row.map((cell, index) => `<td ${index === 0 ? 'class="table-key"' : ""}>${cell}</td>`).join("")}</tr>`)
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      if (block.type === "pipeline") {
+        return `
+          <div class="pipeline">
+            ${block.items
+              .map(
+                (item) => `
+              <div class="pipeline-step">
+                <span class="pipeline-key">${item.key}</span>
+                <strong>${item.title}</strong>
+                <p>${item.text}</p>
+              </div>`,
+              )
+              .join("")}
+          </div>
+        `;
+      }
+      return "";
+    })
+    .join("");
+}
+
+function renderExercise(lesson, completed) {
+  const exercise = lesson.exercise;
+  return `
+    <section class="exercise-section" id="practice">
+      <div class="section-label"><span>02</span> PRACTICE</div>
+      <div class="exercise-heading">
+        <div>
+          <div class="exercise-kicker">LAB ${pad(lesson.order)} <span class="exercise-state ${completed ? "is-done" : ""}" id="exercise-state">${completed ? "已通过" : "待完成"}</span></div>
+          <h2>${exercise.title}</h2>
+          <p>${exercise.brief}</p>
+        </div>
+        <div class="exercise-facts">
+          <span>${icon("clock", 14)} ${lesson.minutes} min</span>
+          <span>${icon("target", 14)} ${exercise.tests.length} tests</span>
+          <span>${icon("code", 14)} C++20</span>
+        </div>
+      </div>
+
+      <div class="requirements-card">
+        <div class="requirements-head">
+          <span class="requirements-icon">${icon("flag", 17)}</span>
+          <div><strong>任务要求</strong><span>把每条都落实，测试会验证行为而不是实现</span></div>
+        </div>
+        <ol>
+          ${exercise.requirements.map((item) => `<li><span>${item}</span></li>`).join("")}
+        </ol>
+      </div>
+
+      <div class="workspace">
+        <div class="workspace-top">
+          <div class="file-tab">
+            <span class="file-dot"></span>
+            <span>main.cpp</span>
+            <span class="file-state">editable</span>
+          </div>
+          <div class="workspace-tools">
+            <label class="compiler-select">
+              ${icon("cpu", 14)}
+              <select id="compiler-select" aria-label="选择编译器">
+                ${COMPILERS.map((compiler) => `<option value="${compiler.id}" ${store.getCompiler() === compiler.id ? "selected" : ""}>${compiler.label}</option>`).join("")}
+              </select>
+            </label>
+            <button class="tool-btn" data-action="copy-editor" aria-label="复制当前代码">${icon("copy", 14)}<span>复制</span></button>
+            <button class="tool-btn" data-action="reset-code" aria-label="重置为初始代码">${icon("rotate", 14)}<span>重置</span></button>
+          </div>
+        </div>
+
+        <div class="editor-mount lesson-editor" id="editor-mount"></div>
+
+        <div class="workspace-bottom">
+          <div class="workspace-actions">
+            <button class="btn btn-ghost" id="run-button" data-action="run-code">
+              ${icon("play", 15)} 运行示例
+            </button>
+            <button class="btn btn-primary" id="submit-button" data-action="submit-code">
+              ${icon("check", 16)} 提交测试
+            </button>
+          </div>
+          <div class="run-indicator" id="run-status"><span class="status-dot"></span> 就绪 · Ctrl/⌘ + Enter 运行</div>
+        </div>
+      </div>
+
+      <div class="exercise-tools">
+        <details class="hint-card">
+          <summary>${icon("lightbulb", 16)} 卡住了？展开思路提示 <span class="hint-plus">+</span></summary>
+          <p>${exercise.hint}</p>
+        </details>
+        <button class="text-button" data-action="open-solution">${icon("book-open", 15)} 查看参考实现</button>
+      </div>
+
+      <div id="completion-slot">${completed ? completionBanner(lesson) : ""}</div>
+
+      <section class="console-card" id="console-card">
+        <div class="console-head">
+          <div class="console-title">${icon("terminal", 15)} CONSOLE <span class="console-live" id="console-live"></span></div>
+          <div class="console-meta" id="console-meta">等待运行</div>
+          <button class="console-copy" data-action="copy-console" aria-label="复制控制台输出">${icon("copy", 14)}</button>
+        </div>
+        <pre class="console-output is-idle" id="console-output">点击「运行示例」执行第一组输入，或点击「提交测试」跑完全部用例。</pre>
+      </section>
+
+      <section class="test-results" id="test-results">
+        <div class="results-head">
+          <div>
+            <div class="section-label"><span>03</span> RESULT COMPARISON</div>
+            <h2>测试结果对比</h2>
+          </div>
+          <div class="result-summary" id="result-summary">尚未提交</div>
+        </div>
+        <div class="test-list" id="test-list">
+          ${exercise.tests
+            .map(
+              (test, index) => `
+            <div class="test-pending" data-test-index="${index}">
+              <span class="test-pending-index">TEST ${pad(index + 1)}</span>
+              <span class="test-pending-name">${test.name}</span>
+              <span class="test-pending-state">待运行</span>
+            </div>`,
+            )
+            .join("")}
+        </div>
+      </section>
+    </section>
+  `;
+}
+
+function completionBanner(lesson) {
+  const neighbors = getLessonNeighbors(lesson.id);
+  return `
+    <div class="completion-banner">
+      <div class="completion-icon">${icon("trophy", 23)}</div>
+      <div class="completion-copy">
+        <strong>本关通过 · 继续保持</strong>
+        <p>${lesson.exercise.success}</p>
+      </div>
+      ${
+        neighbors.next
+          ? `<a class="btn btn-primary btn-sm" href="#/learn/${neighbors.next.id}">下一节 ${icon("arrow-right", 14)}</a>`
+          : `<a class="btn btn-primary btn-sm" href="#/progress">查看学习报告 ${icon("chart", 14)}</a>`
+      }
+    </div>
+  `;
+}
+
+function renderLessonPager({ previous, next }) {
+  return `
+    <nav class="lesson-pager" aria-label="课程翻页">
+      ${
+        previous
+          ? `<a class="pager-card previous" href="#/learn/${previous.id}">
+              <span class="pager-label">${icon("arrow-left", 13)} PREVIOUS</span>
+              <strong>${previous.title}</strong>
+              <small>${getTrack(previous.trackId).title}</small>
+            </a>`
+          : `<a class="pager-card previous" href="#/path">
+              <span class="pager-label">${icon("arrow-left", 13)} BACK TO</span>
+              <strong>学习地图</strong>
+              <small>选择任意阶段</small>
+            </a>`
+      }
+      ${
+        next
+          ? `<a class="pager-card next" href="#/learn/${next.id}">
+              <span class="pager-label">NEXT ${icon("arrow-right", 13)}</span>
+              <strong>${next.title}</strong>
+              <small>${getTrack(next.trackId).title}</small>
+            </a>`
+          : `<a class="pager-card next" href="#/progress">
+              <span class="pager-label">FINISH ${icon("arrow-right", 13)}</span>
+              <strong>查看学习报告</strong>
+              <small>你已经走到最后</small>
+            </a>`
+      }
+    </nav>
+  `;
+}
+
+function renderPlayground() {
+  const code = store.getDraft(PLAYGROUND_KEY) || DEFAULT_PLAYGROUND;
+  return `
+    <div class="page playground-page">
+      <section class="compact-hero">
+        <div class="container">
+          <div class="section-label"><span>OPEN LAB</span> FREE COMPILE</div>
+          <h1>自由编译训练场</h1>
+          <p>不受课程限制。写任何 C++20 代码，交给真实的 GCC 或 Clang 编译运行。草稿会自动保存在本地。</p>
+        </div>
+      </section>
+
+      <div class="container playground-container">
+        <div class="playground-layout">
+          <div class="playground-main">
+            <div class="workspace playground-workspace">
+              <div class="workspace-top">
+                <div class="file-tab">
+                  <span class="file-dot"></span>
+                  <span id="playground-file">playground.cpp</span>
+                  <span class="file-state">scratch</span>
+                </div>
+                <div class="workspace-tools">
+                  <label class="compiler-select">
+                    ${icon("cpu", 14)}
+                    <select id="playground-compiler" aria-label="选择编译器">
+                      ${COMPILERS.map((compiler) => `<option value="${compiler.id}" ${store.getCompiler() === compiler.id ? "selected" : ""}>${compiler.label}</option>`).join("")}
+                    </select>
+                  </label>
+                  <button class="tool-btn" data-action="copy-editor" aria-label="复制代码">${icon("copy", 14)}<span>复制</span></button>
+                  <button class="tool-btn" data-action="reset-playground" aria-label="恢复示例">${icon("rotate", 14)}<span>重置</span></button>
+                </div>
+              </div>
+              <div class="editor-mount playground-editor" id="playground-editor"></div>
+              <div class="workspace-bottom">
+                <div class="workspace-actions">
+                  <button class="btn btn-primary" id="playground-run" data-action="run-playground">
+                    ${icon("play", 15)} 编译并运行
+                  </button>
+                  <span class="run-indicator" id="playground-status"><span class="status-dot"></span> 就绪</span>
+                </div>
+                <span class="workspace-shortcut">${icon("keyboard", 14)} Ctrl/⌘ + Enter</span>
+              </div>
+            </div>
+
+            <div class="sample-row">
+              <span class="sample-label">LOAD A SAMPLE</span>
+              ${PLAYGROUND_SAMPLES.map(
+                (sample) => `<button class="sample-chip" data-action="load-sample" data-sample="${sample.id}">${sample.label}</button>`,
+              ).join("")}
+            </div>
+
+            <div class="playground-tip">
+              ${icon("info", 16)}
+              <span>公共沙箱有速率限制。遇到 429 时等待几十秒再试；不要提交敏感代码。</span>
+            </div>
+          </div>
+
+          <aside class="playground-side">
+            <div class="side-panel">
+              <div class="side-panel-head">
+                <span>${icon("terminal", 15)} STDIN</span>
+                <span class="side-hint">标准输入</span>
+              </div>
+              <textarea id="playground-stdin" class="stdin-input" spellcheck="false" placeholder="输入会传给 std::cin..."></textarea>
+            </div>
+
+            <div class="side-panel output-panel">
+              <div class="side-panel-head">
+                <span>${icon("play", 14)} OUTPUT</span>
+                <span class="side-hint" id="playground-output-meta">等待运行</span>
+              </div>
+              <pre class="playground-output is-idle" id="playground-output">点击「编译并运行」后，程序输出会显示在这里。</pre>
+            </div>
+
+            <div class="sandbox-note">
+              <div class="sandbox-note-icon">${icon("wifi", 17)}</div>
+              <div>
+                <strong>真实远程工具链</strong>
+                <p>GCC 13.2 / Clang 17 · C++20 · 沙箱执行。网络不可用时无法编译，但代码不会丢失。</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderProgress() {
+  const stats = completionStats();
+  const userStats = store.getState().stats;
+  const dates = store.getCompletionDates()
+    .map((item) => ({ ...item, lesson: LESSON_MAP.get(item.id) }))
+    .filter((item) => item.lesson);
+  const trackCompletion = TRACKS.map((track) => ({ track, ...trackStats(track) }));
+  const badges = buildBadges();
+  const resume = getResumeLesson();
+
+  return `
+    <div class="page progress-page">
+      <section class="progress-hero">
+        <div class="container">
+          <div class="progress-hero-grid">
+            <div>
+              <div class="section-label"><span>YOUR REPORT</span> LEARNING PROGRESS</div>
+              <h1>${stats.completed === 0 ? "从第一个知识点开始" : stats.completed === stats.total ? "整条路径，已经走完" : "进度不是数字，是已经写过的代码"}</h1>
+              <p>
+                ${
+                  stats.completed === 0
+                    ? "完成任意一节练习后，这里会出现你的能力地图、连续完成记录与阶段徽章。"
+                    : `你已经完成 ${stats.completed} 个知识点，覆盖 ${trackCompletion.filter((item) => item.completed > 0).length} 个阶段。保持这个节奏。`
+                }
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="#/learn/${resume.id}">
+                  ${stats.completed === 0 ? "开始第 01 关" : "继续学习"} ${icon("arrow-right", 16)}
+                </a>
+                <a class="btn btn-ghost" href="#/path">${icon("compass", 16)} 查看地图</a>
+              </div>
+            </div>
+            <div class="progress-ring-wrap">
+              <div class="big-ring" style="--p:${stats.pct}%">
+                <div class="big-ring-inner">
+                  <strong>${stats.pct}<span>%</span></strong>
+                  <small>${stats.completed} / ${stats.total} 完成</small>
+                </div>
+              </div>
+              <div class="ring-caption">${icon("zap", 14)} ${stats.total - stats.completed === 0 ? "全部完成" : `还剩 ${stats.total - stats.completed} 个知识点`}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="container progress-content">
+        <section class="stat-grid">
+          <div class="stat-card"><span class="stat-label">COMPLETED</span><strong>${stats.completed}<small> / ${stats.total}</small></strong><span>知识点</span></div>
+          <div class="stat-card"><span class="stat-label">TESTS PASSED</span><strong>${userStats.passedTests}<small> / ${userStats.totalTests || TOTAL_TESTS}</small></strong><span>累计通过测试</span></div>
+          <div class="stat-card"><span class="stat-label">SUBMISSIONS</span><strong>${userStats.submissions}</strong><span>提交次数</span></div>
+          <div class="stat-card"><span class="stat-label">RUNS</span><strong>${userStats.runs}</strong><span>编译运行</span></div>
+        </section>
+
+        <section class="progress-section">
+          <div class="section-heading split-heading compact">
+            <div>
+              <div class="section-label"><span>01</span> STAGE BREAKDOWN</div>
+              <h2>阶段完成度</h2>
+            </div>
+            <span class="mono muted-text">${formatMinutes(TOTAL_MINUTES)} TOTAL</span>
+          </div>
+          <div class="stage-progress-grid">
+            ${trackCompletion
+              .map(
+                ({ track, completed, total, pct }) => `
+              <article class="stage-progress-card track-${track.id}">
+                <div class="stage-progress-top">
+                  <span class="stage-icon">${icon(track.icon, 20)}</span>
+                  <div class="stage-title"><strong>${track.title}</strong><span>${track.code} · ${track.range}</span></div>
+                  <span class="stage-percent">${pct}%</span>
+                </div>
+                <div class="progress-track"><i style="width:${pct}%"></i></div>
+                <div class="stage-progress-foot"><span>${completed} / ${total} 完成</span><span>${track.outcome}</span></div>
+              </article>`,
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <section class="progress-section">
+          <div class="section-heading split-heading compact">
+            <div>
+              <div class="section-label"><span>02</span> ACHIEVEMENTS</div>
+              <h2>成就徽章</h2>
+            </div>
+            <span class="mono muted-text">${badges.filter((badge) => badge.unlocked).length} / ${badges.length} UNLOCKED</span>
+          </div>
+          <div class="badge-grid">
+            ${badges
+              .map(
+                (badge) => `
+              <article class="badge-card ${badge.unlocked ? "is-unlocked" : "is-locked"}">
+                <div class="badge-icon">${icon(badge.icon, 21)}</div>
+                <div class="badge-copy"><strong>${badge.title}</strong><span>${badge.description}</span></div>
+                <span class="badge-state">${badge.unlocked ? icon("check-circle", 14) : icon("lock", 13)}</span>
+              </article>`,
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <section class="progress-section">
+          <div class="section-heading split-heading compact">
+            <div>
+              <div class="section-label"><span>03</span> RECENT ACTIVITY</div>
+              <h2>最近完成</h2>
+            </div>
+            ${dates.length ? `<a class="text-link" href="#/learn/${resume.id}">继续下一节 ${icon("arrow-right", 14)}</a>` : ""}
+          </div>
+          ${
+            dates.length
+              ? `<div class="recent-list">
+                ${dates
+                  .slice(0, 6)
+                  .map(
+                    ({ lesson, at }) => `
+                  <a href="#/learn/${lesson.id}" class="recent-item">
+                    <span class="recent-check">${icon("check", 13)}</span>
+                    <span class="recent-title"><strong>${lesson.title}</strong><small>${getTrack(lesson.trackId).title} · Lesson ${pad(lesson.order)}</small></span>
+                    <span class="recent-time">${formatTimeAgo(at)}</span>
+                    ${icon("chevron-right", 14)}
+                  </a>`,
+                  )
+                  .join("")}
+              </div>`
+              : `<div class="empty-state">
+                  <div class="empty-icon">${icon("chart", 23)}</div>
+                  <strong>还没有完成记录</strong>
+                  <p>做对第一节的两道测试，这里就会点亮第一枚徽章。</p>
+                  <a class="btn btn-primary btn-sm" href="#/learn/${resume.id}">去做第一题 ${icon("arrow-right", 14)}</a>
+                </div>`
+          }
+        </section>
+
+        <section class="progress-actions">
+          <div>
+            <strong>你的数据，归你所有</strong>
+            <p>进度只保存在浏览器 localStorage。换设备不会自动同步，可以导出 JSON 备份。</p>
+          </div>
+          <div class="progress-action-buttons">
+            <button class="btn btn-ghost btn-sm" data-action="export-progress">${icon("download", 15)} 导出进度</button>
+            <button class="btn btn-danger-ghost btn-sm" data-action="reset-progress">${icon("trash", 15)} 清空进度</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  `;
+}
+
+function buildBadges() {
+  const stats = completionStats();
+  const modern = trackStats(TRACKS[1]);
+  const android = trackStats(TRACKS[2]);
+  const inference = trackStats(TRACKS[3]);
+  return [
+    { icon: "flag", title: "第一步", description: "完成任意 1 个知识点", unlocked: stats.completed >= 1 },
+    { icon: "zap", title: "热身完毕", description: "完成 6 个知识点", unlocked: stats.completed >= 6 },
+    { icon: "layers", title: "现代 C++ 工程师", description: "完成 MODERN 阶段", unlocked: modern.pct === 100 },
+    { icon: "smartphone", title: "Native 构建者", description: "完成 ANDROID 阶段", unlocked: android.pct === 100 },
+    { icon: "cpu", title: "端侧优化师", description: "完成 EDGE AI 阶段", unlocked: inference.pct === 100 },
+    { icon: "trophy", title: "全栈通关", description: "完成全部 24 个知识点", unlocked: stats.completed === stats.total },
+  ];
+}
+
+function renderNotFound() {
+  return `
+    <div class="page not-found">
+      <div class="container">
+        <span class="mono">ERROR 404</span>
+        <h1>这条路径还不存在。</h1>
+        <p>可能是链接写错了，也可能这一关还没被编译出来。</p>
+        <a class="btn btn-primary" href="#/">${icon("arrow-left", 15)} 回到首页</a>
+      </div>
+    </div>
+  `;
+}
+
+function mountLessonPage() {
+  const lesson = LESSON_MAP.get(state.route.id);
+  state.lesson = lesson;
+  const mount = document.getElementById("editor-mount");
+  if (!mount) return;
+  const initialCode = store.getDraft(lesson.id) ?? lesson.exercise.starter;
+  const persistCode = debounce((value) => store.saveDraft(lesson.id, value), 220);
+  state.editor = new CodeEditor(mount, {
+    value: initialCode,
+    label: `${lesson.title} 代码编辑器`,
+    onChange: persistCode,
+    onRun: () => executeLessonRun(),
+  });
+}
+
+function mountPlayground() {
+  const mount = document.getElementById("playground-editor");
+  if (!mount) return;
+  const code = store.getDraft(PLAYGROUND_KEY) || DEFAULT_PLAYGROUND;
+  state.editor = new CodeEditor(mount, {
+    value: code,
+    label: "自由编译代码编辑器",
+    onChange: debounce((value) => store.saveDraft(PLAYGROUND_KEY, value), 220),
+    onRun: () => executePlaygroundRun(),
+  });
+}
+
+function setLessonBusy(busy, mode = "run") {
+  const runButton = document.getElementById("run-button");
+  const submitButton = document.getElementById("submit-button");
+  const status = document.getElementById("run-status");
+  if (!runButton || !submitButton) return;
+  runButton.disabled = busy;
+  submitButton.disabled = busy;
+  if (busy) {
+    if (mode === "submit") {
+      submitButton.innerHTML = `${icon("loader", 15, "spin")} 正在跑测试`;
+      runButton.innerHTML = `${icon("play", 15)} 运行示例`;
+    } else {
+      runButton.innerHTML = `${icon("loader", 15, "spin")} 编译中`;
+      submitButton.innerHTML = `${icon("check", 16)} 提交测试`;
+    }
+    if (status) status.innerHTML = `<span class="status-dot is-busy"></span> ${mode === "submit" ? "正在逐条编译并运行测试..." : "正在请求远程编译器..."}`;
+  } else {
+    runButton.innerHTML = `${icon("play", 15)} 运行示例`;
+    submitButton.innerHTML = `${icon("check", 16)} 提交测试`;
+    if (status) status.innerHTML = `<span class="status-dot"></span> 就绪 · Ctrl/⌘ + Enter 运行`;
+  }
+}
+
+function setPlaygroundBusy(busy) {
+  const button = document.getElementById("playground-run");
+  const status = document.getElementById("playground-status");
+  if (!button) return;
+  button.disabled = busy;
+  button.innerHTML = busy ? `${icon("loader", 15, "spin")} 正在编译` : `${icon("play", 15)} 编译并运行`;
+  if (status) status.innerHTML = `<span class="status-dot ${busy ? "is-busy" : ""}"></span> ${busy ? "远程沙箱执行中..." : "就绪"}`;
+}
+
+async function executeLessonRun() {
+  if (state.running || !state.editor || !state.lesson) return;
+  const lesson = state.lesson;
+  const code = state.editor.getValue();
+  if (!code.trim()) {
+    showToast("代码是空的，先写点什么。", "error");
+    return;
+  }
+  state.running = true;
+  const token = ++state.runToken;
+  setLessonBusy(true, "run");
+  setConsoleLoading("正在编译并运行第一组输入...");
+
+  try {
+    const result = await runCpp({
+      code,
+      stdin: lesson.exercise.tests[0]?.stdin || "",
+      compiler: store.getCompiler(),
+    });
+    if (token !== state.runToken || state.route.name !== "lesson") return;
+    store.recordRun();
+    renderConsoleResult(result, lesson);
+    if (result.compileError) {
+      setRunStatus("编译失败，查看 Console", "error");
+    } else if (result.status !== 0) {
+      setRunStatus(`程序异常退出 (${result.status})`, "error");
+    } else {
+      setRunStatus(`运行完成 · ${formatDuration(result.duration)}`, "ok");
+      showToast("程序运行完成。", "success", 2200);
+    }
+  } catch (error) {
+    if (token !== state.runToken) return;
+    renderConsoleError(error);
+    setRunStatus(error instanceof CompilerServiceError ? error.message : "运行失败", "error");
+    showToast(error.message || "在线编译失败，请稍后重试。", "error");
+  } finally {
+    if (token === state.runToken) {
+      state.running = false;
+      setLessonBusy(false);
+    }
+  }
+}
+
+async function executeLessonSubmit() {
+  if (state.running || !state.editor || !state.lesson) return;
+  const lesson = state.lesson;
+  const code = state.editor.getValue();
+  if (!code.trim()) {
+    showToast("代码是空的，先写点什么。", "error");
+    return;
+  }
+
+  store.saveDraft(lesson.id, code);
+  state.running = true;
+  const token = ++state.runToken;
+  const wasCompleted = store.isCompleted(lesson.id);
+  setLessonBusy(true, "submit");
+  renderTestSkeleton(lesson.exercise.tests);
+
+  try {
+    const suite = await runExercise({
+      lesson,
+      code,
+      compiler: store.getCompiler(),
+      onTestStart: (index, test) => {
+        if (token !== state.runToken) return;
+        updateTestSkeleton(index, "running", `正在编译 TEST ${pad(index + 1)}`);
+        setRunStatus(`正在运行 TEST ${index + 1}/${lesson.exercise.tests.length} · ${test.name}`, "busy");
+        const summary = document.getElementById("result-summary");
+        if (summary) summary.textContent = `运行中 · ${index + 1}/${lesson.exercise.tests.length}`;
+      },
+      onProgress: (result, index, total) => {
+        if (token !== state.runToken) return;
+        if (result.status === "passed") updateTestSkeleton(index, "passed", "PASS");
+        else if (result.status === "failed") updateTestSkeleton(index, "failed", "FAIL");
+        else if (result.status === "compile-error") updateTestSkeleton(index, "failed", "编译失败");
+        else if (result.status === "skipped") updateTestSkeleton(index, "skipped", "跳过");
+        else updateTestSkeleton(index, "failed", "错误");
+        const summary = document.getElementById("result-summary");
+        if (summary) summary.textContent = `运行中 · ${index + 1}/${total}`;
+      },
+    });
+
+    if (token !== state.runToken || state.route.name !== "lesson") return;
+    store.recordSubmission(suite.total, suite.passed);
+    renderTestResults(suite, lesson);
+    if (suite.allPassed) {
+      setRunStatus(`全部通过 · ${suite.passed}/${suite.total}`, "ok");
+      if (!wasCompleted) {
+        store.markCompleted(lesson.id);
+        celebrate();
+        showToast("全部测试通过，知识点已标记完成！", "success", 3800);
+      } else {
+        showToast("再次全部通过，手感还在。", "success", 2600);
+      }
+      updateLessonCompletionUI(lesson, !wasCompleted);
+      renderSubmitConsole(suite);
+    } else if (suite.compileFailure) {
+      setRunStatus("编译失败，先修复错误再提交", "error");
+      renderSubmitConsole(suite);
+      showToast("代码没有编译通过，查看 Console 的编译器输出。", "error");
+    } else {
+      setRunStatus(`测试完成 · ${suite.passed}/${suite.total} 通过`, "error");
+      renderSubmitConsole(suite);
+      showToast(`${suite.passed}/${suite.total} 通过，按差异修正后再试。`, "error");
+    }
+    requestAnimationFrame(() => {
+      document.getElementById("test-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  } catch (error) {
+    if (token !== state.runToken) return;
+    renderConsoleError(error);
+    setRunStatus(error.message || "测试运行失败", "error");
+    renderTestFailureMessage(error);
+    showToast(error.message || "在线编译失败，请稍后重试。", "error");
+  } finally {
+    if (token === state.runToken) {
+      state.running = false;
+      setLessonBusy(false);
+    }
+  }
+}
+
+async function executePlaygroundRun() {
+  if (!state.editor || state.route.name !== "playground") return;
+  const button = document.getElementById("playground-run");
+  if (button?.disabled) return;
+  const code = state.editor.getValue();
+  const stdin = document.getElementById("playground-stdin")?.value || "";
+  if (!code.trim()) {
+    showToast("代码是空的，先写点什么。", "error");
+    return;
+  }
+  store.saveDraft(PLAYGROUND_KEY, code);
+  setPlaygroundBusy(true);
+  const output = document.getElementById("playground-output");
+  const meta = document.getElementById("playground-output-meta");
+  if (output) {
+    output.className = "playground-output";
+    output.textContent = "正在请求远程编译器...";
+  }
+  if (meta) meta.textContent = "运行中";
+
+  try {
+    const result = await runCpp({ code, stdin, compiler: store.getCompiler() });
+    if (state.route.name !== "playground") return;
+    store.recordRun();
+    if (meta) meta.textContent = `${formatDuration(result.duration)} · ${compilerLabel()}`;
+    if (output) {
+      output.className = "playground-output";
+      if (result.compileError) {
+        output.classList.add("is-error");
+        output.textContent = result.compileError;
+      } else if (result.status !== 0) {
+        output.classList.add("is-error");
+        output.textContent = `${result.stdout}${result.stderr ? `\n${result.stderr}` : ""}\n[进程退出码 ${result.status}${result.signal ? `, signal ${result.signal}` : ""}]`;
+      } else {
+        output.textContent = result.stdout || "(程序没有输出)";
+        if (result.stderr) {
+          output.textContent += `\n\n[stderr]\n${result.stderr}`;
+        }
+      }
+    }
+    showToast(result.status === 0 && !result.compileError ? "运行完成。" : "运行结束，查看输出。", result.status === 0 && !result.compileError ? "success" : "error", 2200);
+  } catch (error) {
+    if (state.route.name !== "playground") return;
+    if (meta) meta.textContent = "失败";
+    if (output) {
+      output.className = "playground-output is-error";
+      output.textContent = error.message || "编译失败";
+    }
+    showToast(error.message || "在线编译失败，请稍后重试。", "error");
+  } finally {
+    if (state.route.name === "playground") setPlaygroundBusy(false);
+  }
+}
+
+function setRunStatus(text, tone = "idle") {
+  const status = document.getElementById("run-status");
+  if (!status) return;
+  const dotClass =
+    tone === "error" ? "is-error" : tone === "ok" ? "is-ok" : tone === "busy" ? "is-busy" : "";
+  status.innerHTML = `<span class="status-dot ${dotClass}"></span> ${escapeHtml(text)}`;
+}
+
+function compilerLabel() {
+  return COMPILERS.find((compiler) => compiler.id === store.getCompiler())?.label || "GCC 13.2";
+}
+
+function setConsoleLoading(message) {
+  const output = document.getElementById("console-output");
+  const meta = document.getElementById("console-meta");
+  const live = document.getElementById("console-live");
+  if (output) {
+    output.className = "console-output is-loading";
+    output.textContent = message;
+  }
+  if (meta) meta.textContent = "编译中";
+  if (live) live.className = "console-live is-on";
+}
+
+function renderConsoleResult(result, lesson) {
+  const output = document.getElementById("console-output");
+  const meta = document.getElementById("console-meta");
+  const live = document.getElementById("console-live");
+  if (!output) return;
+  if (meta) meta.textContent = `${formatDuration(result.duration)} · ${compilerLabel()} · TEST 01`;
+  if (live) live.className = "console-live is-on";
+
+  if (result.compileError) {
+    output.className = "console-output is-error";
+    output.textContent = result.compileError;
+    return;
+  }
+
+  const parts = [];
+  if (result.stdout) parts.push(result.stdout.replace(/\n$/, ""));
+  else parts.push("(程序没有输出)");
+  if (result.stderr) parts.push(`\n[stderr]\n${result.stderr.replace(/\n$/, "")}`);
+  if (result.status !== 0) {
+    parts.push(`\n[进程退出码 ${result.status}${result.signal ? `, signal ${result.signal}` : ""}] ${describeExit(result.status)}`);
+  }
+  output.className = `console-output ${result.status === 0 ? "is-success" : "is-error"}`;
+  output.textContent = parts.join("\n");
+}
+
+function renderSubmitConsole(suite) {
+  const output = document.getElementById("console-output");
+  const meta = document.getElementById("console-meta");
+  const live = document.getElementById("console-live");
+  if (!output) return;
+  if (meta) meta.textContent = `${suite.passed}/${suite.total} · ${compilerLabel()}`;
+  if (live) live.className = `console-live ${suite.allPassed ? "is-on" : "is-error"}`;
+  if (suite.compileFailure) {
+    output.className = "console-output is-error";
+    output.textContent = suite.compileFailure.compileError;
+    return;
+  }
+  const lines = suite.results.map((result) => {
+    const mark = result.status === "passed" ? "PASS" : result.status === "skipped" ? "SKIP" : "FAIL";
+    return `${mark.padEnd(5)} TEST ${pad(result.index + 1)} · ${result.test.name} · ${formatDuration(result.duration)}`;
+  });
+  const failed = suite.results.find((result) => result.status === "failed");
+  if (failed) {
+    lines.push("");
+    lines.push("第一个未通过用例的预期输出：");
+    lines.push(failed.test.expected.replace(/\n$/, ""));
+    lines.push("");
+    lines.push("你的输出：");
+    lines.push((failed.stdout || "(无输出)").replace(/\n$/, ""));
+  }
+  if (suite.allPassed) {
+    lines.push("");
+    lines.push(`全部 ${suite.total} 个测试通过。本题已标记完成。`);
+  }
+  output.className = `console-output ${suite.allPassed ? "is-success" : "is-error"}`;
+  output.textContent = lines.join("\n");
+}
+
+function renderConsoleError(error) {
+  const output = document.getElementById("console-output");
+  const meta = document.getElementById("console-meta");
+  const live = document.getElementById("console-live");
+  if (output) {
+    output.className = "console-output is-error";
+    output.textContent = error.message || "在线编译失败。";
+  }
+  if (meta) meta.textContent = "请求失败";
+  if (live) live.className = "console-live is-error";
+}
+
+function renderTestSkeleton(tests) {
+  const list = document.getElementById("test-list");
+  const summary = document.getElementById("result-summary");
+  if (!list) return;
+  if (summary) summary.textContent = `运行中 · 0/${tests.length}`;
+  list.innerHTML = tests
+    .map(
+      (test, index) => `
+      <div class="test-pending is-waiting" data-test-index="${index}">
+        <span class="test-pending-index">TEST ${pad(index + 1)}</span>
+        <span class="test-pending-name">${test.name}</span>
+        <span class="test-pending-state">等待</span>
+      </div>`,
+    )
+    .join("");
+}
+
+function updateTestSkeleton(index, status, label) {
+  const row = document.querySelector(`.test-pending[data-test-index="${index}"]`);
+  if (!row) return;
+  row.classList.remove("is-waiting", "is-running", "is-passed", "is-failed", "is-skipped");
+  row.classList.add(`is-${status}`);
+  const stateEl = row.querySelector(".test-pending-state");
+  if (stateEl) stateEl.textContent = label;
+}
+
+function renderTestResults(suite, lesson) {
+  const list = document.getElementById("test-list");
+  const summary = document.getElementById("result-summary");
+  if (!list) return;
+  if (summary) {
+    summary.innerHTML = `<span class="${suite.allPassed ? "summary-pass" : "summary-fail"}">${suite.allPassed ? icon("check-circle", 15) : icon("alert", 15)} ${suite.passed} / ${suite.total} 通过</span>`;
+  }
+  list.innerHTML = suite.results
+    .map((result) => renderTestCard(result, suite))
+    .join("");
+}
+
+function renderTestCard(result, suite) {
+  const test = result.test;
+  const passed = result.status === "passed";
+  const statusMap = {
+    passed: { label: "PASS", icon: "check-circle", className: "passed" },
+    failed: { label: "FAIL", icon: "x-circle", className: "failed" },
+    "compile-error": { label: "COMPILE ERROR", icon: "alert", className: "failed" },
+    skipped: { label: "SKIPPED", icon: "info", className: "skipped" },
+    error: { label: "ERROR", icon: "alert", className: "failed" },
+  };
+  const status = statusMap[result.status] || statusMap.error;
+
+  let body = "";
+  if (result.status === "compile-error") {
+    body = `<pre class="test-compile-error">${escapeHtml(result.compileError || "编译失败")}</pre>`;
+  } else if (result.status === "skipped") {
+    body = `<div class="test-skip-note">${icon("info", 14)} 前面的测试失败，剩余用例未执行。</div>`;
+  } else if (result.status === "error") {
+    body = `<div class="test-skip-note">${icon("alert", 14)} ${escapeHtml(result.error || "运行失败")}</div>`;
+  } else {
+    const diff = lineDiff(test.expected, result.stdout);
+    body = `
+      <div class="compare-grid">
+        <div class="compare-column">
+          <div class="compare-label"><span class="expected-dot"></span> 预期输出 <span>EXPECTED</span></div>
+          <div class="diff-code">${renderDiffColumn(diff, "left", test.expected)}</div>
+        </div>
+        <div class="compare-column">
+          <div class="compare-label"><span class="actual-dot"></span> 你的输出 <span>ACTUAL</span></div>
+          <div class="diff-code">${renderDiffColumn(diff, "right", result.stdout)}</div>
+        </div>
+      </div>
+      ${
+        result.statusCode !== 0
+          ? `<div class="runtime-error">${icon("alert", 14)} 进程退出码 ${result.statusCode}${result.signal ? ` · signal ${result.signal}` : ""}。${describeExit(result.statusCode)}</div>`
+          : ""
+      }
+      ${result.stderr ? `<pre class="test-stderr">${escapeHtml(result.stderr)}</pre>` : ""}
+    `;
+  }
+
+  return `
+    <article class="test-card ${status.className}">
+      <header class="test-card-head">
+        <span class="test-status-icon">${icon(status.icon, 18)}</span>
+        <div class="test-card-title">
+          <strong>TEST ${pad(result.index + 1)} · ${test.name}</strong>
+          <span>${formatDuration(result.duration)} · ${
+            result.status === "passed"
+              ? "输出完全匹配"
+              : result.status === "failed"
+                ? "输出与预期不一致"
+                : result.status === "skipped"
+                  ? "未执行"
+                  : "需要修复"
+          }</span>
+        </div>
+        <span class="test-badge">${status.label}</span>
+      </header>
+      <div class="test-card-body">${body}</div>
+    </article>
+  `;
+}
+
+function renderDiffColumn(diff, side, raw) {
+  if (!normalizeOutput(raw)) {
+    return `<div class="diff-empty">${icon("terminal", 14)} 无输出</div>`;
+  }
+  return diff
+    .map((row) => {
+      const blank = side === "left" ? row.type === "add" : row.type === "remove";
+      if (blank) {
+        return `<div class="diff-line is-blank"><span class="diff-no"></span><span class="diff-text"></span></div>`;
+      }
+      const changed = side === "left" ? row.type === "remove" : row.type === "add";
+      const number = side === "left" ? row.leftNo : row.rightNo;
+      const text = side === "left" ? row.left : row.right;
+      return `<div class="diff-line ${changed ? `is-${side === "left" ? "remove" : "add"}` : ""}">
+        <span class="diff-no">${number ?? ""}</span>
+        <span class="diff-text">${escapeHtml(text) || " "}</span>
+      </div>`;
+    })
+    .join("");
+}
+
+function renderTestFailureMessage(error) {
+  const list = document.getElementById("test-list");
+  const summary = document.getElementById("result-summary");
+  if (summary) summary.innerHTML = `<span class="summary-fail">${icon("alert", 15)} 运行中断</span>`;
+  if (list) {
+    list.innerHTML = `<div class="test-service-error">${icon("alert", 18)}<div><strong>测试没有跑完</strong><p>${escapeHtml(error.message || "在线编译服务不可用。")}</p></div></div>`;
+  }
+}
+
+function updateLessonCompletionUI(lesson, justCompleted) {
+  const stateBadge = document.getElementById("lesson-state");
+  if (stateBadge) {
+    stateBadge.classList.add("is-done");
+    stateBadge.innerHTML = `${icon("check-circle", 14)} 已完成`;
+  }
+  const exerciseBadge = document.getElementById("exercise-state");
+  if (exerciseBadge) {
+    exerciseBadge.classList.add("is-done");
+    exerciseBadge.textContent = "已通过";
+  }
+  const current = document.querySelector(".lesson-nav-item.is-current");
+  if (current) {
+    current.classList.add("is-done");
+    const marker = current.querySelector(".nav-marker");
+    if (marker) marker.innerHTML = icon("check", 11);
+  }
+  const slot = document.getElementById("completion-slot");
+  if (slot) slot.innerHTML = completionBanner(lesson);
+  const stats = completionStats();
+  const ring = document.querySelector(".sidebar-ring");
+  if (ring) {
+    ring.style.setProperty("--p", `${stats.pct}%`);
+    const value = ring.querySelector("span");
+    if (value) value.textContent = `${stats.pct}%`;
+  }
+  const copy = document.querySelector(".sidebar-progress-copy strong");
+  if (copy) copy.textContent = `${stats.completed} / ${stats.total}`;
+  if (justCompleted) {
+    const currentNav = document.querySelector(".lesson-nav-item.is-current");
+    currentNav?.scrollIntoView({ block: "nearest" });
+  }
+}
+
+function describeExit(code) {
+  const messages = {
+    124: "程序可能超时。",
+    134: "程序主动中止（abort），常见于断言失败或异常未捕获。",
+    136: "浮点异常。",
+    137: "进程被杀死，可能超出沙箱资源限制。",
+    139: "段错误，常见于空指针、越界访问或悬垂引用。",
+  };
+  return messages[code] || "请检查数组边界、空指针与异常处理。";
+}
+
+function openSolution() {
+  const lesson = state.lesson;
+  if (!lesson) return;
+  openModal({
+    eyebrow: `LESSON ${pad(lesson.order)} · REFERENCE`,
+    title: `${lesson.exercise.title} · 参考实现`,
+    html: `
+      <div class="modal-note">${icon("info", 15)} 先自己写，再对照。参考实现不是唯一写法，重点是行为和边界。</div>
+      <div class="content-code modal-code">
+        <div class="content-code-head">
+          <span class="content-code-title">${icon("code", 14)} main.cpp</span>
+          <div class="content-code-actions"><span class="content-code-lang">C++20</span></div>
+        </div>
+        <pre class="content-code-body" id="solution-code"><code>${highlightCpp(lesson.exercise.solution)}</code></pre>
+      </div>
+      <div class="modal-note subtle">${icon("lightbulb", 15)} ${escapeHtml(lesson.exercise.hint)}</div>
+    `,
+    footer: `
+      <button class="btn btn-ghost btn-sm" data-action="copy-code" data-target="solution-code">${icon("copy", 14)} 复制参考代码</button>
+      <button class="btn btn-primary btn-sm" data-action="close-modal">继续练习</button>
+    `,
+  });
+}
+
+function openResetCodeModal() {
+  const lesson = state.lesson;
+  if (!lesson) return;
+  openModal({
+    eyebrow: "RESET CODE",
+    title: "恢复初始代码？",
+    html: `<div class="modal-note">${icon("alert", 15)} 当前草稿会被替换为这节课的初始模板，无法撤销。已通过的进度不会丢失。</div>`,
+    footer: `
+      <button class="btn btn-ghost btn-sm" data-action="close-modal">取消</button>
+      <button class="btn btn-danger btn-sm" data-action="confirm-reset-code">确认重置</button>
+    `,
+  });
+}
+
+function openResetProgressModal() {
+  openModal({
+    eyebrow: "RESET PROGRESS",
+    title: "清空所有学习进度？",
+    html: `<div class="modal-note danger">${icon("alert", 15)} 已完成记录、运行统计和所有代码草稿都会被删除。这个操作不可撤销。</div>`,
+    footer: `
+      <button class="btn btn-ghost btn-sm" data-action="close-modal">保留进度</button>
+      <button class="btn btn-danger btn-sm" data-action="confirm-reset-progress">清空全部</button>
+    `,
+  });
+}
+
+function openModal({ eyebrow = "", title = "", html = "", footer = "" }) {
+  modalRoot.innerHTML = `
+    <div class="modal-backdrop" data-action="modal-backdrop">
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head">
+          <div>
+            <div class="modal-eyebrow">${eyebrow}</div>
+            <h2 id="modal-title">${title}</h2>
+          </div>
+          <button class="icon-btn" data-action="close-modal" aria-label="关闭">${icon("close", 18)}</button>
+        </div>
+        <div class="modal-body">${html}</div>
+        <div class="modal-foot">${footer}</div>
+      </div>
+    </div>
+  `;
+  document.body.classList.add("modal-open");
+  requestAnimationFrame(() => modalRoot.querySelector("[data-action='close-modal']")?.focus());
+}
+
+function closeModal() {
+  modalRoot.innerHTML = "";
+  document.body.classList.remove("modal-open");
+}
+
+function showToast(message, type = "info", duration = 3600) {
+  const toast = document.createElement("div");
+  toast.className = `toast toast-${type}`;
+  const icons = { success: "check-circle", error: "alert", info: "info" };
+  toast.innerHTML = `<span class="toast-icon">${icon(icons[type] || "info", 17)}</span><span>${escapeHtml(message)}</span>`;
+  toastRoot.append(toast);
+  requestAnimationFrame(() => toast.classList.add("is-visible"));
+  window.setTimeout(() => {
+    toast.classList.remove("is-visible");
+    window.setTimeout(() => toast.remove(), 280);
+  }, duration);
+}
+
+async function copyText(text, successMessage = "已复制到剪贴板。") {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  showToast(successMessage, "success", 1800);
+}
+
+function copyElementText(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  let text = el.textContent || "";
+  if (id.startsWith("code-block-") || id === "solution-code") {
+    text = text.replace(/\s+$/, "") + "\n";
+  }
+  copyText(text);
+}
+
+function celebrate() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = document.createElement("div");
+  layer.className = "confetti-layer";
+  const colors = ["#5eead4", "#f5c97b", "#7dd3fc", "#c4b5fd", "#fb7185", "#d9f99d"];
+  for (let i = 0; i < 42; i += 1) {
+    const piece = document.createElement("i");
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty("--x", `${(Math.random() - 0.5) * 260}px`);
+    piece.style.setProperty("--r", `${Math.random() * 720 - 360}deg`);
+    piece.style.animationDelay = `${Math.random() * 0.35}s`;
+    piece.style.animationDuration = `${1.8 + Math.random() * 1.2}s`;
+    layer.append(piece);
+  }
+  document.body.append(layer);
+  window.setTimeout(() => layer.remove(), 3400);
+}
+
+function updateReadingProgress() {
+  const bar = document.getElementById("reading-progress");
+  if (!bar) return;
+  if (state.route.name !== "lesson") {
+    bar.style.transform = "scaleX(0)";
+    return;
+  }
+  const doc = document.documentElement;
+  const max = doc.scrollHeight - window.innerHeight;
+  const value = max <= 0 ? 0 : clamp(window.scrollY / max, 0, 1);
+  bar.style.transform = `scaleX(${value})`;
+}
+
+function updateOnlineStatus() {
+  state.online = navigator.onLine;
+  document.querySelectorAll(".status-pill").forEach((pill) => {
+    pill.classList.toggle("is-offline", !state.online);
+    const label = pill.querySelector("span:last-child");
+    if (label) label.textContent = state.online ? "在线沙箱" : "当前离线";
+  });
+  if (state.online) showToast("网络已恢复，可以继续在线编译。", "success", 2600);
+  else showToast("你现在处于离线状态，代码仍会保存，但暂时无法编译。", "error", 4200);
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#07100f" : "#f2f4ed");
+  const button = document.querySelector('[data-action="toggle-theme"]');
+  if (button) button.innerHTML = icon(theme === "dark" ? "sun" : "moon", 17);
+}
+
+function toggleTheme() {
+  const next = store.getTheme() === "dark" ? "light" : "dark";
+  store.setTheme(next);
+  applyTheme(next);
+}
+
+function downloadProgress() {
+  const blob = new Blob([store.exportProgress()], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `cpp-ascend-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast("进度 JSON 已导出。", "success");
+}
+
+function handleAction(action, element) {
+  if (action === "toggle-theme") return toggleTheme();
+  if (action === "toggle-menu") {
+    const header = document.getElementById("site-header");
+    const open = header?.classList.toggle("menu-open");
+    element.setAttribute("aria-expanded", open ? "true" : "false");
+    element.innerHTML = icon(open ? "close" : "menu", 19);
+    return;
+  }
+  if (action === "open-sidebar") {
+    document.body.classList.add("sidebar-open");
+    document.getElementById("lesson-sidebar")?.classList.add("is-open");
+    return;
+  }
+  if (action === "close-sidebar") {
+    document.body.classList.remove("sidebar-open");
+    document.getElementById("lesson-sidebar")?.classList.remove("is-open");
+    return;
+  }
+  if (action === "copy-code") return copyElementText(element.dataset.target);
+  if (action === "copy-editor") {
+    if (!state.editor) return;
+    return copyText(state.editor.getValue());
+  }
+  if (action === "copy-console") {
+    return copyText(document.getElementById("console-output")?.textContent || "", "控制台输出已复制。");
+  }
+  if (action === "run-code") return executeLessonRun();
+  if (action === "submit-code") return executeLessonSubmit();
+  if (action === "reset-code") return openResetCodeModal();
+  if (action === "open-solution") return openSolution();
+  if (action === "confirm-reset-code") {
+    if (state.lesson && state.editor) {
+      state.editor.setValue(state.lesson.exercise.starter);
+      store.saveDraft(state.lesson.id, state.lesson.exercise.starter);
+      closeModal();
+      setConsoleIdle();
+      resetTestResults();
+      showToast("已恢复初始代码。", "success");
+    }
+    return;
+  }
+  if (action === "run-playground") return executePlaygroundRun();
+  if (action === "load-sample") {
+    const sample = PLAYGROUND_SAMPLES.find((item) => item.id === element.dataset.sample);
+    if (sample && state.editor) {
+      state.editor.setValue(sample.code, true);
+      store.saveDraft(PLAYGROUND_KEY, sample.code);
+      const file = document.getElementById("playground-file");
+      if (file) file.textContent = sample.name;
+      showToast(`已载入 ${sample.label} 示例。`, "success", 2200);
+    }
+    return;
+  }
+  if (action === "reset-playground") {
+    if (state.editor) {
+      state.editor.setValue(DEFAULT_PLAYGROUND, true);
+      store.saveDraft(PLAYGROUND_KEY, DEFAULT_PLAYGROUND);
+      document.getElementById("playground-file").textContent = "playground.cpp";
+      const output = document.getElementById("playground-output");
+      if (output) {
+        output.className = "playground-output is-idle";
+        output.textContent = "点击「编译并运行」后，程序输出会显示在这里。";
+      }
+      showToast("已恢复默认示例。", "success", 2200);
+    }
+    return;
+  }
+  if (action === "reset-progress") return openResetProgressModal();
+  if (action === "confirm-reset-progress") {
+    store.resetProgress();
+    closeModal();
+    showToast("学习进度已清空。", "success");
+    renderApp({ preserveScroll: true });
+    return;
+  }
+  if (action === "export-progress") return downloadProgress();
+}
+
+function setConsoleIdle() {
+  const output = document.getElementById("console-output");
+  const meta = document.getElementById("console-meta");
+  const live = document.getElementById("console-live");
+  if (output) {
+    output.className = "console-output is-idle";
+    output.textContent = "点击「运行示例」执行第一组输入，或点击「提交测试」跑完全部用例。";
+  }
+  if (meta) meta.textContent = "等待运行";
+  if (live) live.className = "console-live";
+}
+
+function resetTestResults() {
+  const list = document.getElementById("test-list");
+  const summary = document.getElementById("result-summary");
+  if (!state.lesson || !list) return;
+  if (summary) summary.textContent = "尚未提交";
+  list.innerHTML = state.lesson.exercise.tests
+    .map(
+      (test, index) => `
+      <div class="test-pending" data-test-index="${index}">
+        <span class="test-pending-index">TEST ${pad(index + 1)}</span>
+        <span class="test-pending-name">${test.name}</span>
+        <span class="test-pending-state">待运行</span>
+      </div>`,
+    )
+    .join("");
+}
+
+document.addEventListener("click", (event) => {
+  const actionEl = event.target.closest("[data-action]");
+  if (!actionEl) return;
+  const action = actionEl.dataset.action;
+  if (action === "modal-backdrop") {
+    if (event.target !== actionEl) return;
+  }
+  if (action === "close-modal" || action === "modal-backdrop") {
+    closeModal();
+    return;
+  }
+  handleAction(action, actionEl);
+});
+
+document.addEventListener("change", (event) => {
+  if (event.target.matches("#compiler-select, #playground-compiler")) {
+    store.setCompiler(event.target.value);
+    showToast(`编译器已切换为 ${compilerLabel()}。`, "info", 1800);
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeModal();
+    document.getElementById("site-header")?.classList.remove("menu-open");
+    document.body.classList.remove("sidebar-open");
+  }
+});
+
+window.addEventListener("hashchange", () => {
+  if (state.editor && state.lesson) {
+    store.saveDraft(state.lesson.id, state.editor.getValue());
+  }
+  state.route = parseRoute();
+  document.getElementById("site-header")?.classList.remove("menu-open");
+  renderApp();
+});
+
+window.addEventListener("scroll", updateReadingProgress, { passive: true });
+window.addEventListener("resize", updateReadingProgress);
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
+window.addEventListener("pagehide", () => {
+  if (state.editor && state.lesson) store.saveDraft(state.lesson.id, state.editor.getValue());
+});
+
+renderApp();

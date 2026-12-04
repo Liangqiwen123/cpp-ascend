@@ -1,0 +1,18 @@
+{
+  "name": "C++ Ascend · 从现代 C++ 到端侧推理",
+  "short_name": "C++ Ascend",
+  "description": "在线学习现代 C++、性能工程、Android NDK 与端侧模型推理优化。",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07100f",
+  "theme_color": "#07100f",
+  "icons": [
+    {
+      "src": "./src/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

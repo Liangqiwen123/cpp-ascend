@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07100f" />
+    <meta
+      name="description"
+      content="C++ Ascend：从现代 C++、性能工程到 Android NDK 与端侧模型推理优化的交互式学习平台。每个知识点都能在线编译、练习并对比测试结果。"
+    />
+    <meta property="og:title" content="C++ Ascend · 从现代 C++ 到端侧推理" />
+    <meta
+      property="og:description"
+      content="24 个知识点、71 个自动测试。边学边写，把 C++ 练到能跑在手机上。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="color-scheme" content="dark light" />
+    <title>C++ Ascend · 从现代 C++ 到端侧推理</title>
+    <link rel="icon" href="./src/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <style>
+      html { background: #07100f; }
+      html[data-theme="light"] { background: #f2f4ed; }
+      #boot {
+        position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+        background: #07100f; color: #d9f7e9;
+        font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: .18em; transition: opacity .35s ease, visibility .35s ease;
+      }
+      #boot[data-ready="true"] { opacity: 0; visibility: hidden; }
+      .boot-mark { display: flex; align-items: center; gap: 13px; }
+      .boot-mark svg { width: 30px; height: 30px; animation: boot-spin 2.2s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .boot-mark svg { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="boot" aria-hidden="true">
+      <div class="boot-mark">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 2.5 28 9.3v13.4L16 29.5 4 22.7V9.3L16 2.5Z" stroke="#5eead4" stroke-width="1.4" />
+          <path d="M19.8 12.2a5 5 0 1 0 0 7.6" stroke="#f5c97b" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>INITIALIZING / C++ ASCEND</span>
+      </div>
+    </div>
+    <div id="app"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+    <noscript>
+      <div style="padding: 48px; color: #e8f5f0; font-family: sans-serif">
+        请启用 JavaScript 以使用在线编辑器与编译功能。
+      </div>
+    </noscript>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
