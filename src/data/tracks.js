@@ -10,7 +10,7 @@ export const TRACKS = [
     icon: "code",
     accent: "mint",
     outcome: "能独立写出结构清晰、类型安全、可直接编译的 C++ 程序",
-    range: "01—06",
+    range: "01—12",
   },
   {
     id: "modern",
@@ -23,7 +23,7 @@ export const TRACKS = [
     icon: "layers",
     accent: "amber",
     outcome: "能用现代 C++ 设计资源安全、可复用、可并行的工程组件",
-    range: "07—12",
+    range: "13—24",
   },
   {
     id: "android",
@@ -36,7 +36,7 @@ export const TRACKS = [
     icon: "smartphone",
     accent: "blue",
     outcome: "能构建 Android Native 库，并用 JNI 安全地与 Kotlin/Java 协作",
-    range: "13—18",
+    range: "25—36",
   },
   {
     id: "inference",
@@ -49,7 +49,7 @@ export const TRACKS = [
     icon: "cpu",
     accent: "violet",
     outcome: "能识别推理热点，并用布局、量化与融合策略把算子做快",
-    range: "19—24",
+    range: "37—48",
   },
   {
     id: "systems",
@@ -62,7 +62,7 @@ export const TRACKS = [
     icon: "link",
     accent: "rose",
     outcome: "能解释构建、链接、加载与崩溃现场，并用工具定位二进制问题",
-    range: "25—32",
+    range: "49—60",
   },
   {
     id: "capstone",
@@ -71,11 +71,11 @@ export const TRACKS = [
     title: "综合挑战",
     tagline: "把语言、系统与推理内核放进完整问题",
     description:
-      "四个跨章节挑战：文本索引、融合 GEMM、量化推理、迷你链接器。用可运行测试检验真正的综合能力。",
+      "十二个跨章节挑战：文本检索、JSON、分配器、线程池、JNI、符号化、Softmax、图执行、融合 GEMM、量化推理、链接器与推理运行时。用可运行测试检验真正的综合能力。",
     icon: "trophy",
     accent: "magenta",
     outcome: "能独立拆解并实现跨 C++、系统与推理边界的综合任务",
-    range: "33—36",
+    range: "61—72",
   },
 ];
 

@@ -1,31 +1,88 @@
 import { CORE_LESSONS } from "./core.js";
+import { CORE_EXTENDED_LESSONS } from "./core-extended.js";
 import { MODERN_LESSONS } from "./modern.js";
+import { MODERN_EXTENDED_LESSONS } from "./modern-extended.js";
 import { ANDROID_LESSONS } from "./performance.js";
+import { ANDROID_EXTENDED_LESSONS } from "./android-extended.js";
 import { INFERENCE_LESSONS } from "./inference.js";
+import { INFERENCE_EXTENDED_LESSONS } from "./inference-extended.js";
 import { SYSTEMS_LESSONS } from "./systems.js";
+import { SYSTEMS_EXTENDED_LESSONS } from "./systems-extended.js";
 import { CAPSTONE_LESSONS } from "./capstones.js";
+import { CAPSTONE_EXTENDED_LESSONS } from "./capstones-extended.js";
 import { DEEP_DIVES } from "./deep-dives.js";
 import { QUIZZES } from "./quizzes.js";
+import { CURRICULUM, TRACK_SEQUENCES } from "./curriculum.js";
 import { TRACKS } from "./tracks.js";
 
 export { TRACKS, DIFFICULTY, COMPILERS, SITE } from "./tracks.js";
 
 const RAW_LESSONS = [
   ...CORE_LESSONS,
+  ...CORE_EXTENDED_LESSONS,
   ...MODERN_LESSONS,
+  ...MODERN_EXTENDED_LESSONS,
   ...ANDROID_LESSONS,
+  ...ANDROID_EXTENDED_LESSONS,
   ...INFERENCE_LESSONS,
+  ...INFERENCE_EXTENDED_LESSONS,
   ...SYSTEMS_LESSONS,
+  ...SYSTEMS_EXTENDED_LESSONS,
   ...CAPSTONE_LESSONS,
+  ...CAPSTONE_EXTENDED_LESSONS,
 ];
 
-export const LESSONS = RAW_LESSONS.map((lesson) => ({
-  ...lesson,
-  deepDive: DEEP_DIVES[lesson.id] || [],
-  quiz: QUIZZES[lesson.id] || [],
-})).sort((a, b) => a.order - b.order);
+const RAW_MAP = new Map();
+for (const lesson of RAW_LESSONS) {
+  if (RAW_MAP.has(lesson.id)) {
+    throw new Error(`Duplicate lesson id: ${lesson.id}`);
+  }
+  RAW_MAP.set(lesson.id, lesson);
+}
+
+const MODULE_BY_LESSON = new Map();
+for (const track of TRACKS) {
+  for (const module of CURRICULUM[track.id] || []) {
+    for (const lessonId of module.lessons) {
+      MODULE_BY_LESSON.set(lessonId, module);
+    }
+  }
+}
+
+let globalOrder = 0;
+export const LESSONS = TRACKS.flatMap((track) => {
+  const sequence = TRACK_SEQUENCES[track.id] || [];
+  return sequence.map((lessonId, trackOrder) => {
+    const raw = RAW_MAP.get(lessonId);
+    if (!raw) {
+      throw new Error(`Curriculum references missing lesson: ${lessonId}`);
+    }
+    const module = MODULE_BY_LESSON.get(lessonId);
+    globalOrder += 1;
+    return {
+      ...raw,
+      order: globalOrder,
+      trackOrder: trackOrder + 1,
+      moduleId: module?.id || "",
+      moduleTitle: module?.title || track.title,
+      deepDive: raw.deepDive ?? DEEP_DIVES[lessonId] ?? [],
+      quiz: raw.quiz ?? QUIZZES[lessonId] ?? [],
+      interview: raw.interview ?? [],
+    };
+  });
+});
 
 export const LESSON_MAP = new Map(LESSONS.map((lesson) => [lesson.id, lesson]));
+
+export const MODULES_BY_TRACK = new Map(
+  TRACKS.map((track) => [
+    track.id,
+    (CURRICULUM[track.id] || []).map((module) => ({
+      ...module,
+      lessons: module.lessons.map((id) => LESSON_MAP.get(id)).filter(Boolean),
+    })),
+  ]),
+);
 
 export const LESSONS_BY_TRACK = new Map(
   TRACKS.map((track) => [
@@ -39,9 +96,14 @@ export const TOTAL_TESTS = LESSONS.reduce(
   0,
 );
 
-export const TOTAL_MINUTES = LESSONS.reduce((sum, lesson) => sum + lesson.minutes, 0);
-
 export const TOTAL_QUIZZES = LESSONS.reduce((sum, lesson) => sum + lesson.quiz.length, 0);
+
+export const TOTAL_INTERVIEWS = LESSONS.reduce(
+  (sum, lesson) => sum + (lesson.interview?.length || lesson.quiz.length || 0),
+  0,
+);
+
+export const TOTAL_MINUTES = LESSONS.reduce((sum, lesson) => sum + lesson.minutes, 0);
 
 export function getLessonNeighbors(lessonId) {
   const index = LESSONS.findIndex((lesson) => lesson.id === lessonId);
@@ -54,6 +116,14 @@ export function getLessonNeighbors(lessonId) {
 
 export function getTrack(trackId) {
   return TRACKS.find((track) => track.id === trackId);
+}
+
+export function getLessonModule(lessonId) {
+  const lesson = LESSON_MAP.get(lessonId);
+  if (!lesson) return null;
+  return (MODULES_BY_TRACK.get(lesson.trackId) || []).find((module) =>
+    module.lessons.some((item) => item.id === lessonId),
+  );
 }
 
 export const FEATURED_CODE = `#include <vector>

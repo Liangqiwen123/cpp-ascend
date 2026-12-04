@@ -27,7 +27,8 @@ export async function runCpp({ code, stdin = "", compiler = "gcc-13.2.0", timeou
           code,
           compiler,
           stdin,
-          options: "warning,c++20",
+          // Wandbox 的 GCC/Clang 选项表使用 c++2a 作为 C++20 的别名。
+          options: "warning,c++2a",
         }),
         signal: controller.signal,
       });

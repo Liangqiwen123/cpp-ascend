@@ -1,0 +1,131 @@
+export const CURRICULUM = {
+  core: [
+    {
+      id: "core-language",
+      title: "语言基础",
+      summary: "程序结构、类型、表达式、位运算与控制流",
+      lessons: ["hello-cpp", "types", "expressions", "control-flow"],
+    },
+    {
+      id: "core-data",
+      title: "函数与数据",
+      summary: "函数、指针、数组、迭代器与容器",
+      lessons: ["functions", "pointers", "arrays-iterators", "containers"],
+    },
+    {
+      id: "core-engineering",
+      title: "文本与工程",
+      summary: "字符串、流、结构体、调试与预处理",
+      lessons: ["strings-streams", "structs-enums", "debugging", "preprocessor"],
+    },
+  ],
+  modern: [
+    {
+      id: "modern-objects",
+      title: "对象模型",
+      summary: "类、封装、继承、多态与运算符重载",
+      lessons: ["classes-objects", "raii", "inheritance", "operator-overloading"],
+    },
+    {
+      id: "modern-generics",
+      title: "资源与泛型",
+      summary: "所有权、移动语义、模板与标准算法",
+      lessons: ["smart-pointers", "move-semantics", "templates", "algorithms"],
+    },
+    {
+      id: "modern-errors",
+      title: "错误与系统接口",
+      summary: "异常、动态内存、文件流与并发",
+      lessons: ["exceptions", "dynamic-memory", "io-streams", "concurrency"],
+    },
+  ],
+  android: [
+    {
+      id: "android-performance",
+      title: "Native 性能基础",
+      summary: "缓存、SIMD、NEON 与 NDK 工具链",
+      lessons: ["cache-layout", "simd", "neon-intrinsics", "ndk-cmake"],
+    },
+    {
+      id: "android-jni",
+      title: "构建与 JNI 边界",
+      summary: "Gradle/CMake、签名、数组、DirectBuffer 与生命周期",
+      lessons: ["android-build", "jni-signature", "jni-buffers", "jni-lifecycle"],
+    },
+    {
+      id: "android-native",
+      title: "Native 工程化",
+      summary: "线程、内存、性能分析与量化内核",
+      lessons: ["native-threads", "android-memory", "android-profiling", "neon-quant"],
+    },
+  ],
+  inference: [
+    {
+      id: "inference-operators",
+      title: "张量与核心算子",
+      summary: "布局、GEMM、卷积与量化",
+      lessons: ["tensor-layout", "gemm", "convolution", "quantization"],
+    },
+    {
+      id: "inference-graph",
+      title: "数值与计算图",
+      summary: "Softmax、融合、量化 FC 与图执行",
+      lessons: ["softmax", "fusion", "quantized-fc", "model-graph"],
+    },
+    {
+      id: "inference-systems",
+      title: "系统级推理优化",
+      summary: "Attention、内存规划、线程与数值测试",
+      lessons: ["attention", "memory-planner", "runtime-threads", "numerical-testing"],
+    },
+  ],
+  systems: [
+    {
+      id: "systems-compile",
+      title: "编译与目标文件",
+      summary: "编译流水线、ELF、优化与静态链接",
+      lessons: ["build-pipeline", "elf-sections", "compiler-optimizations", "static-link"],
+    },
+    {
+      id: "systems-load",
+      title: "链接与加载",
+      summary: "动态链接、进程映像、内存布局与 TLS",
+      lessons: ["dynamic-link", "program-load", "memory-layout", "tls-runtime"],
+    },
+    {
+      id: "systems-abi",
+      title: "ABI、安全与工具",
+      summary: "结构体布局、交叉编译、加固与符号",
+      lessons: ["abi-layout", "cross-platform", "sandbox-security", "symbol-tools"],
+    },
+  ],
+  capstone: [
+    {
+      id: "capstone-language",
+      title: "语言与算法挑战",
+      summary: "文本检索、JSON、分配器与线程池",
+      lessons: ["capstone-text-index", "capstone-json", "capstone-allocator", "capstone-threadpool"],
+    },
+    {
+      id: "capstone-systems",
+      title: "系统与边界挑战",
+      summary: "JNI、崩溃符号化、Softmax 与图执行",
+      lessons: ["capstone-jni", "capstone-debug", "capstone-softmax", "capstone-graph"],
+    },
+    {
+      id: "capstone-end",
+      title: "端到端挑战",
+      summary: "融合 GEMM、量化推理、链接器与推理运行时",
+      lessons: ["capstone-fused-gemm", "capstone-quant-infer", "capstone-mini-linker", "capstone-edge-runtime"],
+    },
+  ],
+};
+
+export const TRACK_SEQUENCES = Object.fromEntries(
+  Object.entries(CURRICULUM).map(([trackId, modules]) => [
+    trackId,
+    modules.flatMap((module) => module.lessons),
+  ]),
+);
+
+export const ALL_LESSON_IDS = Object.values(TRACK_SEQUENCES).flat();

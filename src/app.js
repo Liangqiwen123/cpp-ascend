@@ -5,7 +5,9 @@ import {
   LESSONS,
   LESSON_MAP,
   LESSONS_BY_TRACK,
+  MODULES_BY_TRACK,
   SITE,
+  TOTAL_INTERVIEWS,
   TOTAL_MINUTES,
   TOTAL_QUIZZES,
   TOTAL_TESTS,
@@ -20,6 +22,7 @@ import * as store from "./store.js";
 import {
   clamp,
   debounce,
+  escapeAttr,
   escapeHtml,
   formatDuration,
   formatMinutes,
@@ -174,6 +177,7 @@ function parseRoute() {
   if (path === "/path") return { name: "path" };
   if (path === "/playground") return { name: "playground" };
   if (path === "/progress") return { name: "progress" };
+  if (path === "/interview") return { name: "interview" };
   const match = path.match(/^\/learn\/([a-z0-9-]+)$/);
   if (match && LESSON_MAP.has(match[1])) return { name: "lesson", id: match[1] };
   return { name: "not-found" };
@@ -219,6 +223,7 @@ function renderApp({ preserveScroll = false } = {}) {
   else if (route.name === "lesson") content = renderLessonPage(LESSON_MAP.get(route.id));
   else if (route.name === "playground") content = renderPlayground();
   else if (route.name === "progress") content = renderProgress();
+  else if (route.name === "interview") content = renderInterviewBank();
   else content = renderNotFound();
 
   app.innerHTML = `
@@ -256,8 +261,10 @@ function updateDocumentTitle() {
     document.title = "自由编译训练场 · C++ Ascend";
   } else if (route.name === "progress") {
     document.title = "学习进度 · C++ Ascend";
+  } else if (route.name === "interview") {
+    document.title = "面试题库 · C++ Ascend";
   } else {
-    document.title = "C++ Ascend · 从现代 C++ 到端侧推理";
+    document.title = "C++ Ascend · 从 C++ Primer 到端侧推理";
   }
 }
 
@@ -287,6 +294,7 @@ function renderHeader() {
         <nav class="desktop-nav" aria-label="主导航">
           <a href="#/path" class="${active("path")}">学习路径</a>
           <a href="#/playground" class="${active("playground")}">自由编译</a>
+          <a href="#/interview" class="${active("interview")}">面试题库</a>
           <a href="#/progress" class="${active("progress")}">学习进度</a>
         </nav>
 
@@ -315,6 +323,7 @@ function renderHeader() {
         <a href="#/" class="${active("home")}">首页</a>
         <a href="#/path" class="${active("path")}">学习路径</a>
         <a href="#/playground" class="${active("playground")}">自由编译</a>
+        <a href="#/interview" class="${active("interview")}">面试题库</a>
         <a href="#/progress" class="${active("progress")}">学习进度</a>
         <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub ${icon("arrow-up-right", 14)}</a>
         <div class="mobile-panel-foot">
@@ -349,6 +358,7 @@ function renderFooter() {
         <div class="footer-column">
           <span class="footer-title">工具</span>
           <a href="#/playground">自由编译训练场</a>
+          <a href="#/interview">面试题库</a>
           <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
           <a href="${SITE.repo}/issues" target="_blank" rel="noopener noreferrer">反馈问题</a>
         </div>
@@ -388,9 +398,10 @@ function renderHome() {
               <span class="gradient-text">能跑在手机上</span>
             </h1>
             <p class="hero-lead">
-              不是另一套语法教程。以 C++ Primer 的语言深度打底，沿《程序员的自我修养》走进
-              编译、链接与加载，再穿过性能、JNI 与 NEON，最终落到端侧模型的 int8 推理内核。
-              每个知识点都有真实编译器、章节自测和可对比的练习结果。
+              目标不是“学过 C++”，而是把 C++ 变成你的主力语言：能通过 C++ 岗位面试，
+              能写 Android Native 模块，能优化端侧推理。以 C++ Primer 的语言深度打底，
+              沿《程序员的自我修养》走进编译、链接与加载，再穿过性能、JNI 与 NEON。
+              每个知识点都有真实编译器、面试追问和可对比的练习结果。
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" href="#/learn/${resume.id}">
@@ -530,9 +541,12 @@ function renderHome() {
               <article class="depth-band-card">
                 <span class="depth-book">EDGE AI LAYER</span>
                 <h4>端侧推理与优化</h4>
-                <p>JNI、NEON、量化、GEMM、Softmax 稳定性与算子融合，最后用四个综合挑战把知识压进可验证的内核。</p>
+                <p>JNI、NEON、量化、GEMM、Softmax 稳定性与算子融合，最后用系列综合挑战把知识压进可验证的内核。</p>
               </article>
             </div>
+            <a class="depth-band-link" href="#/interview">
+              ${icon("terminal", 14)} ${TOTAL_INTERVIEWS} 道面试追问已整理成题库 ${icon("arrow-right", 14)}
+            </a>
           </div>
         </div>
       </section>
@@ -638,19 +652,30 @@ function renderTrackCard(track) {
         </div>
         <div class="progress-track"><i style="width:${stats.pct}%"></i></div>
       </div>
-      <div class="track-lessons">
-        ${lessons
-          .map((lesson) => {
-            const done = store.isCompleted(lesson.id);
-            return `
-              <a href="#/learn/${lesson.id}" class="track-lesson ${done ? "is-done" : ""}">
-                <span class="lesson-marker">${done ? icon("check", 12) : pad(lesson.order)}</span>
-                <span class="track-lesson-title">${lesson.title}</span>
-                <span class="track-lesson-time">${lesson.minutes}m</span>
-                ${icon("chevron-right", 13, "track-chevron")}
-              </a>
-            `;
-          })
+      <div class="track-modules">
+        ${(MODULES_BY_TRACK.get(track.id) || [])
+          .map(
+            (module) => `
+          <div class="track-module">
+            <div class="track-module-head">
+              <span>${module.title}</span>
+              <span>${module.lessons.filter((item) => store.isCompleted(item.id)).length}/${module.lessons.length}</span>
+            </div>
+            ${module.lessons
+              .map((lesson) => {
+                const done = store.isCompleted(lesson.id);
+                return `
+                  <a href="#/learn/${lesson.id}" class="track-lesson ${done ? "is-done" : ""}">
+                    <span class="lesson-marker">${done ? icon("check", 12) : pad(lesson.order)}</span>
+                    <span class="track-lesson-title">${lesson.title}</span>
+                    <span class="track-lesson-time">${lesson.minutes}m</span>
+                    ${icon("chevron-right", 13, "track-chevron")}
+                  </a>
+                `;
+              })
+              .join("")}
+          </div>`,
+          )
           .join("")}
       </div>
       <div class="track-foot">
@@ -687,9 +712,11 @@ function renderLessonPage(lesson) {
               ${icon("chevron-right", 12)}
               <a href="#/path">${track.title}</a>
               ${icon("chevron-right", 12)}
+              <span>${lesson.moduleTitle}</span>
+              ${icon("chevron-right", 12)}
               <span>Lesson ${pad(lesson.order)}</span>
             </div>
-            <div class="lesson-kicker">${track.code} · LESSON ${pad(lesson.order)}</div>
+            <div class="lesson-kicker">${track.code} · ${lesson.moduleTitle} · LESSON ${pad(lesson.order)}</div>
             <h1>${lesson.title}</h1>
             <p class="lesson-subtitle">${lesson.subtitle}</p>
             <div class="lesson-meta">
@@ -698,6 +725,7 @@ function renderLessonPage(lesson) {
               <span>${icon("target", 14)} ${lesson.exercise.tests.length} 个测试</span>
               <span>${icon("book-open", 14)} ${lesson.concepts.length + lesson.deepDive.length} 个知识块</span>
               <span>${icon("lightbulb", 14)} ${lesson.quiz.length} 道自测</span>
+              <span>${icon("zap", 14)} ${getInterviewItems(lesson).length} 道面试</span>
               <span class="lesson-state ${completed ? "is-done" : ""}" id="lesson-state">
                 ${icon(completed ? "check-circle" : "flag", 14)}
                 ${completed ? "已完成" : "待完成"}
@@ -724,6 +752,7 @@ function renderLessonPage(lesson) {
           </section>
 
           ${renderQuiz(lesson)}
+          ${renderInterview(lesson)}
           ${renderExercise(lesson, completed)}
           ${renderLessonPager(neighbors)}
           <div class="lesson-bottom-note">
@@ -769,17 +798,25 @@ function renderLessonSidebar(lesson, stats) {
                   <span>${track.title}</span>
                   ${trackDone ? icon("check-circle", 13) : ""}
                 </div>
-                ${lessons
-                  .map((item) => {
-                    const done = store.isCompleted(item.id);
-                    const current = item.id === lesson.id;
-                    return `
-                      <a href="#/learn/${item.id}" class="lesson-nav-item ${done ? "is-done" : ""} ${current ? "is-current" : ""}" ${current ? 'aria-current="page"' : ""}>
-                        <span class="nav-marker">${done ? icon("check", 11) : pad(item.order)}</span>
-                        <span class="nav-title">${item.title}</span>
-                      </a>
-                    `;
-                  })
+                ${(MODULES_BY_TRACK.get(track.id) || [])
+                  .map(
+                    (module) => `
+                    <div class="lesson-nav-module">
+                      <div class="lesson-nav-subheading"><span>${module.title}</span><span>${module.lessons.filter((item) => store.isCompleted(item.id)).length}/${module.lessons.length}</span></div>
+                      ${module.lessons
+                        .map((item) => {
+                          const done = store.isCompleted(item.id);
+                          const current = item.id === lesson.id;
+                          return `
+                            <a href="#/learn/${item.id}" class="lesson-nav-item ${done ? "is-done" : ""} ${current ? "is-current" : ""}" ${current ? 'aria-current="page"' : ""}>
+                              <span class="nav-marker">${done ? icon("check", 11) : pad(item.order)}</span>
+                              <span class="nav-title">${item.title}</span>
+                            </a>
+                          `;
+                        })
+                        .join("")}
+                    </div>`,
+                  )
                   .join("")}
               </div>
             `;
@@ -956,11 +993,54 @@ function answerQuiz(button) {
 }
 
 
+function getInterviewItems(lesson) {
+  return lesson.interview?.length
+    ? lesson.interview
+    : lesson.quiz.map((item) => ({ q: item.q, a: item.explanation }));
+}
+
+function renderInterview(lesson) {
+  const items = getInterviewItems(lesson);
+  if (!items.length) return "";
+  return `
+    <section class="interview-section" id="interview">
+      <div class="interview-topline">
+        <div class="section-label"><span>03</span> INTERVIEW</div>
+        <span class="interview-badge">${items.length} QUESTIONS</span>
+      </div>
+      <div class="interview-heading">
+        <div>
+          <h2>面试直击</h2>
+          <p>先合上答案口述 60 秒，再展开对照。能讲清边界和取舍，才算真的掌握。</p>
+        </div>
+      </div>
+      <div class="interview-list">
+        ${items
+          .map(
+            (item, index) => `
+          <details class="interview-item">
+            <summary>
+              <span class="interview-number">Q${pad(index + 1)}</span>
+              <strong>${escapeHtml(item.q)}</strong>
+              <span class="interview-plus">+</span>
+            </summary>
+            <div class="interview-answer">
+              <span class="interview-answer-label">REFERENCE ANSWER</span>
+              <p>${escapeHtml(item.a)}</p>
+            </div>
+          </details>`,
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
 function renderExercise(lesson, completed) {
   const exercise = lesson.exercise;
   return `
     <section class="exercise-section" id="practice">
-      <div class="section-label"><span>03</span> PRACTICE</div>
+      <div class="section-label"><span>04</span> PRACTICE</div>
       <div class="exercise-heading">
         <div>
           <div class="exercise-kicker">LAB ${pad(lesson.order)} <span class="exercise-state ${completed ? "is-done" : ""}" id="exercise-state">${completed ? "已通过" : "待完成"}</span></div>
@@ -1040,7 +1120,7 @@ function renderExercise(lesson, completed) {
       <section class="test-results" id="test-results">
         <div class="results-head">
           <div>
-            <div class="section-label"><span>04</span> RESULT COMPARISON</div>
+            <div class="section-label"><span>05</span> RESULT COMPARISON</div>
             <h2>测试结果对比</h2>
           </div>
           <div class="result-summary" id="result-summary">尚未提交</div>
@@ -1088,7 +1168,7 @@ function renderLessonPager({ previous, next }) {
           ? `<a class="pager-card previous" href="#/learn/${previous.id}">
               <span class="pager-label">${icon("arrow-left", 13)} PREVIOUS</span>
               <strong>${previous.title}</strong>
-              <small>${getTrack(previous.trackId).title}</small>
+              <small>${getTrack(previous.trackId).title} · ${previous.moduleTitle}</small>
             </a>`
           : `<a class="pager-card previous" href="#/path">
               <span class="pager-label">${icon("arrow-left", 13)} BACK TO</span>
@@ -1101,7 +1181,7 @@ function renderLessonPager({ previous, next }) {
           ? `<a class="pager-card next" href="#/learn/${next.id}">
               <span class="pager-label">NEXT ${icon("arrow-right", 13)}</span>
               <strong>${next.title}</strong>
-              <small>${getTrack(next.trackId).title}</small>
+              <small>${getTrack(next.trackId).title} · ${next.moduleTitle}</small>
             </a>`
           : `<a class="pager-card next" href="#/progress">
               <span class="pager-label">FINISH ${icon("arrow-right", 13)}</span>
@@ -1368,6 +1448,99 @@ function buildBadges() {
     { icon: "trophy", title: "综合通关", description: "完成全部 CAPSTONE 挑战", unlocked: capstone.pct === 100 },
     { icon: "spark", title: "全栈通关", description: `完成全部 ${stats.total} 个知识点`, unlocked: stats.completed === stats.total },
   ];
+}
+
+function renderInterviewBank() {
+  const entries = LESSONS.map((lesson) => ({
+    lesson,
+    track: getTrack(lesson.trackId),
+    items: getInterviewItems(lesson),
+  }));
+  const total = entries.reduce((sum, entry) => sum + entry.items.length, 0);
+
+  return `
+    <div class="page interview-bank-page">
+      <section class="compact-hero interview-bank-hero">
+        <div class="container">
+          <div class="section-label"><span>INTERVIEW BANK</span> ${LESSONS.length} CHAPTERS</div>
+          <h1>面试题库</h1>
+          <p>
+            从 ${LESSONS.length} 个章节中整理出的 ${total} 道面试追问。先口述，再展开参考答案。
+            覆盖语言语义、对象模型、STL、并发、Android/NDK、编译链接、推理优化与系统设计。
+          </p>
+          <div class="bank-stats">
+            <span><strong>${total}</strong> 道问题</span>
+            <span><strong>${TRACKS.length}</strong> 条路径</span>
+            <span><strong>${[...MODULES_BY_TRACK.values()].reduce((count, modules) => count + modules.length, 0)}</strong> 个模块</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="container interview-bank-container">
+        <div class="bank-toolbar">
+          <div class="bank-filters" role="group" aria-label="按路径筛选面试题">
+            <button class="bank-filter is-active" data-action="filter-interview" data-track="all">全部</button>
+            ${TRACKS.map(
+              (track) => `<button class="bank-filter" data-action="filter-interview" data-track="${track.id}">${track.title}</button>`,
+            ).join("")}
+          </div>
+          <label class="bank-search">
+            ${icon("search", 15)}
+            <input id="interview-search" type="search" placeholder="搜索问题、答案或知识点..." autocomplete="off" aria-label="搜索面试题" />
+          </label>
+        </div>
+        <div class="bank-meta"><span id="bank-visible-count">${total}</span> 道问题</div>
+        <div class="bank-list" id="bank-list">
+          ${entries
+            .map(({ lesson, track, items }) =>
+              items
+                .map(
+                  (item, index) => `
+                <details class="bank-item" data-track="${track.id}" data-text="${escapeAttr(`${item.q} ${item.a} ${lesson.title} ${track.title}`.toLowerCase())}">
+                  <summary>
+                    <span class="bank-track track-${track.id}">${track.code}</span>
+                    <span class="bank-question">${escapeHtml(item.q)}</span>
+                    <span class="bank-chapter">${lesson.title}</span>
+                    <span class="bank-plus">+</span>
+                  </summary>
+                  <div class="bank-answer">
+                    <div class="bank-answer-head">
+                      <span>REFERENCE ANSWER</span>
+                      <a href="#/learn/${lesson.id}">回到 ${lesson.moduleTitle} · Lesson ${pad(lesson.order)} ${icon("arrow-right", 12)}</a>
+                    </div>
+                    <p>${escapeHtml(item.a)}</p>
+                  </div>
+                </details>`,
+                )
+                .join(""),
+            )
+            .join("")}
+        </div>
+        <div class="empty-state bank-empty" id="bank-empty" hidden>
+          <div class="empty-icon">${icon("search", 22)}</div>
+          <strong>没有匹配的问题</strong>
+          <p>换一个关键词，或切换到其他路径。</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function filterInterviewBank() {
+  const activeFilter = document.querySelector(".bank-filter.is-active")?.dataset.track || "all";
+  const query = (document.getElementById("interview-search")?.value || "").trim().toLowerCase();
+  let visible = 0;
+  document.querySelectorAll(".bank-item").forEach((item) => {
+    const matchTrack = activeFilter === "all" || item.dataset.track === activeFilter;
+    const matchText = !query || (item.dataset.text || "").includes(query);
+    const show = matchTrack && matchText;
+    item.hidden = !show;
+    if (show) visible += 1;
+  });
+  const count = document.getElementById("bank-visible-count");
+  if (count) count.textContent = String(visible);
+  const empty = document.getElementById("bank-empty");
+  if (empty) empty.hidden = visible !== 0;
 }
 
 function renderNotFound() {
@@ -2092,6 +2265,12 @@ function handleAction(action, element) {
     return;
   }
   if (action === "answer-quiz") return answerQuiz(element);
+  if (action === "filter-interview") {
+    document.querySelectorAll(".bank-filter").forEach((button) => button.classList.remove("is-active"));
+    element.classList.add("is-active");
+    filterInterviewBank();
+    return;
+  }
   if (action === "copy-code") return copyElementText(element.dataset.target);
   if (action === "copy-editor") {
     if (!state.editor) return;
@@ -2193,6 +2372,10 @@ document.addEventListener("click", (event) => {
     return;
   }
   handleAction(action, actionEl);
+});
+
+document.addEventListener("input", (event) => {
+  if (event.target.id === "interview-search") filterInterviewBank();
 });
 
 document.addEventListener("change", (event) => {

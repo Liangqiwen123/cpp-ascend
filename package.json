@@ -1,12 +1,13 @@
 {
   "name": "cpp-ascend",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "从 C++ Primer 深度、编译链接加载到 Android NDK 与端侧模型推理优化的交互式学习平台",
   "scripts": {
     "dev": "python3 -m http.server 4173",
     "validate": "node scripts/validate.mjs",
+    "audit": "node scripts/audit.mjs",
     "test": "node scripts/validate.mjs"
   },
   "engines": {
