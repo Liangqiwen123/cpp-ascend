@@ -7,6 +7,7 @@ import {
   LESSONS_BY_TRACK,
   SITE,
   TOTAL_MINUTES,
+  TOTAL_QUIZZES,
   TOTAL_TESTS,
   TRACKS,
   getLessonNeighbors,
@@ -154,6 +155,7 @@ const state = {
   runToken: 0,
   online: navigator.onLine,
   sidebarOpen: false,
+  quizAnswers: new Map(),
 };
 
 applyTheme(store.getTheme());
@@ -208,6 +210,7 @@ function renderApp({ preserveScroll = false } = {}) {
   state.running = false;
   state.editor = null;
   state.lesson = null;
+  state.quizAnswers.clear();
   document.body.classList.remove("sidebar-open", "modal-open");
 
   const route = state.route;
@@ -378,15 +381,16 @@ function renderHome() {
           <div class="hero-copy">
             <div class="eyebrow">
               <span class="live-dot"></span>
-              <span>${LESSONS.length} 个知识点 · ${TOTAL_TESTS} 个自动测试 · 4 条进阶路径</span>
+              <span>${LESSONS.length} 个知识点 · ${TOTAL_TESTS} 个自动测试 · ${TRACKS.length} 条路径</span>
             </div>
             <h1>
               把 C++ 学到<br />
               <span class="gradient-text">能跑在手机上</span>
             </h1>
             <p class="hero-lead">
-              不是另一套语法教程。这里从现代 C++ 的工程习惯出发，穿过性能、JNI 与 NEON，
-              最终落到端侧模型的 int8 推理内核。每个知识点都有真实编译器和可对比的练习结果。
+              不是另一套语法教程。以 C++ Primer 的语言深度打底，沿《程序员的自我修养》走进
+              编译、链接与加载，再穿过性能、JNI 与 NEON，最终落到端侧模型的 int8 推理内核。
+              每个知识点都有真实编译器、章节自测和可对比的练习结果。
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" href="#/learn/${resume.id}">
@@ -410,6 +414,10 @@ function renderHome() {
               <div class="hero-metric">
                 <strong>${TOTAL_TESTS}</strong>
                 <small>自动测试用例</small>
+              </div>
+              <div class="hero-metric">
+                <strong>${TOTAL_QUIZZES}</strong>
+                <small>章节自测题</small>
               </div>
               <div class="hero-metric">
                 <strong>${Math.round(TOTAL_MINUTES / 60)}<span>h</span></strong>
@@ -468,8 +476,9 @@ function renderHome() {
           <span class="skill-strip-label">YOU WILL TOUCH</span>
           <div class="skill-tags">
             <span>Modern C++</span><span>RAII</span><span>STL</span><span>Concurrency</span>
+            <span>ELF</span><span>Linker</span><span>Loader</span><span>ABI</span>
             <span>CMake</span><span>JNI</span><span>NEON</span><span>Quantization</span>
-            <span>GEMM</span><span>Softmax</span>
+            <span>GEMM</span><span>Roofline</span><span>Sanitizers</span>
           </div>
         </div>
       </section>
@@ -480,7 +489,7 @@ function renderHome() {
             <div>
               <div class="section-label"><span>01</span> LEARNING PATH</div>
               <h2>一条从语法到硅片的路径</h2>
-              <p>四个阶段，二十四次刻意练习。每个阶段都不是“看完了”，而是“写对了”。</p>
+              <p>${TRACKS.length} 个阶段，${LESSONS.length} 次刻意练习。每一关都不是“看完了”，而是“写对了”。</p>
             </div>
             <div class="section-side-note">
               <span class="big-number">${stats.pct}%</span>
@@ -501,6 +510,30 @@ function renderHome() {
             </div>
             <a href="#/learn/${nextLesson.id}" class="text-link">从当前进度继续 ${icon("arrow-right", 15)}</a>
           </div>
+
+          <div class="depth-band">
+            <div class="depth-band-head">
+              <div class="section-label"><span>DEPTH</span> BEYOND SYNTAX</div>
+              <h3>两本书的深度，一条能运行的路径</h3>
+            </div>
+            <div class="depth-band-grid">
+              <article class="depth-band-card">
+                <span class="depth-book">C++ PRIMER LAYER</span>
+                <h4>语言语义与标准库</h4>
+                <p>值类别、ODR、特殊成员函数、模板推导、迭代器分类、动态内存与算法复杂度。每个结论都配可运行代码与自测。</p>
+              </article>
+              <article class="depth-band-card">
+                <span class="depth-book">SELF-CULTIVATION LAYER</span>
+                <h4>编译、链接与加载</h4>
+                <p>从 ELF 节与符号出发，理解重定位、PIC/GOT/PLT、虚拟内存、ABI 和真实工具链，把“能跑”变成“知道为什么能跑”。</p>
+              </article>
+              <article class="depth-band-card">
+                <span class="depth-book">EDGE AI LAYER</span>
+                <h4>端侧推理与优化</h4>
+                <p>JNI、NEON、量化、GEMM、Softmax 稳定性与算子融合，最后用四个综合挑战把知识压进可验证的内核。</p>
+              </article>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -516,7 +549,7 @@ function renderHome() {
               <span class="loop-index">01</span>
               <span class="loop-icon">${icon("book-open", 22)}</span>
               <h3>读得懂</h3>
-              <p>概念、代码、常见坑点一次讲清。不是 API 速查，而是能迁移到工程里的心智模型。</p>
+              <p>概念、代码、坑点一次讲清，再用 Deep Dive 进入 C++ Primer 级语义与《程序员的自我修养》的系统视角。</p>
               <span class="loop-tag">CONCEPT</span>
             </article>
             <article class="loop-card">
@@ -663,6 +696,8 @@ function renderLessonPage(lesson) {
               <span class="difficulty ${diff.className}"><i></i>${diff.label}</span>
               <span>${icon("clock", 14)} ${lesson.minutes} 分钟</span>
               <span>${icon("target", 14)} ${lesson.exercise.tests.length} 个测试</span>
+              <span>${icon("book-open", 14)} ${lesson.concepts.length + lesson.deepDive.length} 个知识块</span>
+              <span>${icon("lightbulb", 14)} ${lesson.quiz.length} 道自测</span>
               <span class="lesson-state ${completed ? "is-done" : ""}" id="lesson-state">
                 ${icon(completed ? "check-circle" : "flag", 14)}
                 ${completed ? "已完成" : "待完成"}
@@ -688,6 +723,7 @@ function renderLessonPage(lesson) {
             </div>
           </section>
 
+          ${renderQuiz(lesson)}
           ${renderExercise(lesson, completed)}
           ${renderLessonPager(neighbors)}
           <div class="lesson-bottom-note">
@@ -757,86 +793,179 @@ function renderLessonSidebar(lesson, stats) {
 
 function renderConcepts(lesson) {
   let codeIndex = 0;
-  return lesson.concepts
-    .map((block) => {
-      if (block.type === "p") return `<p class="concept-paragraph">${block.text}</p>`;
-      if (block.type === "h") return `<h2 class="concept-heading">${icon("chevron-right", 17)}${block.text}</h2>`;
-      if (block.type === "code") {
-        codeIndex += 1;
-        const id = `code-block-${lesson.id}-${codeIndex}`;
-        return `
-          <div class="content-code">
-            <div class="content-code-head">
-              <span class="content-code-title">${icon("code", 14)} ${block.title || "C++"}</span>
-              <div class="content-code-actions">
-                <span class="content-code-lang">${block.language || "C++"}</span>
-                <button class="copy-btn" data-action="copy-code" data-target="${id}" aria-label="复制代码">${icon("copy", 13)}<span>复制</span></button>
+  const renderBlocks = (blocks) =>
+    blocks
+      .map((block) => {
+        if (block.type === "p") return `<p class="concept-paragraph">${escapeHtml(block.text)}</p>`;
+        if (block.type === "h") return `<h2 class="concept-heading">${icon("chevron-right", 17)}${escapeHtml(block.text)}</h2>`;
+        if (block.type === "code") {
+          codeIndex += 1;
+          const id = `code-block-${lesson.id}-${codeIndex}`;
+          return `
+            <div class="content-code">
+              <div class="content-code-head">
+                <span class="content-code-title">${icon("code", 14)} ${escapeHtml(block.title || "C++")}</span>
+                <div class="content-code-actions">
+                  <span class="content-code-lang">${block.language || "C++"}</span>
+                  <button class="copy-btn" data-action="copy-code" data-target="${id}" aria-label="复制代码">${icon("copy", 13)}<span>复制</span></button>
+                </div>
+              </div>
+              <pre class="content-code-body" id="${id}"><code>${highlightCpp(block.code)}</code></pre>
+            </div>
+          `;
+        }
+        if (block.type === "callout") {
+          const icons = { tip: "lightbulb", warn: "alert", danger: "alert" };
+          return `
+            <div class="callout ${block.tone || "tip"}">
+              <div class="callout-icon">${icon(icons[block.tone] || "info", 19)}</div>
+              <div>
+                <strong>${escapeHtml(block.title)}</strong>
+                <p>${escapeHtml(block.text)}</p>
               </div>
             </div>
-            <pre class="content-code-body" id="${id}"><code>${highlightCpp(block.code)}</code></pre>
-          </div>
-        `;
-      }
-      if (block.type === "callout") {
-        const icons = { tip: "lightbulb", warn: "alert", danger: "alert" };
-        return `
-          <div class="callout ${block.tone || "tip"}">
-            <div class="callout-icon">${icon(icons[block.tone] || "info", 19)}</div>
-            <div>
-              <strong>${block.title}</strong>
-              <p>${block.text}</p>
+          `;
+        }
+        if (block.type === "list") {
+          return `<ul class="concept-list">${block.items.map((item) => `<li>${icon("check", 14)}<span>${escapeHtml(item)}</span></li>`).join("")}</ul>`;
+        }
+        if (block.type === "table") {
+          return `
+            <div class="table-wrap">
+              <table>
+                <thead><tr>${block.headers.map((header) => `<th>${escapeHtml(header)}</th>`).join("")}</tr></thead>
+                <tbody>
+                  ${block.rows
+                    .map((row) => `<tr>${row.map((cell, index) => `<td ${index === 0 ? 'class="table-key"' : ""}>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+                    .join("")}
+                </tbody>
+              </table>
             </div>
-          </div>
-        `;
-      }
-      if (block.type === "list") {
-        return `<ul class="concept-list">${block.items.map((item) => `<li>${icon("check", 14)}<span>${item}</span></li>`).join("")}</ul>`;
-      }
-      if (block.type === "table") {
-        return `
-          <div class="table-wrap">
-            <table>
-              <thead><tr>${block.headers.map((header) => `<th>${header}</th>`).join("")}</tr></thead>
-              <tbody>
-                ${block.rows
-                  .map((row) => `<tr>${row.map((cell, index) => `<td ${index === 0 ? 'class="table-key"' : ""}>${cell}</td>`).join("")}</tr>`)
-                  .join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
-      }
-      if (block.type === "pipeline") {
-        return `
-          <div class="pipeline">
-            ${block.items
-              .map(
-                (item) => `
-              <div class="pipeline-step">
-                <span class="pipeline-key">${item.key}</span>
-                <strong>${item.title}</strong>
-                <p>${item.text}</p>
-              </div>`,
-              )
-              .join("")}
-          </div>
-        `;
-      }
-      return "";
-    })
-    .join("");
+          `;
+        }
+        if (block.type === "pipeline") {
+          return `
+            <div class="pipeline">
+              ${block.items
+                .map(
+                  (item) => `
+                <div class="pipeline-step">
+                  <span class="pipeline-key">${item.key}</span>
+                  <strong>${escapeHtml(item.title)}</strong>
+                  <p>${escapeHtml(item.text)}</p>
+                </div>`,
+                )
+                .join("")}
+            </div>
+          `;
+        }
+        return "";
+      })
+      .join("");
+
+  const main = renderBlocks(lesson.concepts);
+  if (!lesson.deepDive.length) return main;
+  return `${main}
+    <div class="deep-dive-divider">
+      <div class="deep-dive-eyebrow">${icon("book-open", 14)} DEEP DIVE</div>
+      <h2>再深入一层</h2>
+      <p>从“会用”走到“能解释”：标准语义、边界条件、链接模型与工程权衡。</p>
+    </div>
+    ${renderBlocks(lesson.deepDive)}`;
 }
+
+function renderQuiz(lesson) {
+  if (!lesson.quiz.length) return "";
+  return `
+    <section class="quiz-section" id="self-check">
+      <div class="quiz-topline">
+        <div class="section-label"><span>02</span> SELF-CHECK</div>
+        <div class="quiz-score" id="quiz-score">0 / ${lesson.quiz.length}</div>
+      </div>
+      <div class="quiz-heading">
+        <div>
+          <h2>先自测，再动手</h2>
+          <p>选完立即反馈。答错不是扣分，而是把误区提前暴露出来。</p>
+        </div>
+        <span class="quiz-progress">${lesson.quiz.length} QUESTIONS</span>
+      </div>
+      <div class="quiz-list">
+        ${lesson.quiz
+          .map(
+            (item, index) => `
+          <article class="quiz-card" data-quiz-index="${index}">
+            <div class="quiz-question">
+              <span class="quiz-number">Q${pad(index + 1)}</span>
+              <strong>${escapeHtml(item.q)}</strong>
+            </div>
+            <div class="quiz-options">
+              ${item.options
+                .map(
+                  (option, optionIndex) => `
+                <button class="quiz-option" data-action="answer-quiz" data-question="${index}" data-option="${optionIndex}" aria-pressed="false">
+                  <span class="quiz-letter">${String.fromCharCode(65 + optionIndex)}</span>
+                  <span>${escapeHtml(option)}</span>
+                </button>`,
+                )
+                .join("")}
+            </div>
+            <div class="quiz-feedback" id="quiz-feedback-${index}" hidden></div>
+          </article>`,
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function answerQuiz(button) {
+  const lesson = state.lesson;
+  if (!lesson) return;
+  const index = Number(button.dataset.question);
+  const selected = Number(button.dataset.option);
+  const item = lesson.quiz[index];
+  const card = button.closest(".quiz-card");
+  if (!item || !card || card.classList.contains("is-answered")) return;
+
+  card.classList.add("is-answered");
+  const correct = selected === item.answer;
+  card.dataset.correct = correct ? "1" : "0";
+  card.querySelectorAll(".quiz-option").forEach((option, optionIndex) => {
+    option.disabled = true;
+    if (optionIndex === item.answer) option.classList.add("is-correct");
+    if (optionIndex === selected && !correct) option.classList.add("is-wrong");
+    option.setAttribute("aria-pressed", optionIndex === selected ? "true" : "false");
+  });
+  const feedback = card.querySelector(".quiz-feedback");
+  if (feedback) {
+    feedback.hidden = false;
+    feedback.className = `quiz-feedback ${correct ? "is-correct" : "is-wrong"}`;
+    feedback.innerHTML = `<strong>${correct ? "答对了" : "再想一步"}</strong><span>${escapeHtml(item.explanation)}</span>`;
+  }
+
+  const cards = [...document.querySelectorAll(".quiz-card")];
+  const answered = cards.filter((node) => node.classList.contains("is-answered")).length;
+  const correctCount = cards.filter((node) => node.dataset.correct === "1").length;
+  const score = document.getElementById("quiz-score");
+  if (score) {
+    score.textContent = `${correctCount} / ${lesson.quiz.length}`;
+    score.classList.toggle("is-complete", answered === cards.length);
+    score.classList.toggle("is-perfect", answered === cards.length && correctCount === cards.length);
+  }
+  if (correct) showToast("自测答对，继续保持。", "success", 1500);
+}
+
 
 function renderExercise(lesson, completed) {
   const exercise = lesson.exercise;
   return `
     <section class="exercise-section" id="practice">
-      <div class="section-label"><span>02</span> PRACTICE</div>
+      <div class="section-label"><span>03</span> PRACTICE</div>
       <div class="exercise-heading">
         <div>
           <div class="exercise-kicker">LAB ${pad(lesson.order)} <span class="exercise-state ${completed ? "is-done" : ""}" id="exercise-state">${completed ? "已通过" : "待完成"}</span></div>
-          <h2>${exercise.title}</h2>
-          <p>${exercise.brief}</p>
+          <h2>${escapeHtml(exercise.title)}</h2>
+          <p>${escapeHtml(exercise.brief)}</p>
         </div>
         <div class="exercise-facts">
           <span>${icon("clock", 14)} ${lesson.minutes} min</span>
@@ -851,7 +980,7 @@ function renderExercise(lesson, completed) {
           <div><strong>任务要求</strong><span>把每条都落实，测试会验证行为而不是实现</span></div>
         </div>
         <ol>
-          ${exercise.requirements.map((item) => `<li><span>${item}</span></li>`).join("")}
+          ${exercise.requirements.map((item) => `<li><span>${escapeHtml(item)}</span></li>`).join("")}
         </ol>
       </div>
 
@@ -892,7 +1021,7 @@ function renderExercise(lesson, completed) {
       <div class="exercise-tools">
         <details class="hint-card">
           <summary>${icon("lightbulb", 16)} 卡住了？展开思路提示 <span class="hint-plus">+</span></summary>
-          <p>${exercise.hint}</p>
+          <p>${escapeHtml(exercise.hint)}</p>
         </details>
         <button class="text-button" data-action="open-solution">${icon("book-open", 15)} 查看参考实现</button>
       </div>
@@ -911,7 +1040,7 @@ function renderExercise(lesson, completed) {
       <section class="test-results" id="test-results">
         <div class="results-head">
           <div>
-            <div class="section-label"><span>03</span> RESULT COMPARISON</div>
+            <div class="section-label"><span>04</span> RESULT COMPARISON</div>
             <h2>测试结果对比</h2>
           </div>
           <div class="result-summary" id="result-summary">尚未提交</div>
@@ -940,7 +1069,7 @@ function completionBanner(lesson) {
       <div class="completion-icon">${icon("trophy", 23)}</div>
       <div class="completion-copy">
         <strong>本关通过 · 继续保持</strong>
-        <p>${lesson.exercise.success}</p>
+        <p>${escapeHtml(lesson.exercise.success)}</p>
       </div>
       ${
         neighbors.next
@@ -1227,13 +1356,17 @@ function buildBadges() {
   const modern = trackStats(TRACKS[1]);
   const android = trackStats(TRACKS[2]);
   const inference = trackStats(TRACKS[3]);
+  const systems = trackStats(TRACKS[4]);
+  const capstone = trackStats(TRACKS[5]);
   return [
     { icon: "flag", title: "第一步", description: "完成任意 1 个知识点", unlocked: stats.completed >= 1 },
     { icon: "zap", title: "热身完毕", description: "完成 6 个知识点", unlocked: stats.completed >= 6 },
     { icon: "layers", title: "现代 C++ 工程师", description: "完成 MODERN 阶段", unlocked: modern.pct === 100 },
     { icon: "smartphone", title: "Native 构建者", description: "完成 ANDROID 阶段", unlocked: android.pct === 100 },
     { icon: "cpu", title: "端侧优化师", description: "完成 EDGE AI 阶段", unlocked: inference.pct === 100 },
-    { icon: "trophy", title: "全栈通关", description: "完成全部 24 个知识点", unlocked: stats.completed === stats.total },
+    { icon: "link", title: "二进制读者", description: "完成 LINKER 阶段", unlocked: systems.pct === 100 },
+    { icon: "trophy", title: "综合通关", description: "完成全部 CAPSTONE 挑战", unlocked: capstone.pct === 100 },
+    { icon: "spark", title: "全栈通关", description: `完成全部 ${stats.total} 个知识点`, unlocked: stats.completed === stats.total },
   ];
 }
 
@@ -1958,6 +2091,7 @@ function handleAction(action, element) {
     document.getElementById("lesson-sidebar")?.classList.remove("is-open");
     return;
   }
+  if (action === "answer-quiz") return answerQuiz(element);
   if (action === "copy-code") return copyElementText(element.dataset.target);
   if (action === "copy-editor") {
     if (!state.editor) return;

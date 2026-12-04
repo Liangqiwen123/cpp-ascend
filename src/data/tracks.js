@@ -51,6 +51,32 @@ export const TRACKS = [
     outcome: "能识别推理热点，并用布局、量化与融合策略把算子做快",
     range: "19—24",
   },
+  {
+    id: "systems",
+    code: "LINKER",
+    index: "05",
+    title: "编译、链接与程序运行",
+    tagline: "从源代码到进程，理解程序真正的一生",
+    description:
+      "以《程序员的自我修养》为主线，深入 ELF、符号、重定位、静态/动态链接、虚拟内存、ABI 与工具链。",
+    icon: "link",
+    accent: "rose",
+    outcome: "能解释构建、链接、加载与崩溃现场，并用工具定位二进制问题",
+    range: "25—32",
+  },
+  {
+    id: "capstone",
+    code: "CAPSTONE",
+    index: "06",
+    title: "综合挑战",
+    tagline: "把语言、系统与推理内核放进完整问题",
+    description:
+      "四个跨章节挑战：文本索引、融合 GEMM、量化推理、迷你链接器。用可运行测试检验真正的综合能力。",
+    icon: "trophy",
+    accent: "magenta",
+    outcome: "能独立拆解并实现跨 C++、系统与推理边界的综合任务",
+    range: "33—36",
+  },
 ];
 
 export const DIFFICULTY = {

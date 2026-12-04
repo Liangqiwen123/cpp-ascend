@@ -2,16 +2,28 @@ import { CORE_LESSONS } from "./core.js";
 import { MODERN_LESSONS } from "./modern.js";
 import { ANDROID_LESSONS } from "./performance.js";
 import { INFERENCE_LESSONS } from "./inference.js";
+import { SYSTEMS_LESSONS } from "./systems.js";
+import { CAPSTONE_LESSONS } from "./capstones.js";
+import { DEEP_DIVES } from "./deep-dives.js";
+import { QUIZZES } from "./quizzes.js";
 import { TRACKS } from "./tracks.js";
 
 export { TRACKS, DIFFICULTY, COMPILERS, SITE } from "./tracks.js";
 
-export const LESSONS = [
+const RAW_LESSONS = [
   ...CORE_LESSONS,
   ...MODERN_LESSONS,
   ...ANDROID_LESSONS,
   ...INFERENCE_LESSONS,
-].sort((a, b) => a.order - b.order);
+  ...SYSTEMS_LESSONS,
+  ...CAPSTONE_LESSONS,
+];
+
+export const LESSONS = RAW_LESSONS.map((lesson) => ({
+  ...lesson,
+  deepDive: DEEP_DIVES[lesson.id] || [],
+  quiz: QUIZZES[lesson.id] || [],
+})).sort((a, b) => a.order - b.order);
 
 export const LESSON_MAP = new Map(LESSONS.map((lesson) => [lesson.id, lesson]));
 
@@ -28,6 +40,8 @@ export const TOTAL_TESTS = LESSONS.reduce(
 );
 
 export const TOTAL_MINUTES = LESSONS.reduce((sum, lesson) => sum + lesson.minutes, 0);
+
+export const TOTAL_QUIZZES = LESSONS.reduce((sum, lesson) => sum + lesson.quiz.length, 0);
 
 export function getLessonNeighbors(lessonId) {
   const index = LESSONS.findIndex((lesson) => lesson.id === lessonId);
