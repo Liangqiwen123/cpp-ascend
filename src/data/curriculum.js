@@ -84,19 +84,19 @@ export const CURRICULUM = {
       id: "systems-compile",
       title: "编译与目标文件",
       summary: "编译流水线、ELF、优化与静态链接",
-      lessons: ["build-pipeline", "elf-sections", "compiler-optimizations", "static-link", "object-file", "relocation", "inline-odr", "lto"],
+      lessons: ["build-pipeline", "elf-sections", "compiler-optimizations", "static-link", "object-file", "relocation", "inline-odr", "lto", "compile-frontend", "compile-ir", "compile-assembly", "compile-debug-info", "elf-symbols", "elf-relocations", "elf-segments", "linker-script", "archive-link", "weak-symbol", "section-gc", "build-repro"],
     },
     {
       id: "systems-load",
       title: "链接与加载",
       summary: "动态链接、进程映像、内存布局与 TLS",
-      lessons: ["dynamic-link", "program-load", "memory-layout", "tls-runtime", "plt-got", "lazy-binding", "init-fini", "tls-model"],
+      lessons: ["dynamic-link", "program-load", "memory-layout", "tls-runtime", "plt-got", "lazy-binding", "init-fini", "tls-model", "loader-elf", "loader-interp", "loader-reloc", "loader-init", "symbol-version", "rpath-runpath", "preload", "dlopen", "tls-dynamic", "auxv", "vdso", "plt-got-lazy"],
     },
     {
       id: "systems-abi",
       title: "ABI、安全与工具",
       summary: "结构体布局、交叉编译、加固与符号",
-      lessons: ["abi-layout", "cross-platform", "sandbox-security", "symbol-tools", "calling-convention", "vtable-layout", "stack-unwind", "hardening"],
+      lessons: ["abi-layout", "cross-platform", "sandbox-security", "symbol-tools", "calling-convention", "vtable-layout", "stack-unwind", "hardening", "abi-struct", "abi-bitfield", "abi-varargs", "abi-vector", "abi-exception", "cross-sysroot", "cross-qemu", "security-cfi", "security-aslr", "security-relro", "unwind-dwarf", "symbol-demangle"],
     },
   ],
   capstone: [

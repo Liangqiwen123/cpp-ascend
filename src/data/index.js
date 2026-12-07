@@ -66,6 +66,12 @@ import { SYSTEMS_LESSONS } from "./systems.js";
 import { SYSTEMS_EXTENDED_LESSONS } from "./systems-extended.js";
 import { SYSTEMS_LAB_PLUS_A_LESSONS } from "./systems-lab-plus-a.js";
 import { SYSTEMS_LAB_PLUS_B_LESSONS } from "./systems-lab-plus-b.js";
+import { SYSTEMS_LAB_PLUS2_A_LESSONS } from "./systems-lab-plus2-a.js";
+import { SYSTEMS_LAB_PLUS2_B_LESSONS } from "./systems-lab-plus2-b.js";
+import { SYSTEMS_LAB_PLUS2_C_LESSONS } from "./systems-lab-plus2-c.js";
+import { SYSTEMS_LAB_PLUS2_D_LESSONS } from "./systems-lab-plus2-d.js";
+import { SYSTEMS_LAB_PLUS2_E_LESSONS } from "./systems-lab-plus2-e.js";
+import { SYSTEMS_LAB_PLUS2_F_LESSONS } from "./systems-lab-plus2-f.js";
 import { CAPSTONE_LESSONS } from "./capstones.js";
 import { CAPSTONE_EXTENDED_LESSONS } from "./capstones-extended.js";
 import { CAPSTONE_LAB_PLUS_A_LESSONS } from "./capstone-lab-plus-a.js";
@@ -146,6 +152,12 @@ const RAW_LESSONS = [
   ...SYSTEMS_EXTENDED_LESSONS,
   ...SYSTEMS_LAB_PLUS_A_LESSONS,
   ...SYSTEMS_LAB_PLUS_B_LESSONS,
+  ...SYSTEMS_LAB_PLUS2_A_LESSONS,
+  ...SYSTEMS_LAB_PLUS2_B_LESSONS,
+  ...SYSTEMS_LAB_PLUS2_C_LESSONS,
+  ...SYSTEMS_LAB_PLUS2_D_LESSONS,
+  ...SYSTEMS_LAB_PLUS2_E_LESSONS,
+  ...SYSTEMS_LAB_PLUS2_F_LESSONS,
   ...CAPSTONE_LESSONS,
   ...CAPSTONE_EXTENDED_LESSONS,
   ...CAPSTONE_LAB_PLUS_A_LESSONS,
