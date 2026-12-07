@@ -56,7 +56,7 @@ export const CURRICULUM = {
       id: "android-native",
       title: "Native 工程化",
       summary: "线程、内存、性能分析与量化内核",
-      lessons: ["native-threads", "android-memory", "android-profiling", "neon-quant", "native-allocator", "native-tracing", "native-benchmark", "native-sanitizers"],
+      lessons: ["native-threads", "android-memory", "android-profiling", "neon-quant", "native-allocator", "native-tracing", "native-benchmark", "native-sanitizers", "native-thread-pool", "native-condvar", "native-atomic", "native-memory-map", "native-jemalloc", "native-heap-profile", "native-perfetto", "native-systrace", "native-bench-flags", "native-hw-counters", "native-asan", "native-hwasan"],
     },
   ],
   inference: [
@@ -64,7 +64,7 @@ export const CURRICULUM = {
       id: "inference-operators",
       title: "张量与核心算子",
       summary: "布局、GEMM、卷积与量化",
-      lessons: ["tensor-layout", "gemm", "convolution", "quantization", "tensor-broadcast", "im2col", "depthwise-conv", "int8-gemm"],
+      lessons: ["tensor-layout", "gemm", "convolution", "quantization", "tensor-broadcast", "im2col", "depthwise-conv", "int8-gemm", "tensor-strides", "gemm-tiling", "gemm-register", "conv-winograd", "conv-direct", "operator-bench", "quant-scale", "quant-zero-point", "int8-accum", "im2col-padding", "depthwise-multiplier", "tensor-transpose"],
     },
     {
       id: "inference-graph",

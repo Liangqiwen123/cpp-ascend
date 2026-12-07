@@ -42,6 +42,14 @@ import { ANDROID_LAB_PLUS2_E_LESSONS } from "./android-lab-plus2-e.js";
 import { ANDROID_LAB_PLUS2_F_LESSONS } from "./android-lab-plus2-f.js";
 import { ANDROID_LAB_PLUS2_G_LESSONS } from "./android-lab-plus2-g.js";
 import { ANDROID_LAB_PLUS2_H_LESSONS } from "./android-lab-plus2-h.js";
+import { ANDROID_LAB_PLUS2_I_LESSONS } from "./android-lab-plus2-i.js";
+import { ANDROID_LAB_PLUS2_J_LESSONS } from "./android-lab-plus2-j.js";
+import { ANDROID_LAB_PLUS2_K_LESSONS } from "./android-lab-plus2-k.js";
+import { ANDROID_LAB_PLUS2_L_LESSONS } from "./android-lab-plus2-l.js";
+import { INFERENCE_LAB_PLUS2_A_LESSONS } from "./inference-lab-plus2-a.js";
+import { INFERENCE_LAB_PLUS2_B_LESSONS } from "./inference-lab-plus2-b.js";
+import { INFERENCE_LAB_PLUS2_C_LESSONS } from "./inference-lab-plus2-c.js";
+import { INFERENCE_LAB_PLUS2_D_LESSONS } from "./inference-lab-plus2-d.js";
 import { INFERENCE_LESSONS } from "./inference.js";
 import { INFERENCE_EXTENDED_LESSONS } from "./inference-extended.js";
 import { INFERENCE_LAB_PLUS_A_LESSONS } from "./inference-lab-plus-a.js";
@@ -106,10 +114,18 @@ const RAW_LESSONS = [
   ...ANDROID_LAB_PLUS2_F_LESSONS,
   ...ANDROID_LAB_PLUS2_G_LESSONS,
   ...ANDROID_LAB_PLUS2_H_LESSONS,
+  ...ANDROID_LAB_PLUS2_I_LESSONS,
+  ...ANDROID_LAB_PLUS2_J_LESSONS,
+  ...ANDROID_LAB_PLUS2_K_LESSONS,
+  ...ANDROID_LAB_PLUS2_L_LESSONS,
   ...INFERENCE_LESSONS,
   ...INFERENCE_EXTENDED_LESSONS,
   ...INFERENCE_LAB_PLUS_A_LESSONS,
   ...INFERENCE_LAB_PLUS_B_LESSONS,
+  ...INFERENCE_LAB_PLUS2_A_LESSONS,
+  ...INFERENCE_LAB_PLUS2_B_LESSONS,
+  ...INFERENCE_LAB_PLUS2_C_LESSONS,
+  ...INFERENCE_LAB_PLUS2_D_LESSONS,
   ...SYSTEMS_LESSONS,
   ...SYSTEMS_EXTENDED_LESSONS,
   ...SYSTEMS_LAB_PLUS_A_LESSONS,
