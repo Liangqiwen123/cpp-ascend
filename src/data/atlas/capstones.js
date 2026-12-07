@@ -5,6 +5,14 @@ import { KOTLIN_CROSS_CAPSTONES } from "./capstones-kotlin-cross.js";
 import { NETWORK_CAPSTONES } from "./capstones-network.js";
 import { STORAGE_DB_CAPSTONES } from "./capstones-storage-db.js";
 import { EDGE_AI_CAPSTONES } from "./capstones-edge-ai.js";
+import { ANDROID_APP_PLUS2_A_CAPSTONES } from "./android-app-plus2-a.js";
+import { ANDROID_APP_PLUS2_B_CAPSTONES } from "./android-app-plus2-b.js";
+import { ANDROID_APP_PLUS2_C_CAPSTONES } from "./android-app-plus2-c.js";
+import { ANDROID_APP_PLUS2_D_CAPSTONES } from "./android-app-plus2-d.js";
+import { ANDROID_APP_PLUS2_E_CAPSTONES } from "./android-app-plus2-e.js";
+import { ANDROID_APP_PLUS2_F_CAPSTONES } from "./android-app-plus2-f.js";
+import { ANDROID_APP_PLUS2_G_CAPSTONES } from "./android-app-plus2-g.js";
+import { ANDROID_APP_PLUS2_H_CAPSTONES } from "./android-app-plus2-h.js";
 
 const groups = [
   ANDROID_APP_CAPSTONES,
@@ -14,6 +22,14 @@ const groups = [
   NETWORK_CAPSTONES,
   STORAGE_DB_CAPSTONES,
   EDGE_AI_CAPSTONES,
+  ANDROID_APP_PLUS2_A_CAPSTONES,
+  ANDROID_APP_PLUS2_B_CAPSTONES,
+  ANDROID_APP_PLUS2_C_CAPSTONES,
+  ANDROID_APP_PLUS2_D_CAPSTONES,
+  ANDROID_APP_PLUS2_E_CAPSTONES,
+  ANDROID_APP_PLUS2_F_CAPSTONES,
+  ANDROID_APP_PLUS2_G_CAPSTONES,
+  ANDROID_APP_PLUS2_H_CAPSTONES,
 ];
 
 export const ATLAS_CAPSTONES = {};

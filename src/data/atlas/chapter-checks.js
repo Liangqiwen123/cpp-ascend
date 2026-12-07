@@ -12,6 +12,15 @@ import { KOTLIN_CROSS_PLUS_CHECKS } from "./kotlin-cross-plus.js";
 import { NETWORK_PLUS_CHECKS } from "./network-plus.js";
 import { STORAGE_DB_PLUS_CHECKS } from "./storage-db-plus.js";
 import { EDGE_AI_PLUS_CHECKS } from "./edge-ai-plus.js";
+import { ANDROID_APP_PLUS2_A_CHECKS } from "./android-app-plus2-a.js";
+import { ANDROID_APP_PLUS2_B_CHECKS } from "./android-app-plus2-b.js";
+import { ANDROID_APP_PLUS2_C_CHECKS } from "./android-app-plus2-c.js";
+import { ANDROID_APP_PLUS2_D_CHECKS } from "./android-app-plus2-d.js";
+import { ANDROID_APP_PLUS2_E_CHECKS } from "./android-app-plus2-e.js";
+import { ANDROID_APP_PLUS2_F_CHECKS } from "./android-app-plus2-f.js";
+import { ANDROID_APP_PLUS2_G_CHECKS } from "./android-app-plus2-g.js";
+import { ANDROID_APP_PLUS2_H_CHECKS } from "./android-app-plus2-h.js";
+import { ANDROID_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-android-extra.js";
 
 const groups = [
   ANDROID_APP_CHAPTER_CHECKS,
@@ -28,6 +37,14 @@ const groups = [
   NETWORK_PLUS_CHECKS,
   STORAGE_DB_PLUS_CHECKS,
   EDGE_AI_PLUS_CHECKS,
+  ANDROID_APP_PLUS2_A_CHECKS,
+  ANDROID_APP_PLUS2_B_CHECKS,
+  ANDROID_APP_PLUS2_C_CHECKS,
+  ANDROID_APP_PLUS2_D_CHECKS,
+  ANDROID_APP_PLUS2_E_CHECKS,
+  ANDROID_APP_PLUS2_F_CHECKS,
+  ANDROID_APP_PLUS2_G_CHECKS,
+  ANDROID_APP_PLUS2_H_CHECKS,
 ];
 
 export const CHAPTER_CHECKS = {};
@@ -37,6 +54,11 @@ for (const group of groups) {
     if (CHAPTER_CHECKS[topicId]) throw new Error(`Duplicate chapter checks: ${topicId}`);
     CHAPTER_CHECKS[topicId] = checks;
   }
+}
+
+for (const [topicId, extras] of Object.entries(ANDROID_CHAPTER_CHECKS_EXTRA)) {
+  if (!CHAPTER_CHECKS[topicId]) throw new Error(`Missing base chapter checks: ${topicId}`);
+  CHAPTER_CHECKS[topicId] = [...CHAPTER_CHECKS[topicId], ...extras];
 }
 
 export const TOTAL_CHAPTER_CHECKS = Object.values(CHAPTER_CHECKS).reduce(

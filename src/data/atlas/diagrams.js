@@ -372,6 +372,7 @@ const RULES = [
   [/^android-audio-focus$/, "media"],
   [/^android-sharing-intents$/, "security"],
   [/^android-startup-optimization$/, "perf"],
+  [/^android-frame-jank$/, "perf"],
   [/^android-memory-leaks$/, "memory"],
   [/^android-baseline-profiles$/, "perf"],
   [/^android-observability$/, "perf"],

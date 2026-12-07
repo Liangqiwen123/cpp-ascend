@@ -18,35 +18,35 @@
 
 Native Atlas 有两套互补的学习体系：
 
-1. **Native Atlas 知识图谱**：7 个领域、168 个面试级章节，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个章节都有机制讲解、真实故障、取舍、6 道面试追问、3 道自测和 3 道场景综合题。
+1. **Native Atlas 知识图谱**：7 个领域、216 个面试级章节，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个章节都有机制讲解、真实故障、取舍、6 道面试追问、3 道自测和 3 道场景综合题。
 2. **Native Lab 可编译实验室**：144 个可编译关卡、430 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
 
-面试题库把两套体系里的 **1296 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
+面试题库把两套体系里的 **1584 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
 
 ## 内容规模
 
 - **7 个 Atlas 领域**
-- **168 个 Atlas 章节**
+- **216 个 Atlas 章节**
 - **18 个 Native Lab 模块**
 - **144 个 Native Lab 关卡**
-- **1296 道面试追问**
-- **288 道 Native Lab 自测 + 504 道 Atlas 综合自测**
-- **840 个知识点检查**
-- **168 个章节综合场景测试**
+- **1584 道面试追问**
+- **288 道 Native Lab 自测 + 648 道 Atlas 综合自测**
+- **1240 个知识点检查**
+- **216 个章节综合场景测试**
 - **430 个自动测试**
-- **约 203 小时学习量**
+- **约 235 小时学习量**
 
 ## Native Atlas 领域
 
 | 领域 | 覆盖内容 | 章节 |
 | --- | --- | --- |
-| Android App | 32 个章节：组件/View/RecyclerView/Compose、架构、协程、Jetpack 数据层、性能/ANR、权限隐私、后台、离线、媒体、大屏、无障碍、测试、安全 | 01–32 |
-| Jetpack & Compose | 24 个章节：Composition、Snapshot、Modifier、副作用、Navigation/Hilt、性能、互操作、动画、测试、无障碍、自适应、CMP | 33–56 |
-| Android Framework | 48 个章节：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、渲染、ART/GC、HAL/SELinux、安全 | 57–104 |
-| Kotlin / KMP / 跨端 | Kotlin 语言、协程内核、KMP expect/actual、Native 内存与 Swift 互操作、Ktor/SQLDelight、CMP、Flutter/RN | 105–120 |
-| 网络 | TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp/Retrofit、弱网、WebView、抓包定位 | 121–136 |
-| IO / 存储 / 数据库 | Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体/Bitmap | 137–152 |
-| 端侧 AI | TFLite/ONNX/ExecuTorch、模型转换、量化、卷积/GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML、部署评测 | 153–168 |
+| Android App | 80 个章节：组件/View/RecyclerView/Compose、架构、协程、Jetpack 数据层、性能/ANR、权限隐私、后台、离线、媒体、大屏、无障碍、测试、安全 | 01–80 |
+| Jetpack & Compose | 24 个章节：Composition、Snapshot、Modifier、副作用、Navigation/Hilt、性能、互操作、动画、测试、无障碍、自适应、CMP | 81–104 |
+| Android Framework | 48 个章节：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、渲染、ART/GC、HAL/SELinux、安全 | 105–152 |
+| Kotlin / KMP / 跨端 | Kotlin 语言、协程内核、KMP expect/actual、Native 内存与 Swift 互操作、Ktor/SQLDelight、CMP、Flutter/RN | 153–168 |
+| 网络 | TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp/Retrofit、弱网、WebView、抓包定位 | 169–184 |
+| IO / 存储 / 数据库 | Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体/Bitmap | 185–200 |
+| 端侧 AI | TFLite/ONNX/ExecuTorch、模型转换、量化、卷积/GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML、部署评测 | 201–216 |
 
 ### Android Framework 子系统拆分
 
@@ -81,7 +81,7 @@ Native Lab 也按同一结构扩到 144 关：
 
 ## 每个模块 8 章
 
-21 个模块统一从 4 章扩到 8 章，例如「组件与状态」现在是：
+Android App 的 4 个模块已从 8 章扩到 20 章，例如「组件与状态」现在是：
 
 - Activity 生命周期
 - Fragment 生命周期
@@ -92,22 +92,22 @@ Native Lab 也按同一结构扩到 144 关：
 - RecyclerView 缓存与预取
 - Compose 状态与重组
 
-每个模块 8 章 × 每章 5 个章节检查 = **40 个可交互小单元**。
+Android 每个模块 20 章 × 每章 7 个章节检查 = **140 个可交互小单元**；其余领域按批次继续扩到 20 章。
 
 ## 章节化学习
 
-全部 168 个章节采用“先章节、后检查”的结构，每个领域至少 40 个可交互知识点：
+全部 216 个章节采用“先章节、后检查”的结构，每个领域至少 40 个可交互知识点：
 
 1. 顶部 **本章目录** 显示 1–4 节、每节检查进度
 2. 每节折叠为独立章节卡，先读机制，再进入 **本章知识点检查**
 3. 每个 Key Point 对应一道选择题，选择后立即反馈，答对才计入进度
 4. 章节检查、综合自测、面试口述、整章掌握四层状态分开记录
 
-章节练习总计 **840 道**，另有 **168 个场景综合测试**（每个 3 道综合题，共 504 题）。
+章节练习总计 **1240 道**，另有 **216 个场景综合测试**（每个 3 道综合题，共 648 题）。
 
 | 领域 | 章节 | 交互检查 |
 | --- | ---: | ---: |
-| Android App | 32 | 160 |
+| Android App | 80 | 560 |
 | Jetpack | 24 | 120 |
 | Framework | 48 | 240 |
 | Kotlin / KMP | 16 | 80 |
@@ -177,8 +177,8 @@ Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个
 - **路由**：hash 路由，适配 GitHub Pages 子路径。
 - **进度**：localStorage，保存 Lab 草稿、完成状态、Atlas 掌握状态。
 - **面试题库**：页面内搜索与领域筛选，648 道 Q&A。
-- **章节检查**：168 个 Atlas 章节 × 5 个 Key Point，共 840 道即时反馈题。
-- **综合场景**：168 个章节各 3 道场景题，共 504 道，考定位、取舍与验证。
+- **章节检查**：216 个 Atlas 章节 × 5–7 个 Key Point，共 1240 道即时反馈题。
+- **综合场景**：216 个章节各 3 道场景题，共 648 道，考定位、取舍与验证。
 
 > 编译依赖 Wandbox 公共沙箱，可能受排队或速率限制影响。请勿提交敏感代码。
 

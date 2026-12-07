@@ -931,7 +931,7 @@ function renderAtlasDiagram(topic) {
   `;
 }
 
-function renderLearningLadder(chapterCount) {
+function renderLearningLadder(chapterCount, checkCount) {
   return `
     <div class="learning-ladder">
       <span class="learning-ladder-label">由浅入深</span>
@@ -942,7 +942,7 @@ function renderLearningLadder(chapterCount) {
       <span class="learning-step"><b>03</b> 找故障点</span>
       <span class="learning-arrow">→</span>
       <span class="learning-step"><b>04</b> 做工程取舍</span>
-      <span class="learning-count">${chapterCount} 节 · 5 个检查</span>
+      <span class="learning-count">${chapterCount} 节 · ${checkCount} 个检查</span>
     </div>
   `;
 }
@@ -1115,8 +1115,8 @@ function renderChapterCheck(topic, check) {
   return `
     <div class="chapter-check ${done ? "is-done" : ""}" id="check-${topic.id}-${check.keyPoint}" data-check-card="${topic.id}-${check.keyPoint}">
       <div class="chapter-check-head">
-        <span>CHECK ${pad(check.keyPoint + 1)}</span>
-        <span>KEY POINT ${check.keyPoint + 1} / 5</span>
+        <span>${check.kind === "integration" ? `CHECK ${pad(check.keyPoint + 1)}` : `CHECK ${pad(check.keyPoint + 1)}`}</span>
+        <span>${check.kind === "integration" ? `综合检查 ${check.keyPoint - 4} / ${Math.max(1, getChapterChecks(topic.id).length - 5)}` : `KEY POINT ${check.keyPoint + 1} / 5`}</span>
       </div>
       <p class="chapter-check-q">${escapeHtml(check.q)}</p>
       ${code}
@@ -1313,7 +1313,7 @@ function renderAtlasTopicPage(topic) {
           </header>
 
           ${renderAtlasDiagram(topic)}
-          ${renderLearningLadder(chapters.length)}
+          ${renderLearningLadder(chapters.length, checks.length)}
 
           <section class="chapter-section">
             <div class="section-heading split-heading compact chapter-section-head">

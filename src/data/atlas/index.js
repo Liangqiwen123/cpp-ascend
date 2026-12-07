@@ -1,6 +1,14 @@
 import { ANDROID_APP_TOPICS } from "./android-app.js";
 import { ANDROID_APP_EXTENDED_TOPICS } from "./android-app-extended.js";
 import { ANDROID_APP_PLUS_TOPICS } from "./android-app-plus.js";
+import { ANDROID_APP_PLUS2_A_TOPICS } from "./android-app-plus2-a.js";
+import { ANDROID_APP_PLUS2_B_TOPICS } from "./android-app-plus2-b.js";
+import { ANDROID_APP_PLUS2_C_TOPICS } from "./android-app-plus2-c.js";
+import { ANDROID_APP_PLUS2_D_TOPICS } from "./android-app-plus2-d.js";
+import { ANDROID_APP_PLUS2_E_TOPICS } from "./android-app-plus2-e.js";
+import { ANDROID_APP_PLUS2_F_TOPICS } from "./android-app-plus2-f.js";
+import { ANDROID_APP_PLUS2_G_TOPICS } from "./android-app-plus2-g.js";
+import { ANDROID_APP_PLUS2_H_TOPICS } from "./android-app-plus2-h.js";
 import { JETPACK_TOPICS } from "./jetpack.js";
 import { JETPACK_EXTENDED_TOPICS } from "./jetpack-extended.js";
 import { JETPACK_PLUS_TOPICS } from "./jetpack-plus.js";
@@ -27,10 +35,10 @@ export const ATLAS_DOMAINS = [
     title: "Android 应用与架构",
     tagline: "从组件生命周期到生产级架构",
     description:
-      "32 个章节：Activity/Fragment、View、RecyclerView、Compose、MVVM/MVI、协程、Jetpack 数据层、性能与 ANR、权限隐私、后台任务、网络离线、相机媒体、大屏适配、无障碍、测试与安全。",
+      "80 个章节：Activity/Fragment、View、RecyclerView、Compose、MVVM/MVI、协程、Jetpack 数据层、性能与 ANR、权限隐私、后台任务、网络离线、相机媒体、大屏适配、无障碍、测试与安全。",
     icon: "smartphone",
     accent: "blue",
-    range: "01—32",
+    range: "01—80",
   },
   {
     id: "jetpack",
@@ -41,7 +49,7 @@ export const ATLAS_DOMAINS = [
       "24 个章节：Composition、Snapshot、Modifier、副作用、Navigation、Hilt、性能、互操作、动画、测试、无障碍与自适应布局。",
     icon: "layers",
     accent: "mint",
-    range: "33—56",
+    range: "81—104",
   },
   {
     id: "framework",
@@ -52,7 +60,7 @@ export const ATLAS_DOMAINS = [
       "48 个章节：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、SurfaceFlinger/渲染、ART/GC、HAL/SELinux 与 Framework 安全。",
     icon: "settings",
     accent: "rose",
-    range: "57—104",
+    range: "105—152",
   },
   {
     id: "kotlin-cross",
@@ -63,7 +71,7 @@ export const ATLAS_DOMAINS = [
       "Kotlin 语言细节、协程、KMP 架构与内存模型、Ktor/SQLDelight、Compose Multiplatform、Flutter/RN 与跨端工程。",
     icon: "puzzle",
     accent: "violet",
-    range: "105—120",
+    range: "201—216",
   },
   {
     id: "network",
@@ -74,7 +82,7 @@ export const ATLAS_DOMAINS = [
       "TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp、弱网、WebView 与线上故障定位。",
     icon: "globe",
     accent: "cyan",
-    range: "121—136",
+    range: "169—184",
   },
   {
     id: "storage-db",
@@ -85,7 +93,7 @@ export const ATLAS_DOMAINS = [
       "Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体与 Bitmap。",
     icon: "database",
     accent: "amber",
-    range: "137—152",
+    range: "185—200",
   },
   {
     id: "edge-ai",
@@ -96,7 +104,7 @@ export const ATLAS_DOMAINS = [
       "TFLite/ONNX/ExecuTorch、量化校准、卷积与 GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML 与部署评测。",
     icon: "cpu",
     accent: "green",
-    range: "153—168",
+    range: "201—216",
   },
 ];
 
@@ -104,6 +112,14 @@ const RAW_TOPICS = [
   ...ANDROID_APP_TOPICS,
   ...ANDROID_APP_EXTENDED_TOPICS,
   ...ANDROID_APP_PLUS_TOPICS,
+  ...ANDROID_APP_PLUS2_A_TOPICS,
+  ...ANDROID_APP_PLUS2_B_TOPICS,
+  ...ANDROID_APP_PLUS2_C_TOPICS,
+  ...ANDROID_APP_PLUS2_D_TOPICS,
+  ...ANDROID_APP_PLUS2_E_TOPICS,
+  ...ANDROID_APP_PLUS2_F_TOPICS,
+  ...ANDROID_APP_PLUS2_G_TOPICS,
+  ...ANDROID_APP_PLUS2_H_TOPICS,
   ...JETPACK_TOPICS,
   ...JETPACK_EXTENDED_TOPICS,
   ...JETPACK_PLUS_TOPICS,
