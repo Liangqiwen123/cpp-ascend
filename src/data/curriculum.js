@@ -44,13 +44,13 @@ export const CURRICULUM = {
       id: "android-performance",
       title: "Native 性能基础",
       summary: "缓存、SIMD、NEON 与 NDK 工具链",
-      lessons: ["cache-layout", "simd", "neon-intrinsics", "ndk-cmake", "cache-lines", "branch-prediction", "simd-reduction", "neon-dot"],
+      lessons: ["cache-layout", "simd", "neon-intrinsics", "ndk-cmake", "cache-lines", "branch-prediction", "simd-reduction", "neon-dot", "cache-blocking", "prefetch", "false-sharing", "cpu-features", "perf-counters", "autovec", "neon-fma", "neon-transpose", "simd-mask", "simd-string", "simd-horizontal", "neon-conv"],
     },
     {
       id: "android-jni",
       title: "构建与 JNI 边界",
       summary: "Gradle/CMake、签名、数组、DirectBuffer 与生命周期",
-      lessons: ["android-build", "jni-signature", "jni-buffers", "jni-lifecycle", "jni-strings", "jni-objects", "jni-exceptions", "jni-threads"],
+      lessons: ["android-build", "jni-signature", "jni-buffers", "jni-lifecycle", "jni-strings", "jni-objects", "jni-exceptions", "jni-threads", "jni-register", "jni-global-local", "jni-reference-table", "jni-critical", "jni-direct-buffer", "jni-array-copy", "jni-classloader", "jni-callback", "jni-thread-attach", "jni-exception-clear", "jni-performance", "jni-native-memory"],
     },
     {
       id: "android-native",
