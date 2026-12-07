@@ -22,6 +22,11 @@ import { ANDROID_APP_PLUS2_G_CHECKS } from "./android-app-plus2-g.js";
 import { ANDROID_APP_PLUS2_H_CHECKS } from "./android-app-plus2-h.js";
 import { ANDROID_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-android-extra.js";
 import { JETPACK_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-jetpack-extra.js";
+import { FRAMEWORK_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-framework-extra.js";
+import { KOTLIN_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-kotlin-extra.js";
+import { NETWORK_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-network-extra.js";
+import { STORAGE_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-storage-extra.js";
+import { EDGE_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-edge-extra.js";
 import { JETPACK_PLUS2_A_CHECKS } from "./jetpack-plus2-a.js";
 import { JETPACK_PLUS2_B_CHECKS } from "./jetpack-plus2-b.js";
 import { JETPACK_PLUS2_C_CHECKS } from "./jetpack-plus2-c.js";
@@ -69,7 +74,17 @@ for (const group of groups) {
   }
 }
 
-for (const [topicId, extras] of Object.entries({ ...ANDROID_CHAPTER_CHECKS_EXTRA, ...JETPACK_CHAPTER_CHECKS_EXTRA })) {
+const EXTRA_GROUPS = {
+  ...ANDROID_CHAPTER_CHECKS_EXTRA,
+  ...JETPACK_CHAPTER_CHECKS_EXTRA,
+  ...FRAMEWORK_CHAPTER_CHECKS_EXTRA,
+  ...KOTLIN_CHAPTER_CHECKS_EXTRA,
+  ...NETWORK_CHAPTER_CHECKS_EXTRA,
+  ...STORAGE_CHAPTER_CHECKS_EXTRA,
+  ...EDGE_CHAPTER_CHECKS_EXTRA,
+};
+
+for (const [topicId, extras] of Object.entries(EXTRA_GROUPS)) {
   if (!CHAPTER_CHECKS[topicId]) throw new Error(`Missing base chapter checks: ${topicId}`);
   CHAPTER_CHECKS[topicId] = [...CHAPTER_CHECKS[topicId], ...extras];
 }

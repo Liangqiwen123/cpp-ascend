@@ -74,7 +74,7 @@ if (ATLAS_DOMAINS.length !== 7) errors.push(`expected 7 atlas domains, got ${ATL
 if (ATLAS_TOPICS.length !== 252) errors.push(`expected 252 atlas topics, got ${ATLAS_TOPICS.length}`);
 if (TOTAL_ATLAS_INTERVIEWS !== 1512) errors.push(`expected 1512 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
 if (TOTAL_ATLAS_QUIZZES !== 756) errors.push(`expected 756 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
-if (TOTAL_CHAPTER_CHECKS !== 1540) errors.push(`expected 1540 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
+if (TOTAL_CHAPTER_CHECKS !== 1764) errors.push(`expected 1764 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
 if (TOTAL_ATLAS_CAPSTONES !== 252) errors.push(`expected 252 atlas capstones, got ${TOTAL_ATLAS_CAPSTONES}`);
 if (TOTAL_CAPSTONE_QUESTIONS !== 756) errors.push(`expected 756 capstone questions, got ${TOTAL_CAPSTONE_QUESTIONS}`);
 const EXPECTED_DOMAIN_TOPICS = {
@@ -127,16 +127,16 @@ for (const topic of ATLAS_TOPICS) {
 const CHAPTER_CHECK_MINIMUMS = {
   "android-app": 560,
   jetpack: 420,
-  framework: 240,
-  "kotlin-cross": 80,
-  network: 80,
-  "storage-db": 80,
-  "edge-ai": 80,
+  framework: 336,
+  "kotlin-cross": 112,
+  network: 112,
+  "storage-db": 112,
+  "edge-ai": 112,
 };
 const checksByDomain = new Map();
 for (const topic of ATLAS_TOPICS) {
   const checks = CHAPTER_CHECKS[topic.id] || [];
-  const expectedChecks = ["android-app", "jetpack"].includes(topic.domainId) ? 7 : 5;
+  const expectedChecks = 7;
   if (checks.length !== expectedChecks) errors.push(`${topic.id}: expected ${expectedChecks} chapter checks, got ${checks.length}`);
   const chapterCount = topic.sections.filter((block) => block.type === "h" && !block.sub).length || 1;
   const keyPoints = new Set();
