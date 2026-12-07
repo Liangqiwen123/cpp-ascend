@@ -2,7 +2,9 @@
 
 > 面向客户端与原生开发者的面试级知识图谱：C++、Android App、Jetpack Compose、Android Framework、网络、IO/数据库、KMP/跨端与端侧 AI。
 
-[**在线学习 →**](https://liangqiwen123.github.io/cpp-ascend/) · [GitHub](https://github.com/Liangqiwen123/cpp-ascend)
+**仓库状态：Private** · 本地运行 · C++20 / 原生 ES Modules / 无后端
+
+[GitHub 私有仓库](https://github.com/Liangqiwen123/cpp-ascend)
 
 ![Native Atlas 首页](docs/preview.png)
 
@@ -12,7 +14,7 @@
 
 ![Native Lab 360 关与图解](docs/lab-preview.png)
 
-> 仓库名 `cpp-ascend` 是项目早期名称，线上站点已更名为 **Native Atlas**。保留旧仓库地址是为了不破坏已有链接。
+> 仓库名 `cpp-ascend` 是项目早期名称，项目现名为 **Native Atlas**。仓库当前为 private；公开 Pages 地址不再作为稳定入口，请以本地运行说明为准。
 
 ## 这是什么
 
@@ -53,7 +55,7 @@ Native Atlas 有两套互补的学习体系：
 
 ### Android Framework 子系统拆分
 
-Framework 领域扩到 48 个章节，按 6 个模块组织：
+Framework 领域扩到 120 个章节，按 6 个模块组织：
 
 - **启动与进程**：init → Zygote → SystemServer、fork/socket、AMS 进程启动、oom_adj/LMK/PSI
 - **IPC 与组件**：Binder 线程池、AIDL、AMS/ATMS、Activity 启动全链路、Task/ActivityRecord、launchMode/taskAffinity
@@ -193,13 +195,13 @@ Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个
 - **前端**：原生 ES Modules，自研代码编辑器、C++ 高亮、行级 diff。
 - **路由**：hash 路由，适配 GitHub Pages 子路径。
 - **进度**：localStorage，保存 Lab 草稿、完成状态、Atlas 掌握状态。
-- **面试题库**：页面内搜索与领域筛选，648 道 Q&A。
+- **面试题库**：页面内搜索与领域筛选，3240 道 Q&A。
 - **章节检查**：420 个 Atlas 章节 × 7 个 Key Point，共 2940 道即时反馈题。
 - **综合场景**：420 个章节各 3 道场景题，共 1260 道，考定位、取舍与验证。
 
 > 编译依赖 Wandbox 公共沙箱，可能受排队或速率限制影响。请勿提交敏感代码。
 
-## 本地运行
+## 快速开始
 
 ```bash
 # 在仓库根目录执行
@@ -222,6 +224,8 @@ node scripts/validate-projects.mjs
 
 依赖：Node.js 18+、`clang++` 或 `g++`。
 
+当前校验结果：**1510 / 1510 关卡测试通过，90 / 90 模块项目测试通过**。
+
 ## 项目结构
 
 ```text
@@ -232,22 +236,30 @@ native-atlas/
 │   ├── compiler.js             # Wandbox 编译与测试
 │   ├── editor.js               # C++ 编辑器
 │   ├── data/
-│   │   ├── atlas/              # 7 个领域 × 8 个章节
+│   │   ├── atlas/              # 7 个领域、21 个模块 × 20 章
 │   │   ├── curriculum.js       # 360 个 Lab 的模块编排
 │   │   ├── *-extended.js       # 扩写的 Lab 课程
 │   │   └── ...
 │   └── styles.css
 ├── scripts/
 │   ├── validate.mjs
+│   ├── validate-projects.mjs
 │   └── audit.mjs
 └── docs/preview.png
 ```
 
-## 部署
+## 部署与可见性
 
-GitHub Pages 从 `main` 分支根目录发布。当前线上地址：
+本仓库当前为 **private**。GitHub Pages 的公开地址是否仍可访问，取决于 GitHub 账号计划与 Pages 设置；不要把 private 仓库的内容当作公开站点。
 
-**https://liangqiwen123.github.io/cpp-ascend/**
+本地运行是推荐方式：
+
+```bash
+python3 -m http.server 4173
+# http://127.0.0.1:4173/
+```
+
+如果后续需要公开演示，建议单独构建一个不含源码与未公开内容的静态产物，或另建 public 仓库/站点，不要把 private 仓库直接暴露为公开 Pages。
 
 ## License
 
