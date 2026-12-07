@@ -25,11 +25,11 @@ import {
 
 const errors = [];
 const expectedTracks = 6;
-const expectedTrackLessons = { core: 48, modern: 24, android: 24, inference: 24, systems: 24, capstone: 24 };
-const fullNativeModules = new Set(["core-language", "core-data"]);
+const expectedTrackLessons = { core: 60, modern: 36, android: 24, inference: 24, systems: 24, capstone: 24 };
+const fullNativeModules = new Set(["core-language", "core-data", "core-engineering", "modern-objects"]);
 
 if (TRACKS.length !== expectedTracks) errors.push(`expected ${expectedTracks} tracks, got ${TRACKS.length}`);
-if (LESSONS.length !== 168) errors.push(`expected 168 lessons, got ${LESSONS.length}`);
+if (LESSONS.length !== 192) errors.push(`expected 192 lessons, got ${LESSONS.length}`);
 
 for (const track of TRACKS) {
   const modules = MODULES_BY_TRACK.get(track.id) || [];
@@ -42,9 +42,9 @@ for (const track of TRACKS) {
   }
 }
 
-if (TOTAL_TESTS !== 550) errors.push(`expected 550 tests, got ${TOTAL_TESTS}`);
-if (TOTAL_QUIZZES !== 336) errors.push(`expected 336 quizzes, got ${TOTAL_QUIZZES}`);
-if (TOTAL_INTERVIEWS !== 336) errors.push(`expected 336 interviews, got ${TOTAL_INTERVIEWS}`);
+if (TOTAL_TESTS !== 670) errors.push(`expected 670 tests, got ${TOTAL_TESTS}`);
+if (TOTAL_QUIZZES !== 384) errors.push(`expected 384 quizzes, got ${TOTAL_QUIZZES}`);
+if (TOTAL_INTERVIEWS !== 384) errors.push(`expected 384 interviews, got ${TOTAL_INTERVIEWS}`);
 
 const ids = new Set();
 for (const lesson of LESSONS) {

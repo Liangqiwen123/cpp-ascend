@@ -16,7 +16,7 @@ export const CURRICULUM = {
       id: "core-engineering",
       title: "文本与工程",
       summary: "字符串、流、结构体、调试与预处理",
-      lessons: ["strings-streams", "structs-enums", "debugging", "preprocessor", "file-io", "formatting", "assert-logging", "cmake-basics"],
+      lessons: ["strings-streams", "structs-enums", "debugging", "preprocessor", "file-io", "formatting", "assert-logging", "cmake-basics", "string-search", "string-tokenize", "regex-capture", "stream-state", "binary-io", "csv-parse", "log-level", "assert-contract", "cmake-target", "macro-safety", "debug-symbol", "sanitizer-triage"],
     },
   ],
   modern: [
@@ -24,7 +24,7 @@ export const CURRICULUM = {
       id: "modern-objects",
       title: "对象模型",
       summary: "类、封装、继承、多态与运算符重载",
-      lessons: ["classes-objects", "raii", "inheritance", "operator-overloading", "constructors", "copy-control", "virtual-dispatch", "friend-const"],
+      lessons: ["classes-objects", "raii", "inheritance", "operator-overloading", "constructors", "copy-control", "virtual-dispatch", "friend-const", "class-layout", "rule-of-five", "copy-elision", "move-constructor", "inheritance-vtable", "multiple-inheritance", "operator-conversion", "friend-encapsulation", "const-correctness", "static-polymorphism", "object-slicing", "type-erasure"],
     },
     {
       id: "modern-generics",
