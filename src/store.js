@@ -113,7 +113,7 @@ export function resetProgress() {
 export function exportProgress() {
   return JSON.stringify(
     {
-      app: "C++ Ascend",
+      app: "Native Atlas",
       exportedAt: new Date().toISOString(),
       completed: state.completed,
       stats: state.stats,

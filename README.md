@@ -1,75 +1,99 @@
-# C++ Ascend
+# Native Atlas · 原生技术图谱
 
-> 从现代 C++、编译链接加载，到 Android NDK 与端侧模型推理优化。<br>
-> 每个知识点都能在线写、在线编译、逐条测试，并把预期输出和实际输出并排对比。
+> 面向客户端与原生开发者的面试级知识图谱：C++、Android App、Jetpack Compose、Android Framework、网络、IO/数据库、KMP/跨端与端侧 AI。
 
 [**在线学习 →**](https://liangqiwen123.github.io/cpp-ascend/) · [GitHub](https://github.com/Liangqiwen123/cpp-ascend)
 
-![C++ Ascend 首页](docs/preview.png)
+![Native Atlas 首页](docs/preview.png)
+
+![Native Atlas 知识图谱](docs/atlas-preview.png)
+
+> 仓库名 `cpp-ascend` 是项目早期名称，线上站点已更名为 **Native Atlas**。保留旧仓库地址是为了不破坏已有链接。
 
 ## 这是什么
 
-C++ Ascend 是一个纯前端、无需注册的 C++ 进阶学习平台。它不是把语法条目罗列一遍，而是把内容组织成一条可执行的能力路径：
+Native Atlas 有两套互补的学习体系：
 
-```text
-现代 C++ 地基 → 现代 C++ 与工程能力 → 性能工程与 Android NDK
-→ 端侧模型推理优化 → 编译、链接与程序运行 → 综合挑战
-```
+1. **Native Atlas 知识图谱**：7 个领域、56 个面试级专题，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个专题都有机制讲解、真实故障、取舍、6 道面试追问和 3 道自测。
+2. **Native Lab 可编译实验室**：72 个可编译关卡、214 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
 
-- **72 个知识点**，分成 6 个部分，每部分 12 章、3 个模块、18 个模块总计，约 39 小时学习量。
-- **214 个自动测试**，覆盖边界输入、浮点格式、对象生命周期、JNI、ELF/链接模拟与 int8 推理。
-- **144 道章节自测题 + 144 道面试追问**，每章都包含自测、面试口述与编程训练。
-- **面试题库页面**：按路径筛选、关键词搜索，合上答案口述后再对照。
-- **每个知识点都有在线练习**，由真实的 GCC / Clang 编译运行。
-- **结果逐行对比**，预期输出与你的输出并排展开，差异行高亮。
-- **进度自动保存在浏览器**，刷新、关闭页面都不会丢失草稿。
-- **自由编译训练场**，可以脱离课程写任意 C++20 代码。
+面试题库把两套体系里的 **480 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
 
-## 课程地图
+## 内容规模
 
-| 阶段 | 核心内容 | 关卡 |
+- **7 个 Atlas 领域**
+- **56 个 Atlas 专题**
+- **18 个 Native Lab 模块**
+- **72 个 Native Lab 关卡**
+- **480 道面试追问**
+- **144 道 Native Lab 自测 + 168 道 Atlas 自测**
+- **214 个自动测试**
+- **约 78 小时学习量**
+
+## Native Atlas 领域
+
+| 领域 | 覆盖内容 | 专题 |
 | --- | --- | --- |
-| 01 · 现代 C++ 地基 | 表达式、数组/迭代器、字符串/流、结构体/枚举、调试、预处理 | 01–12 |
-| 02 · 现代 C++ 与工程能力 | 类、继承、运算符、异常、动态内存、I/O、RAII、模板、并发 | 13–24 |
-| 03 · 性能工程与 Android NDK | NEON intrinsics、Gradle/CMake、JNI 数组/DirectBuffer、native 线程、内存与 profiling | 25–36 |
-| 04 · 端侧模型推理优化 | 卷积、计算图、Attention、内存规划、推理线程、数值测试 | 37–48 |
-| 05 · 编译、链接与程序运行 | IR/优化、TLS/CRT、交叉编译、沙箱安全、ELF、动态链接、ABI | 49–60 |
-| 06 · 综合挑战 | JSON、分配器、线程池、JNI、符号化、Softmax、图执行、端到端推理 | 61–72 |
+| Android App | Activity/Fragment、View、RecyclerView、Compose 状态、MVVM/MVI、协程 Flow、Jetpack 数据层、性能与 ANR | 01–08 |
+| Jetpack & Compose | Composition、Snapshot、Modifier、副作用、Navigation/Hilt、性能、View 互操作、CMP | 09–16 |
+| Android Framework | 启动链路、Binder、AMS、WMS/Input、渲染、PMS、ART/GC、HAL/SELinux | 17–24 |
+| Kotlin / KMP / 跨端 | Kotlin 语言、协程内核、KMP expect/actual、Native 内存与 Swift 互操作、Ktor/SQLDelight、CMP、Flutter/RN | 25–32 |
+| 网络 | TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp/Retrofit、弱网、WebView、抓包定位 | 33–40 |
+| IO / 存储 / 数据库 | Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体/Bitmap | 41–48 |
+| 端侧 AI | TFLite/ONNX/ExecuTorch、模型转换、量化、卷积/GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML、部署评测 | 49–56 |
 
-NDK 阶段的知识点会在浏览器沙箱中用**可运行的 host C++ 模拟**来验证核心逻辑，例如 ABI 导出函数、JNI 描述符转换、native handle 生命周期和带零点的量化点积。页面同时给出 CMake / Gradle / JNI 的真实工程写法；真正打包 `.so` 仍需要本地 Android NDK 工具链。
+## Native Lab 路径
 
-## 内容深度
+| 路径 | 核心内容 | 关卡 |
+| --- | --- | --- |
+| Native 语言地基 | 表达式、数组/迭代器、字符串/流、结构体/枚举、调试、预处理 | 01–12 |
+| 现代 C++ 工程 | 类、继承、运算符、异常、动态内存、I/O、RAII、模板、并发 | 13–24 |
+| 性能与 Android NDK | NEON、Gradle/CMake、JNI 数组/DirectBuffer、native 线程、内存与 profiling | 25–36 |
+| 端侧推理 | 张量、GEMM、卷积、量化、Softmax、融合、计算图、Attention、内存规划 | 37–48 |
+| 编译、链接与运行 | IR/优化、TLS/CRT、交叉编译、沙箱安全、ELF、动态链接、ABI | 49–60 |
+| 综合挑战 | JSON、分配器、线程池、JNI、符号化、Softmax、图执行、端到端推理 | 61–72 |
 
-这套课程不是“语法点速查”，每个知识点都包含三层：
+## 内容标准
 
-1. **主课程**：概念、代码、工程实践与常见错误。
-2. **Deep Dive**：按 C++ Primer 的语义深度补充翻译单元、值类别、特殊成员函数、模板推导、迭代器分类、动态内存、标准库复杂度等细节；按《程序员的自我修养》补充 ELF、符号、重定位、PIC/GOT/PLT、虚拟内存、ABI 与工具链。
-3. **章节自测 + 面试口述 + 编程 Lab**：144 道即时反馈自测题、144 道面试追问、72 个可编译练习、214 个自动测试。
+每个 Atlas 专题通常包含：
 
-新增章节通常包含 **12 个概念块 + 6 个 Deep Dive 块 + 2 道自测 + 2 道面试追问 + 3 个自动测试**。讲解覆盖标准语义、边界条件、复杂度、ABI/性能取舍和常见面试追问，而不是只给结论。
+- **10–20 个知识块**：机制、代码、表格、边界条件、工程取舍、故障案例
+- **6 道面试追问**：`高频` / `进阶` / `系统` 分级，答案可展开
+- **3 道即时反馈自测**
+- **5 条 Key Takeaways**
+- **可标记掌握**，计入 Atlas 进度
 
-## 学习闭环
+每个 Native Lab 关卡包含：
 
-1. **读**：概念、示例代码、常见坑点与工程实践。
-2. **测**：章节自测立即反馈，把误区提前暴露。
-3. **述**：合上答案口述面试追问，练习把原理讲清楚。
-4. **写**：内置编辑器支持 C++ 语法高亮、行号、Tab 缩进和 `Ctrl/⌘ + Enter` 运行。
-5. **对**：提交全部测试后，逐条运行并展示预期 / 实际输出 diff。
-6. **记**：完成的关卡、提交次数、通过测试数与草稿都会保存到 localStorage。
+- **概念块 + Deep Dive**
+- **自测 + 面试口述**
+- **在线 C++ 编辑器**
+- **3 个自动测试**
+- **预期输出 / 实际输出逐行 diff**
+
+## 面经与资料参考
+
+专题选题参考了公开面经中的高频主题，并对机制做了原创整理；不复制原文。主要公开来源包括：
+
+- [最近 Android 面试的一些总结](https://juejin.cn/post/7517945367796138047)
+- [月薪 50K 的 Android 面试官：7 个 Framework 问题](https://cloud.tencent.com.cn/developer/article/2498543)
+- [2025 Android 资深岗必问的 8 个原理级问题](https://developer.cloud.tencent.com/article/2495792)
+- [Android SQLite 性能最佳实践](https://developer.android.com/topic/performance/sqlite-performance-best-practices)
+- [Kotlin Multiplatform 文档](https://kotlinlang.org/docs/multiplatform.html)
+- [LiteRT / 端侧 AI 文档](https://ai.google.dev/edge/litert)
 
 ## 技术实现
 
-- **无后端、无数据库**：可直接部署在任何静态托管上。
-- **在线编译**：浏览器把代码、标准输入和编译器选项发送到 [Wandbox](https://wandbox.org/) 公共 API，使用 `gcc-13.2.0` 或 `clang-17.0.1`，语言标准为 C++20。
-- **前端**：原生 ES Modules + 自研轻量代码编辑器 / 语法高亮 / 行级 diff，没有运行时框架依赖。
-- **路由**：hash 路由，适配 GitHub Pages 子路径，无需服务端 rewrite。
-- **主题**：深色 / 浅色主题，跟随本地偏好。
+- **纯静态、无后端**：可直接部署 GitHub Pages。
+- **Native Lab 编译**：Wandbox 公共 API，GCC 13.2 / Clang 17，通过 `c++2a` 选项启用 C++20。
+- **前端**：原生 ES Modules，自研代码编辑器、C++ 高亮、行级 diff。
+- **路由**：hash 路由，适配 GitHub Pages 子路径。
+- **进度**：localStorage，保存 Lab 草稿、完成状态、Atlas 掌握状态。
+- **面试题库**：页面内搜索与领域筛选，480 道 Q&A。
 
-> 编译依赖 Wandbox 公共沙箱，可能受排队或速率限制影响。服务不可用时页面仍可阅读，已写代码和进度不会丢失。请勿提交敏感代码。
+> 编译依赖 Wandbox 公共沙箱，可能受排队或速率限制影响。请勿提交敏感代码。
 
 ## 本地运行
-
-项目没有构建步骤，直接启动任意静态文件服务器即可：
 
 ```bash
 # 在仓库根目录执行
@@ -77,95 +101,47 @@ python3 -m http.server 4173
 # 打开 http://127.0.0.1:4173/
 ```
 
-也可以使用：
+## 校验
 
 ```bash
-npx serve .
-```
-
-## 验证所有参考答案
-
-验证脚本会用本地 C++20 编译器编译 72 份参考实现，并把 214 个测试的 stdin / expected output 跑一遍：
-
-```bash
+# 校验 72 个 Lab 参考实现与 214 个测试
 node scripts/validate.mjs
-# 或指定编译器
-CXX=g++ node scripts/validate.mjs
 
-# 检查 72 章 / 18 模块 / 自测与面试验完整性
+# 校验 56 个 Atlas 专题、7 个领域、18 个 Lab 模块
 node scripts/audit.mjs
 ```
 
 依赖：Node.js 18+、`clang++` 或 `g++`。
 
-## 部署到 GitHub Pages
-
-仓库已经按 GitHub Pages 项目站点设计，使用相对资源路径和 hash 路由。发布 `main` 分支根目录即可：
-
-1. 进入 **Settings → Pages**。
-2. Source 选择 **Deploy from a branch**。
-3. Branch 选择 `main`，目录选择 `/ (root)`。
-4. 保存后访问 `https://<username>.github.io/cpp-ascend/`。
-
-也可以通过 GitHub CLI 开启：
-
-```bash
-gh api -X POST repos/<owner>/<repo>/pages \
-  -f 'source[branch]=main' -f 'source[path]=/'
-```
-
 ## 项目结构
 
 ```text
-cpp-ascend/
-├── index.html                  # 入口与首屏
+native-atlas/
+├── index.html
 ├── src/
-│   ├── app.js                  # 路由、页面渲染、交互编排
-│   ├── compiler.js             # Wandbox 编译与测试执行
-│   ├── editor.js               # 轻量 C++ 编辑器
-│   ├── highlight.js            # C++ 语法高亮
-│   ├── store.js                # 学习进度 / 草稿 / 偏好
-│   ├── utils.js                # 输出归一化与行级 diff
-│   ├── styles.css              # 完整视觉系统与响应式布局
-│   └── data/
-│       ├── core.js             # C++ 地基
-│       ├── modern.js           # 现代 C++ 工程能力
-│       ├── performance.js      # 性能、NDK、JNI
-│       ├── inference.js        # 端侧推理优化
-│       ├── systems.js          # 编译、链接、加载与 ABI
-│       ├── capstones.js        # 综合挑战
-│       ├── core-extended.js    # 核心语言扩展 6 章
-│       ├── modern-extended.js  # 现代 C++ 扩展 6 章
-│       ├── android-extended.js # Android/NDK 扩展 6 章
-│       ├── inference-extended.js # 推理优化扩展 6 章
-│       ├── systems-extended.js # 系统扩展 4 章
-│       ├── capstones-extended.js # 综合挑战扩展 8 章
-│       ├── curriculum.js       # 72 章 / 18 模块的课程编排
-│       ├── deep-dives.js       # C++ Primer / 系统深潜内容
-│       └── quizzes.js          # 章节自测题库
-├── scripts/validate.mjs        # 本地答案验证
-└── manifest.webmanifest
+│   ├── app.js                  # 路由、Native Atlas、Native Lab、面试题库
+│   ├── compiler.js             # Wandbox 编译与测试
+│   ├── editor.js               # C++ 编辑器
+│   ├── data/
+│   │   ├── atlas/              # 7 个领域 × 8 个专题
+│   │   ├── curriculum.js       # 72 个 Lab 的模块编排
+│   │   ├── *-extended.js       # 扩写的 Lab 课程
+│   │   └── ...
+│   └── styles.css
+├── scripts/
+│   ├── validate.mjs
+│   └── audit.mjs
+└── docs/preview.png
 ```
 
-## 延伸阅读
+## 部署
 
-- *C++ Primer*（第 5 版）：语言基础、标准库、类、模板与动态内存。
-- 《程序员的自我修养：链接、装载与库》：编译链接、ELF、动态链接、内存与运行库。
-- [cppreference](https://en.cppreference.com/)：标准库与语言特性的权威速查。
-- [Android NDK 文档](https://developer.android.com/ndk)：工具链、JNI 与 ABI。
-- [Arm NEON Intrinsics](https://developer.arm.com/architectures/instruction-sets/intrinsics)：SIMD 指令参考。
+GitHub Pages 从 `main` 分支根目录发布。当前线上地址：
 
-本项目是独立的教学实现，不是上述书籍或平台的官方配套。
-
-## 安全与隐私
-
-- 没有账号系统，不收集个人信息。
-- 学习进度和代码草稿只存在浏览器 localStorage。
-- 点击运行时，代码会发送给第三方 Wandbox 公共服务执行。
-- 页面不会把任何凭据、密钥或本地文件发送到编译器。
+**https://liangqiwen123.github.io/cpp-ascend/**
 
 ## License
 
 [MIT](LICENSE) © 2026 Liangqiwen123
 
-编译服务由 [Wandbox](https://wandbox.org/) 提供；本项目与 Wandbox、Google、Android 无隶属关系。
+Native Atlas 是独立教学项目，与 Google、Android、JetBrains、Wandbox 无隶属关系。

@@ -91,7 +91,7 @@ export const COMPILERS = [
 ];
 
 export const SITE = {
-  name: "C++ Ascend",
+  name: "Native Atlas",
   repo: "https://github.com/Liangqiwen123/cpp-ascend",
   pages: "https://liangqiwen123.github.io/cpp-ascend/",
   author: "Liangqiwen123",

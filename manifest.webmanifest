@@ -1,7 +1,7 @@
 {
-  "name": "C++ Ascend · 从 C++ Primer 到端侧推理",
-  "short_name": "C++ Ascend",
-  "description": "在线学习现代 C++、性能工程、Android NDK 与端侧模型推理优化。",
+  "name": "Native Atlas · 客户端与原生技术面试图谱",
+  "short_name": "Native Atlas",
+  "description": "面向客户端与原生开发者的面试级知识图谱：Android、Jetpack、Framework、网络、数据库、KMP 与端侧 AI。",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",

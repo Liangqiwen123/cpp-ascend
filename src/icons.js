@@ -47,6 +47,9 @@ const ICONS = {
   download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.1-1.1"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  puzzle: '<path d="M9 3h6v4a2 2 0 1 0 4 0V3h2v6h-4a2 2 0 1 0 0 4h4v8h-6v-4a2 2 0 1 0-4 0v4H3v-6h4a2 2 0 1 0 0-4H3V5h6V3Z"/>',
 };
 
 export function icon(name, size = 18, className = "") {
@@ -57,7 +60,10 @@ export function icon(name, size = 18, className = "") {
 export function brandMark(size = 38) {
   return `<svg class="brand-mark" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
     <path d="M24 3.5 43 14.2v19.6L24 44.5 5 33.8V14.2L24 3.5Z" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
-    <path d="M30 17.4a9.4 9.4 0 1 0 0 13.2" stroke="var(--accent-amber)" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M34 20v7M30.5 23.5h7M41 20v7M37.5 23.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="24" cy="23.5" r="10" stroke="currentColor" stroke-width="1.4"/>
+    <ellipse cx="24" cy="23.5" rx="4.2" ry="10" stroke="currentColor" stroke-width="1.1" opacity=".7"/>
+    <path d="M14 23.5h20" stroke="currentColor" stroke-width="1.1" opacity=".7"/>
+    <path d="M12 12.5c4 4.8 8 7.2 12 7.2s8-2.4 12-7.2" stroke="var(--accent-amber)" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="36.5" cy="12" r="2.2" fill="var(--accent-amber)"/>
   </svg>`;
 }

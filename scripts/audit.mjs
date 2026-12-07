@@ -8,6 +8,14 @@ import {
   TOTAL_INTERVIEWS,
   TOTAL_MINUTES,
 } from "../src/data/index.js";
+import {
+  ATLAS_DOMAINS,
+  ATLAS_TOPICS,
+  ATLAS_MODULES_BY_DOMAIN,
+  TOTAL_ATLAS_INTERVIEWS,
+  TOTAL_ATLAS_MINUTES,
+  TOTAL_ATLAS_QUIZZES,
+} from "../src/data/atlas/index.js";
 
 const errors = [];
 const expectedTracks = 6;
@@ -52,17 +60,49 @@ for (const lesson of LESSONS) {
   if (!lesson.moduleTitle) errors.push(`${lesson.id}: no moduleTitle`);
 }
 
+if (ATLAS_DOMAINS.length !== 7) errors.push(`expected 7 atlas domains, got ${ATLAS_DOMAINS.length}`);
+if (ATLAS_TOPICS.length !== 56) errors.push(`expected 56 atlas topics, got ${ATLAS_TOPICS.length}`);
+if (TOTAL_ATLAS_INTERVIEWS !== 336) errors.push(`expected 336 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
+if (TOTAL_ATLAS_QUIZZES !== 168) errors.push(`expected 168 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
+for (const domain of ATLAS_DOMAINS) {
+  const modules = ATLAS_MODULES_BY_DOMAIN.get(domain.id) || [];
+  const topics = modules.flatMap((module) => module.topics);
+  if (modules.length !== 2) errors.push(`${domain.id}: expected 2 atlas modules, got ${modules.length}`);
+  if (topics.length !== 8) errors.push(`${domain.id}: expected 8 atlas topics, got ${topics.length}`);
+}
+const atlasIds = new Set();
+for (const topic of ATLAS_TOPICS) {
+  if (atlasIds.has(topic.id)) errors.push(`duplicate atlas topic ${topic.id}`);
+  atlasIds.add(topic.id);
+  if (!topic.title || !topic.subtitle) errors.push(`${topic.id}: missing title/subtitle`);
+  if (!topic.keyPoints || topic.keyPoints.length !== 5) errors.push(`${topic.id}: keyPoints != 5`);
+  if (!topic.sections || topic.sections.length < 6) errors.push(`${topic.id}: sections < 6`);
+  if (!topic.interview || topic.interview.length !== 6) errors.push(`${topic.id}: interview != 6`);
+  if (!topic.quiz || topic.quiz.length !== 3) errors.push(`${topic.id}: quiz != 3`);
+  if (topic.quiz?.some((q) => !q.options || q.options.length !== 4 || q.answer < 0 || q.answer > 3)) {
+    errors.push(`${topic.id}: invalid quiz`);
+  }
+}
+
 console.log(
   JSON.stringify(
     {
+      atlasTopics: ATLAS_TOPICS.length,
+      atlasDomains: ATLAS_DOMAINS.length,
+      atlasInterviews: TOTAL_ATLAS_INTERVIEWS,
+      atlasQuizzes: TOTAL_ATLAS_QUIZZES,
+      atlasMinutes: TOTAL_ATLAS_MINUTES,
       lessons: LESSONS.length,
       tracks: TRACKS.length,
       modules: [...MODULES_BY_TRACK.values()].reduce((n, list) => n + list.length, 0),
       tests: TOTAL_TESTS,
       quizzes: TOTAL_QUIZZES,
       interviews: TOTAL_INTERVIEWS,
+      totalInterviews: TOTAL_INTERVIEWS + TOTAL_ATLAS_INTERVIEWS,
+      totalQuizzes: TOTAL_QUIZZES + TOTAL_ATLAS_QUIZZES,
       minutes: TOTAL_MINUTES,
       hours: Math.round(TOTAL_MINUTES / 60),
+      totalHours: Math.round((TOTAL_MINUTES + TOTAL_ATLAS_MINUTES) / 60),
       errors,
     },
     null,

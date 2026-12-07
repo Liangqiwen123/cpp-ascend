@@ -14,7 +14,7 @@ let passed = 0;
 let failed = 0;
 const failures = [];
 
-console.log(`\nC++ Ascend · validating ${LESSONS.length} lessons with ${cxx}\n`);
+console.log(`\nNative Atlas · Native Lab validating ${LESSONS.length} lessons with ${cxx}\n`);
 
 function runProgram(binary, input) {
   return new Promise((resolve, reject) => {

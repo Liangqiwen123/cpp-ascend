@@ -15,6 +15,20 @@ import {
   getLessonNeighbors,
   getTrack,
 } from "./data/index.js";
+import {
+  ATLAS_DOMAINS,
+  ATLAS_MODULES_BY_DOMAIN,
+  ATLAS_TOPIC_MAP,
+  ATLAS_TOPICS,
+  ATLAS_TOPICS_BY_DOMAIN,
+  TOTAL_ATLAS_INTERVIEWS,
+  TOTAL_ATLAS_MINUTES,
+  TOTAL_ATLAS_QUIZZES,
+  TOTAL_ATLAS_TOPICS,
+  getAtlasDomain,
+  getAtlasNeighbors,
+  getAtlasTopic,
+} from "./data/atlas/index.js";
 import { CodeEditor } from "./editor.js";
 import { CompilerServiceError, runCpp, runExercise } from "./compiler.js";
 import { brandMark, icon } from "./icons.js";
@@ -40,6 +54,13 @@ modalRoot.id = "modal-root";
 document.body.append(modalRoot);
 
 const PLAYGROUND_KEY = "__playground__";
+
+const ATLAS_HERO_CODE = `{
+  "android": ["app", "jetpack", "framework"],
+  "cross":   ["kotlin", "kmp", "flutter"],
+  "systems": ["network", "io", "database"],
+  "ai":      ["quant", "kv_cache", "npu"]
+}`;
 
 const DEFAULT_PLAYGROUND = `#include <iostream>
 #include <vector>
@@ -172,9 +193,16 @@ function ensureHash() {
 
 function parseRoute() {
   const raw = (window.location.hash || "#/").replace(/^#/, "");
-  const path = raw.split("?")[0] || "/";
+  const [pathPart, queryPart = ""] = raw.split("?");
+  const path = pathPart || "/";
+  const params = new URLSearchParams(queryPart);
   if (path === "/" || path === "") return { name: "home" };
   if (path === "/path") return { name: "path" };
+  if (path === "/atlas") return { name: "atlas", domain: params.get("domain") };
+  const atlasMatch = path.match(/^\/atlas\/([a-z0-9-]+)$/);
+  if (atlasMatch && ATLAS_TOPIC_MAP.has(atlasMatch[1])) {
+    return { name: "atlas-topic", id: atlasMatch[1] };
+  }
   if (path === "/playground") return { name: "playground" };
   if (path === "/progress") return { name: "progress" };
   if (path === "/interview") return { name: "interview" };
@@ -190,6 +218,29 @@ function completionStats() {
 
 function getResumeLesson() {
   return LESSONS.find((lesson) => !store.isCompleted(lesson.id)) || LESSONS[0];
+}
+
+function atlasTopicKey(topicId) {
+  return `topic:${topicId}`;
+}
+
+function isTopicCompleted(topicId) {
+  return store.isCompleted(atlasTopicKey(topicId));
+}
+
+function atlasStats() {
+  const completed = ATLAS_TOPICS.filter((topic) => isTopicCompleted(topic.id)).length;
+  return { completed, total: ATLAS_TOPICS.length, pct: percent(completed, ATLAS_TOPICS.length) };
+}
+
+function atlasDomainStats(domainId) {
+  const topics = ATLAS_TOPICS_BY_DOMAIN.get(domainId) || [];
+  const completed = topics.filter((topic) => isTopicCompleted(topic.id)).length;
+  return { completed, total: topics.length, pct: percent(completed, topics.length) };
+}
+
+function getResumeTopic() {
+  return ATLAS_TOPICS.find((topic) => !isTopicCompleted(topic.id)) || ATLAS_TOPICS[0];
 }
 
 function trackStats(track) {
@@ -219,7 +270,10 @@ function renderApp({ preserveScroll = false } = {}) {
 
   const route = state.route;
   let content = "";
-  if (route.name === "home" || route.name === "path") content = renderHome();
+  if (route.name === "home") content = renderHome();
+  else if (route.name === "path") content = renderPathPage();
+  else if (route.name === "atlas") content = renderAtlasPage();
+  else if (route.name === "atlas-topic") content = renderAtlasTopicPage(ATLAS_TOPIC_MAP.get(route.id));
   else if (route.name === "lesson") content = renderLessonPage(LESSON_MAP.get(route.id));
   else if (route.name === "playground") content = renderPlayground();
   else if (route.name === "progress") content = renderProgress();
@@ -238,14 +292,10 @@ function renderApp({ preserveScroll = false } = {}) {
   updateReadingProgress();
 
   if (route.name === "lesson") mountLessonPage();
+  if (route.name === "atlas") mountAtlasPage();
+  if (route.name === "atlas-topic") mountAtlasTopicPage();
   if (route.name === "playground") mountPlayground();
-  if (route.name === "path") {
-    requestAnimationFrame(() => {
-      document.getElementById("curriculum")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  } else if (!preserveScroll) {
-    window.scrollTo(0, 0);
-  }
+  if (!preserveScroll) window.scrollTo(0, 0);
 
   requestAnimationFrame(() => {
     document.getElementById("boot")?.setAttribute("data-ready", "true");
@@ -256,22 +306,33 @@ function updateDocumentTitle() {
   const route = state.route;
   if (route.name === "lesson") {
     const lesson = LESSON_MAP.get(route.id);
-    document.title = `${lesson.title} · C++ Ascend`;
+    document.title = `${lesson.title} · Native Lab · Native Atlas`;
   } else if (route.name === "playground") {
-    document.title = "自由编译训练场 · C++ Ascend";
+    document.title = "自由编译训练场 · Native Atlas";
   } else if (route.name === "progress") {
-    document.title = "学习进度 · C++ Ascend";
+    document.title = "学习进度 · Native Atlas";
   } else if (route.name === "interview") {
-    document.title = "面试题库 · C++ Ascend";
+    document.title = "面试题库 · Native Atlas";
+  } else if (route.name === "atlas") {
+    document.title = "知识图谱 · Native Atlas";
+  } else if (route.name === "atlas-topic") {
+    const topic = ATLAS_TOPIC_MAP.get(route.id);
+    document.title = `${topic.title} · Native Atlas`;
+  } else if (route.name === "path") {
+    document.title = "Native Lab · Native Atlas";
   } else {
-    document.title = "C++ Ascend · 从 C++ Primer 到端侧推理";
+    document.title = "Native Atlas · 客户端与原生技术面试图谱";
   }
 }
 
 function renderHeader() {
   const route = state.route;
   const active = (name) =>
-    route.name === name || (name === "path" && route.name === "home") ? "is-active" : "";
+    route.name === name ||
+    (name === "atlas" && route.name === "atlas-topic") ||
+    (name === "path" && route.name === "lesson")
+      ? "is-active"
+      : "";
   const resume = getResumeLesson();
   const resumeLabel =
     completionStats().completed === 0
@@ -283,17 +344,17 @@ function renderHeader() {
   return `
     <header class="site-header" id="site-header">
       <div class="header-inner">
-        <a href="#/" class="brand" aria-label="C++ Ascend 首页">
+        <a href="#/" class="brand" aria-label="Native Atlas 首页">
           ${brandMark(38)}
           <span class="brand-copy">
-            <span class="brand-word">C++ <b>ASCEND</b></span>
-            <span class="brand-sub">FROM C++ TO EDGE AI</span>
+            <span class="brand-word">NATIVE <b>ATLAS</b></span>
+            <span class="brand-sub">ANDROID · C++ · KMP · EDGE AI</span>
           </span>
         </a>
 
         <nav class="desktop-nav" aria-label="主导航">
-          <a href="#/path" class="${active("path")}">学习路径</a>
-          <a href="#/playground" class="${active("playground")}">自由编译</a>
+          <a href="#/atlas" class="${active("atlas")}">知识图谱</a>
+          <a href="#/path" class="${active("path")}">Native Lab</a>
           <a href="#/interview" class="${active("interview")}">面试题库</a>
           <a href="#/progress" class="${active("progress")}">学习进度</a>
         </nav>
@@ -321,7 +382,8 @@ function renderHeader() {
 
       <div class="mobile-panel" id="mobile-panel">
         <a href="#/" class="${active("home")}">首页</a>
-        <a href="#/path" class="${active("path")}">学习路径</a>
+        <a href="#/atlas" class="${active("atlas")}">知识图谱</a>
+        <a href="#/path" class="${active("path")}">Native Lab</a>
         <a href="#/playground" class="${active("playground")}">自由编译</a>
         <a href="#/interview" class="${active("interview")}">面试题库</a>
         <a href="#/progress" class="${active("progress")}">学习进度</a>
@@ -343,34 +405,36 @@ function renderFooter() {
           <a href="#/" class="brand">
             ${brandMark(34)}
             <span class="brand-copy">
-              <span class="brand-word">C++ <b>ASCEND</b></span>
-              <span class="brand-sub">LEARN · BUILD · OPTIMIZE</span>
+              <span class="brand-word">NATIVE <b>ATLAS</b></span>
+              <span class="brand-sub">CLIENT · NATIVE · EDGE AI</span>
             </span>
           </a>
-          <p>从现代 C++ 到 Android NDK，再到端侧模型推理优化。<br />每一关，都能在线写、在线跑、在线对。</p>
+          <p>从 C++ 与 Android Framework，到 KMP 与端侧 AI。<br />不是零散面经，而是一张可深入学习的技术地图。</p>
         </div>
         <div class="footer-column">
-          <span class="footer-title">学习</span>
-          <a href="#/path">学习路径</a>
-          <a href="#/learn/${getResumeLesson().id}">继续学习</a>
-          <a href="#/progress">学习进度</a>
+          <span class="footer-title">图谱</span>
+          <a href="#/atlas">知识图谱</a>
+          <a href="#/atlas?domain=android-app">Android App</a>
+          <a href="#/atlas?domain=framework">Framework</a>
+          <a href="#/atlas?domain=kotlin-cross">KMP / 跨端</a>
         </div>
         <div class="footer-column">
-          <span class="footer-title">工具</span>
+          <span class="footer-title">Native Lab</span>
+          <a href="#/path">学习地图</a>
           <a href="#/playground">自由编译训练场</a>
           <a href="#/interview">面试题库</a>
           <a href="${SITE.repo}" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
-          <a href="${SITE.repo}/issues" target="_blank" rel="noopener noreferrer">反馈问题</a>
         </div>
         <div class="footer-column">
           <span class="footer-title">运行环境</span>
           <span class="footer-muted">GCC 13.2 / Clang 17</span>
           <span class="footer-muted">C++20 · Wandbox</span>
-          <a href="https://wandbox.org/" target="_blank" rel="noopener noreferrer">编译服务 ↗</a>
+          <span class="footer-muted">Android / KMP / Edge AI</span>
+          <a href="${SITE.repo}/issues" target="_blank" rel="noopener noreferrer">反馈问题</a>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© ${new Date().getFullYear()} C++ Ascend · Built for people who learn by shipping.</span>
+        <span>© ${new Date().getFullYear()} Native Atlas · Built for client engineers who want the whole map.</span>
         <span class="footer-local">${icon("lock", 13)} 进度与代码仅保存在你的浏览器</span>
       </div>
     </footer>
@@ -378,75 +442,77 @@ function renderFooter() {
 }
 
 function renderHome() {
-  const stats = completionStats();
-  const resume = getResumeLesson();
-  const nextLesson = LESSONS.find((lesson) => !store.isCompleted(lesson.id)) || LESSONS[0];
-  const codeLines = FEATURED_CODE.split("\n");
+  const lab = completionStats();
+  const atlas = atlasStats();
+  const totalHours = Math.round((TOTAL_MINUTES + TOTAL_ATLAS_MINUTES) / 60);
+  const totalInterviews = TOTAL_INTERVIEWS + TOTAL_ATLAS_INTERVIEWS;
+  const resumeLab = getResumeLesson();
+  const resumeTopic = getResumeTopic();
+  const codeLines = ATLAS_HERO_CODE.split("\n");
 
   return `
     <div class="page home-page">
-      <section class="hero">
+      <section class="hero atlas-home-hero">
         <div class="hero-grid-overlay" aria-hidden="true"></div>
         <div class="container hero-inner">
           <div class="hero-copy">
             <div class="eyebrow">
               <span class="live-dot"></span>
-              <span>${LESSONS.length} 个知识点 · ${TOTAL_TESTS} 个自动测试 · ${TRACKS.length} 条路径</span>
+              <span>${TOTAL_ATLAS_TOPICS} 个 Atlas 专题 · ${LESSONS.length} 个 Native Lab · ${totalInterviews} 道面试题</span>
             </div>
             <h1>
-              把 C++ 学到<br />
-              <span class="gradient-text">能跑在手机上</span>
+              把客户端技术<br />
+              <span class="gradient-text">连成一张地图</span>
             </h1>
             <p class="hero-lead">
-              目标不是“学过 C++”，而是把 C++ 变成你的主力语言：能通过 C++ 岗位面试，
-              能写 Android Native 模块，能优化端侧推理。以 C++ Primer 的语言深度打底，
-              沿《程序员的自我修养》走进编译、链接与加载，再穿过性能、JNI 与 NEON。
-              每个知识点都有真实编译器、面试追问和可对比的练习结果。
+              从 C++、Android App、Jetpack Compose、Android Framework，到网络、IO/数据库、
+              KMP/跨端与端侧 AI。不是零散面经，而是按招聘考察链路组织的知识图谱，
+              每一块都能深入到原理、取舍和生产故障。
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary btn-lg" href="#/learn/${resume.id}">
-                ${stats.completed === 0 ? "从第一节开始" : "继续学习"}
+              <a class="btn btn-primary btn-lg" href="#/atlas">
+                探索知识图谱
                 ${icon("arrow-right", 18)}
               </a>
               <a class="btn btn-ghost btn-lg" href="#/path">
-                ${icon("compass", 17)}
-                浏览学习地图
+                ${icon("code", 17)}
+                进入 Native Lab
               </a>
             </div>
             <div class="hero-note">
               ${icon("check-circle", 15)}
-              无需安装环境 · 浏览器内真实编译 · 进度自动保存
+              Native Lab 真实编译 · Atlas 专家讲解 · 面试题库支持搜索
             </div>
             <div class="hero-metrics">
               <div class="hero-metric">
-                <strong>${stats.completed}<span>/${LESSONS.length}</span></strong>
-                <small>已完成知识点</small>
+                <strong>${TOTAL_ATLAS_TOPICS}</strong>
+                <small>Atlas 专题</small>
               </div>
               <div class="hero-metric">
-                <strong>${TOTAL_TESTS}</strong>
-                <small>自动测试用例</small>
+                <strong>${LESSONS.length}</strong>
+                <small>Native Lab 关卡</small>
               </div>
               <div class="hero-metric">
-                <strong>${TOTAL_QUIZZES}</strong>
-                <small>章节自测题</small>
+                <strong>${totalInterviews}</strong>
+                <small>面试追问</small>
               </div>
               <div class="hero-metric">
-                <strong>${Math.round(TOTAL_MINUTES / 60)}<span>h</span></strong>
-                <small>完整学习时长</small>
+                <strong>${totalHours}<span>h</span></strong>
+                <small>内容学习量</small>
               </div>
             </div>
           </div>
 
-          <div class="hero-visual" aria-label="在线编译界面示意">
-            <div class="orbit-chip chip-cpp">C++20</div>
-            <div class="orbit-chip chip-ndk">Android NDK</div>
-            <div class="orbit-chip chip-neon">ARM NEON</div>
-            <div class="orbit-chip chip-int8">INT8</div>
+          <div class="hero-visual" aria-label="Native Atlas 知识地图示意">
+            <div class="orbit-chip chip-cpp">ANDROID</div>
+            <div class="orbit-chip chip-ndk">JETPACK</div>
+            <div class="orbit-chip chip-neon">KMP</div>
+            <div class="orbit-chip chip-int8">EDGE AI</div>
             <div class="terminal-window">
               <div class="terminal-bar">
                 <span class="window-dots"><i></i><i></i><i></i></span>
-                <span class="terminal-file">quant_kernel.cpp</span>
-                <span class="terminal-lang">C++20</span>
+                <span class="terminal-file">atlas.map</span>
+                <span class="terminal-lang">ATLAS</span>
               </div>
               <div class="terminal-code">
                 <div class="code-lines">
@@ -463,90 +529,112 @@ function renderHome() {
               </div>
               <div class="terminal-output">
                 <div class="terminal-output-head">
-                  <span><span class="status-dot"></span> build succeeded</span>
-                  <span>0.42s</span>
+                  <span><span class="status-dot"></span> map compiled</span>
+                  <span>7 domains</span>
                 </div>
                 <div class="terminal-output-code">
-                  <span class="prompt">$</span> ./quant_kernel<br />
-                  <span class="out">acc: 200</span><br />
-                  <span class="out">result: 100.00</span>
+                  <span class="prompt">$</span> atlas --summary<br />
+                  <span class="out">atlas topics: ${TOTAL_ATLAS_TOPICS}</span><br />
+                  <span class="out">native labs: ${LESSONS.length}</span><br />
+                  <span class="out">interview Qs: ${totalInterviews}</span>
                 </div>
                 <div class="terminal-test-row">
-                  <span class="test-passed">${icon("check", 13)} 3 / 3 tests passed</span>
+                  <span class="test-passed">${icon("check", 13)} 7 domains connected</span>
                   <span class="terminal-pulse"></span>
                 </div>
               </div>
             </div>
             <div class="hero-float-card">
-              <span class="float-icon">${icon("zap", 15)}</span>
-              <span><strong>真实工具链</strong><small>不是伪代码运行器</small></span>
+              <span class="float-icon">${icon("globe", 15)}</span>
+              <span><strong>不是单科站点</strong><small>客户端技术全景</small></span>
             </div>
           </div>
         </div>
         <div class="container skill-strip">
-          <span class="skill-strip-label">YOU WILL TOUCH</span>
+          <span class="skill-strip-label">COVERAGE</span>
           <div class="skill-tags">
-            <span>Modern C++</span><span>RAII</span><span>STL</span><span>Concurrency</span>
-            <span>ELF</span><span>Linker</span><span>Loader</span><span>ABI</span>
-            <span>CMake</span><span>JNI</span><span>NEON</span><span>Quantization</span>
-            <span>GEMM</span><span>Roofline</span><span>Sanitizers</span>
+            <span>C++</span><span>Android App</span><span>Jetpack Compose</span><span>Framework</span>
+            <span>Binder</span><span>WMS</span><span>Network</span><span>HTTP/3</span>
+            <span>SQLite</span><span>KMP</span><span>Compose Multiplatform</span><span>Edge AI</span>
           </div>
         </div>
       </section>
 
-      <section class="section curriculum-section" id="curriculum">
+      <section class="section atlas-section" id="atlas">
         <div class="container">
           <div class="section-heading split-heading">
             <div>
-              <div class="section-label"><span>01</span> LEARNING PATH</div>
-              <h2>一条从语法到硅片的路径</h2>
-              <p>${TRACKS.length} 个阶段，${LESSONS.length} 次刻意练习。每一关都不是“看完了”，而是“写对了”。</p>
+              <div class="section-label"><span>01</span> KNOWLEDGE ATLAS</div>
+              <h2>七个领域，一张面试地图</h2>
+              <p>
+                ${TOTAL_ATLAS_TOPICS} 个专题、${TOTAL_ATLAS_INTERVIEWS} 道面试追问。
+                从应用层、Jetpack 到 Framework，从协议、数据库到 KMP 与端侧推理。
+              </p>
             </div>
             <div class="section-side-note">
-              <span class="big-number">${stats.pct}%</span>
-              <span>你的整体进度</span>
-              <div class="mini-progress"><i style="width:${stats.pct}%"></i></div>
+              <span class="big-number">${atlas.pct}%</span>
+              <span>Atlas 掌握进度</span>
+              <div class="mini-progress"><i style="width:${atlas.pct}%"></i></div>
             </div>
           </div>
-
-          <div class="track-grid">
-            ${TRACKS.map((track) => renderTrackCard(track)).join("")}
+          <div class="atlas-domain-grid home-domain-grid">
+            ${ATLAS_DOMAINS.map((domain) => renderAtlasDomainCard(domain, true)).join("")}
           </div>
+          <div class="atlas-section-foot">
+            <span>${icon("book-open", 15)} 每个专题包含 10-20 个知识块、6 道面试追问、3 道自测。</span>
+            <a class="text-link" href="#/atlas">打开完整图谱 ${icon("arrow-right", 15)}</a>
+          </div>
+        </div>
+      </section>
 
+      <section class="section curriculum-section" id="native-lab">
+        <div class="container">
+          <div class="section-heading split-heading">
+            <div>
+              <div class="section-label"><span>02</span> NATIVE LAB</div>
+              <h2>${LESSONS.length} 个能编译的 Native 关卡</h2>
+              <p>
+                C++ Primer 的语言深度 × 《程序员的自我修养》的系统视角。
+                每关都有真实编译器、自动测试、逐行 diff、自测和面试口述。
+              </p>
+            </div>
+            <div class="section-side-note">
+              <span class="big-number">${lab.pct}%</span>
+              <span>Native Lab 进度</span>
+              <div class="mini-progress"><i style="width:${lab.pct}%"></i></div>
+            </div>
+          </div>
+          <div class="track-grid compact-track-grid">
+            ${TRACKS.map((track) => renderTrackCard(track, true)).join("")}
+          </div>
           <div class="path-footer">
             <div class="path-footer-line"></div>
             <div class="path-footer-copy">
-              <span class="mono">END STATE</span>
+              <span class="mono">LAB END STATE</span>
               <strong>能写、能编译、能定位瓶颈、能解释每一次优化。</strong>
             </div>
-            <a href="#/learn/${nextLesson.id}" class="text-link">从当前进度继续 ${icon("arrow-right", 15)}</a>
+            <a href="#/path" class="text-link">打开完整 Native Lab ${icon("arrow-right", 15)}</a>
           </div>
+        </div>
+      </section>
 
-          <div class="depth-band">
-            <div class="depth-band-head">
-              <div class="section-label"><span>DEPTH</span> BEYOND SYNTAX</div>
-              <h3>两本书的深度，一条能运行的路径</h3>
+      <section class="section interview-promo-section">
+        <div class="container">
+          <div class="interview-promo">
+            <div class="interview-promo-copy">
+              <div class="section-label"><span>03</span> INTERVIEW BANK</div>
+              <h2>${totalInterviews} 道面试追问，先口述再展开</h2>
+              <p>按领域筛选、关键词搜索。覆盖 C++、Android、Framework、网络、数据库、KMP 与端侧 AI。</p>
+              <a class="btn btn-primary" href="#/interview">打开面试题库 ${icon("arrow-up-right", 16)}</a>
             </div>
-            <div class="depth-band-grid">
-              <article class="depth-band-card">
-                <span class="depth-book">C++ PRIMER LAYER</span>
-                <h4>语言语义与标准库</h4>
-                <p>值类别、ODR、特殊成员函数、模板推导、迭代器分类、动态内存与算法复杂度。每个结论都配可运行代码与自测。</p>
-              </article>
-              <article class="depth-band-card">
-                <span class="depth-book">SELF-CULTIVATION LAYER</span>
-                <h4>编译、链接与加载</h4>
-                <p>从 ELF 节与符号出发，理解重定位、PIC/GOT/PLT、虚拟内存、ABI 和真实工具链，把“能跑”变成“知道为什么能跑”。</p>
-              </article>
-              <article class="depth-band-card">
-                <span class="depth-book">EDGE AI LAYER</span>
-                <h4>端侧推理与优化</h4>
-                <p>JNI、NEON、量化、GEMM、Softmax 稳定性与算子融合，最后用系列综合挑战把知识压进可验证的内核。</p>
-              </article>
+            <div class="interview-promo-list">
+              <span>Binder 线程池 / AMS 启动 / WMS 渲染</span>
+              <span>Compose 重组 / Snapshot / 稳定性</span>
+              <span>HTTP/3 / QUIC / TLS 1.3 / 弱网</span>
+              <span>SQLite WAL / 索引 / Room 迁移</span>
+              <span>KMP expect/actual / iOS interop</span>
+              <span>量化 / KV Cache / NNAPI / NPU</span>
             </div>
-            <a class="depth-band-link" href="#/interview">
-              ${icon("terminal", 14)} ${TOTAL_INTERVIEWS} 道面试追问已整理成题库 ${icon("arrow-right", 14)}
-            </a>
           </div>
         </div>
       </section>
@@ -554,62 +642,32 @@ function renderHome() {
       <section class="section loop-section">
         <div class="container">
           <div class="section-heading">
-            <div class="section-label"><span>02</span> THE LOOP</div>
+            <div class="section-label"><span>04</span> THE LOOP</div>
             <h2>学习闭环，不是看完就算</h2>
-            <p>每个知识点都遵循同一个节奏：理解、动手、对照、修正。</p>
+            <p>每个专题都遵循同一个节奏：理解、自测、口述、动手、对照、复盘。</p>
           </div>
           <div class="loop-grid">
             <article class="loop-card">
               <span class="loop-index">01</span>
               <span class="loop-icon">${icon("book-open", 22)}</span>
               <h3>读得懂</h3>
-              <p>概念、代码、坑点一次讲清，再用 Deep Dive 进入 C++ Primer 级语义与《程序员的自我修养》的系统视角。</p>
+              <p>机制、边界、失败模式、工程取舍一次讲清，再进入面试追问。</p>
               <span class="loop-tag">CONCEPT</span>
             </article>
             <article class="loop-card">
               <span class="loop-index">02</span>
               <span class="loop-icon">${icon("code", 22)}</span>
               <h3>写得出</h3>
-              <p>内嵌代码编辑器带语法高亮、自动缩进和快捷键，写完直接交给 GCC / Clang 编译。</p>
+              <p>Native Lab 提供真实编译器和自动测试；Atlas 提供代码阅读与系统推理。</p>
               <span class="loop-tag">PRACTICE</span>
             </article>
             <article class="loop-card">
               <span class="loop-index">03</span>
               <span class="loop-icon">${icon("diff", 22)}</span>
-              <h3>对得上</h3>
-              <p>提交后逐条运行测试，把预期输出和你的输出并排展开，差异行直接标红标绿。</p>
-              <span class="loop-tag">COMPARE</span>
+              <h3>讲得清</h3>
+              <p>合上答案口述面试题，再用预期/实际输出 diff 验证代码行为。</p>
+              <span class="loop-tag">INTERVIEW</span>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section compiler-section">
-        <div class="container">
-          <div class="compiler-band">
-            <div class="compiler-glow" aria-hidden="true"></div>
-            <div class="compiler-copy">
-              <div class="section-label light"><span>03</span> REAL TOOLCHAIN</div>
-              <h2>浏览器里，<br />真的在编译 C++</h2>
-              <p>
-                代码发送到隔离的在线沙箱，由 GCC 13.2 或 Clang 17 以 C++20 标准编译运行。
-                没有“伪执行”，没有预设答案，只有真实的编译器输出。
-              </p>
-              <ul class="check-list">
-                <li>${icon("check", 15)} 标准输入 / 输出与多组测试</li>
-                <li>${icon("check", 15)} 编译错误与运行错误分开呈现</li>
-                <li>${icon("check", 15)} 支持 std::thread 与并行代码</li>
-              </ul>
-              <a class="btn btn-light" href="#/playground">打开自由编译训练场 ${icon("arrow-up-right", 16)}</a>
-            </div>
-            <div class="compiler-demo" aria-hidden="true">
-              <div class="demo-line"><span class="demo-prompt">$</span> g++ -std=c++20 -O3 main.cpp -o main</div>
-              <div class="demo-line"><span class="demo-prompt">$</span> ./main</div>
-              <div class="demo-output">Hello, Ada!<br />Track: core</div>
-              <div class="demo-divider"></div>
-              <div class="demo-result"><span class="test-passed">${icon("check", 13)} compile ok</span><span>0.42s</span></div>
-              <div class="demo-result"><span class="test-passed">${icon("check", 13)} tests passed</span><span>2 / 2</span></div>
-            </div>
           </div>
         </div>
       </section>
@@ -618,12 +676,12 @@ function renderHome() {
         <div class="container">
           <div class="final-cta">
             <div class="final-cta-orbit" aria-hidden="true"></div>
-            <span class="section-label centered"><span>04</span> START HERE</span>
-            <h2>下一行 C++，<br /><span class="gradient-text">从第一节开始。</span></h2>
-            <p>如果只记住一件事：理解来自亲手写对，而不是看过。</p>
+            <span class="section-label centered"><span>05</span> START HERE</span>
+            <h2>下一步，<br /><span class="gradient-text">选一张地图。</span></h2>
+            <p>想补系统知识就进 Atlas；想写代码、跑测试就进 Native Lab。</p>
             <div class="hero-actions centered">
-              <a class="btn btn-primary btn-lg" href="#/learn/${resume.id}">${stats.completed ? "继续上次的进度" : "进入第 01 关"} ${icon("arrow-right", 17)}</a>
-              <a class="btn btn-ghost btn-lg" href="#/progress">查看进度 ${icon("chart", 16)}</a>
+              <a class="btn btn-primary btn-lg" href="#/atlas/${resumeTopic.id}">继续 Atlas ${icon("arrow-right", 17)}</a>
+              <a class="btn btn-ghost btn-lg" href="#/learn/${resumeLab.id}">继续 Native Lab ${icon("code", 16)}</a>
             </div>
           </div>
         </div>
@@ -632,7 +690,294 @@ function renderHome() {
   `;
 }
 
-function renderTrackCard(track) {
+function renderPathPage() {
+  const stats = completionStats();
+  const resume = getResumeLesson();
+  return `
+    <div class="page lab-page">
+      <section class="compact-hero lab-hero">
+        <div class="container">
+          <div class="section-label"><span>NATIVE LAB</span> ${LESSONS.length} CHAPTERS</div>
+          <h1>把 C++ 与 Native 写进手里</h1>
+          <p>
+            ${LESSONS.length} 个可编译关卡，${TOTAL_TESTS} 个自动测试，${TOTAL_QUIZZES} 道自测，
+            ${TOTAL_INTERVIEWS} 道面试追问。覆盖 C++ Primer 语义、ELF/链接加载、
+            Android NDK/JNI 与端侧推理。
+          </p>
+          <div class="bank-stats">
+            <span><strong>${stats.completed}</strong> / ${stats.total} 已完成</span>
+            <span><strong>${TOTAL_TESTS}</strong> 自动测试</span>
+            <span><strong>${TOTAL_INTERVIEWS}</strong> 面试题</span>
+            <span><strong>${Math.round(TOTAL_MINUTES / 60)}</strong> 小时</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#/learn/${resume.id}">${stats.completed ? "继续学习" : "从第一章开始"} ${icon("arrow-right", 16)}</a>
+            <a class="btn btn-ghost" href="#/playground">${icon("terminal", 15)} 自由编译</a>
+          </div>
+        </div>
+      </section>
+      <div class="container lab-content">
+        <div class="track-grid">
+          ${TRACKS.map((track) => renderTrackCard(track, false)).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAtlasDomainCard(domain, compact) {
+  const stats = atlasDomainStats(domain.id);
+  const modules = ATLAS_MODULES_BY_DOMAIN.get(domain.id) || [];
+  const topics = ATLAS_TOPICS_BY_DOMAIN.get(domain.id) || [];
+  return `
+    <article class="atlas-domain-card atlas-${domain.id}">
+      <div class="atlas-domain-top">
+        <span class="atlas-domain-icon">${icon(domain.icon, 21)}</span>
+        <span class="atlas-domain-code">${domain.code}</span>
+        <span class="atlas-domain-range">${domain.range}</span>
+      </div>
+      <h3>${domain.title}</h3>
+      <p class="atlas-domain-tagline">${domain.tagline}</p>
+      <p class="atlas-domain-description">${domain.description}</p>
+      <div class="atlas-domain-progress">
+        <div class="track-progress-head"><span>${stats.completed} / ${stats.total} mastered</span><strong>${stats.pct}%</strong></div>
+        <div class="progress-track"><i style="width:${stats.pct}%"></i></div>
+      </div>
+      <div class="atlas-domain-modules">
+        ${modules.map((module) => `<div><span>${module.title}</span><span>${module.topics.length} 专题</span></div>`).join("")}
+      </div>
+      ${compact ? "" : `<div class="atlas-domain-topics">${topics.map((topic) => `<a href="#/atlas/${topic.id}">${topic.title}</a>`).join("")}</div>`}
+      <a class="atlas-domain-link" href="#/atlas/${topics[0]?.id || ""}">进入领域 ${icon("arrow-right", 14)}</a>
+    </article>
+  `;
+}
+
+function renderAtlasPage() {
+  const stats = atlasStats();
+  const resume = getResumeTopic();
+  const totalQuestions = TOTAL_ATLAS_INTERVIEWS;
+  return `
+    <div class="page atlas-page">
+      <section class="compact-hero atlas-hero">
+        <div class="container">
+          <div class="section-label"><span>KNOWLEDGE ATLAS</span> ${ATLAS_DOMAINS.length} DOMAINS</div>
+          <h1>客户端技术，一张图讲透</h1>
+          <p>
+            ${TOTAL_ATLAS_TOPICS} 个面试级专题，覆盖 Android App、Jetpack Compose、Framework、
+            网络、IO/数据库、Kotlin/KMP/跨端与端侧 AI。每个专题都有机制、取舍、故障与面试追问。
+          </p>
+          <div class="bank-stats">
+            <span><strong>${TOTAL_ATLAS_TOPICS}</strong> 专题</span>
+            <span><strong>${totalQuestions}</strong> 面试题</span>
+            <span><strong>${TOTAL_ATLAS_QUIZZES}</strong> 自测</span>
+            <span><strong>${Math.round(TOTAL_ATLAS_MINUTES / 60)}</strong> 小时</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#/atlas/${resume.id}">${stats.completed ? "继续 Atlas" : "从第一个专题开始"} ${icon("arrow-right", 16)}</a>
+            <a class="btn btn-ghost" href="#/interview">${icon("terminal", 15)} 面试题库</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="container atlas-container">
+        <div class="atlas-toolbar">
+          <div class="atlas-filters" role="group" aria-label="按领域筛选">
+            <button class="atlas-filter is-active" data-action="filter-atlas" data-domain="all">全部</button>
+            ${ATLAS_DOMAINS.map((domain) => `<button class="atlas-filter" data-action="filter-atlas" data-domain="${domain.id}">${domain.title}</button>`).join("")}
+          </div>
+          <label class="bank-search atlas-search">
+            ${icon("search", 15)}
+            <input id="atlas-search" type="search" placeholder="搜索专题、机制或面试题..." autocomplete="off" aria-label="搜索 Atlas 专题" />
+          </label>
+        </div>
+        <div class="bank-meta"><span id="atlas-visible-count">${TOTAL_ATLAS_TOPICS}</span> 个专题</div>
+        <div class="atlas-sections" id="atlas-sections">
+          ${ATLAS_DOMAINS.map((domain) => renderAtlasDomainSection(domain)).join("")}
+        </div>
+        <div class="empty-state bank-empty" id="atlas-empty" hidden>
+          <div class="empty-icon">${icon("search", 22)}</div>
+          <strong>没有匹配的专题</strong>
+          <p>换一个关键词，或切换到其他领域。</p>
+        </div>
+        <div class="atlas-sources">
+          <div><span class="mono">面经与资料参考</span><p>内容为基于公开面经主题的原创整理，不复制原文；具体 API 与版本行为以官方文档和源码为准。</p></div>
+          <div class="atlas-source-links">
+            <a href="https://juejin.cn/post/7517945367796138047" target="_blank" rel="noopener noreferrer">Android 面试总结 ↗</a>
+            <a href="https://cloud.tencent.com.cn/developer/article/2498543" target="_blank" rel="noopener noreferrer">Framework 高频题 ↗</a>
+            <a href="https://developer.cloud.tencent.com/article/2495792" target="_blank" rel="noopener noreferrer">渲染/Binder 面经 ↗</a>
+            <a href="https://developer.android.com/topic/performance/sqlite-performance-best-practices" target="_blank" rel="noopener noreferrer">SQLite 最佳实践 ↗</a>
+            <a href="https://kotlinlang.org/docs/multiplatform.html" target="_blank" rel="noopener noreferrer">KMP 文档 ↗</a>
+            <a href="https://ai.google.dev/edge/litert" target="_blank" rel="noopener noreferrer">LiteRT / 端侧 AI ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAtlasDomainSection(domain) {
+  const modules = ATLAS_MODULES_BY_DOMAIN.get(domain.id) || [];
+  const stats = atlasDomainStats(domain.id);
+  return `
+    <section class="atlas-domain-section atlas-${domain.id}" data-domain="${domain.id}">
+      <div class="atlas-domain-section-head">
+        <span class="atlas-domain-icon">${icon(domain.icon, 22)}</span>
+        <div>
+          <div class="atlas-domain-code">${domain.code} · ${domain.range}</div>
+          <h2>${domain.title}</h2>
+          <p>${domain.description}</p>
+        </div>
+        <div class="atlas-domain-section-progress">
+          <strong>${stats.pct}%</strong>
+          <span>${stats.completed} / ${stats.total} 已掌握</span>
+        </div>
+      </div>
+      <div class="atlas-module-grid">
+        ${modules
+          .map(
+            (module) => `
+          <div class="atlas-module-card">
+            <div class="atlas-module-head"><span>${module.title}</span><span>${module.topics.length} TOPICS</span></div>
+            ${module.topics
+              .map(
+                (topic) => `
+              <a class="atlas-topic-row ${isTopicCompleted(topic.id) ? "is-done" : ""}" href="#/atlas/${topic.id}" data-domain="${domain.id}" data-text="${escapeAttr(`${topic.title} ${topic.subtitle} ${topic.tags.join(" ")}`.toLowerCase())}">
+                <span class="atlas-topic-order">${pad(topic.order)}</span>
+                <span class="atlas-topic-copy"><strong>${topic.title}</strong><small>${topic.subtitle}</small></span>
+                <span class="atlas-topic-minutes">${topic.minutes}m</span>
+                ${isTopicCompleted(topic.id) ? icon("check", 13) : icon("chevron-right", 13)}
+              </a>`,
+              )
+              .join("")}
+          </div>`,
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function filterAtlasTopics() {
+  const active = document.querySelector(".atlas-filter.is-active")?.dataset.domain || "all";
+  const query = (document.getElementById("atlas-search")?.value || "").trim().toLowerCase();
+  let visible = 0;
+  document.querySelectorAll(".atlas-domain-section").forEach((section) => {
+    let sectionVisible = 0;
+    section.querySelectorAll(".atlas-topic-row").forEach((row) => {
+      const matchDomain = active === "all" || row.dataset.domain === active;
+      const matchText = !query || (row.dataset.text || "").includes(query);
+      const show = matchDomain && matchText;
+      row.hidden = !show;
+      if (show) {
+        sectionVisible += 1;
+        visible += 1;
+      }
+    });
+    section.hidden = sectionVisible === 0;
+  });
+  const count = document.getElementById("atlas-visible-count");
+  if (count) count.textContent = String(visible);
+  const empty = document.getElementById("atlas-empty");
+  if (empty) empty.hidden = visible !== 0;
+}
+
+function renderAtlasTopicPage(topic) {
+  const domain = getAtlasDomain(topic.domainId);
+  const neighbors = getAtlasNeighbors(topic.id);
+  const completed = isTopicCompleted(topic.id);
+  const diff = difficultyMeta(topic.difficulty);
+  return `
+    <div class="page atlas-topic-page">
+      <div class="container atlas-topic-layout">
+        <article class="lesson-article atlas-topic-article">
+          <div class="lesson-breadcrumb">
+            <a href="#/">首页</a>${icon("chevron-right", 12)}
+            <a href="#/atlas">${domain.title}</a>${icon("chevron-right", 12)}
+            <span>${topic.module}</span>
+          </div>
+          <header class="lesson-hero">
+            <div class="lesson-kicker">${domain.code} · ${topic.module} · TOPIC ${pad(topic.order)}</div>
+            <h1>${topic.title}</h1>
+            <p class="lesson-subtitle">${topic.subtitle}</p>
+            <div class="lesson-meta">
+              <span class="difficulty ${diff.className}"><i></i>${diff.label}</span>
+              <span>${icon("clock", 14)} ${topic.minutes} 分钟</span>
+              <span>${icon("lightbulb", 14)} ${topic.quiz.length} 道自测</span>
+              <span>${icon("terminal", 14)} ${topic.interview.length} 道面试</span>
+              <span class="lesson-state ${completed ? "is-done" : ""}" id="topic-state">${icon(completed ? "check-circle" : "flag", 14)}${completed ? "已掌握" : "待掌握"}</span>
+            </div>
+            <div class="lesson-tags">${topic.tags.map((tag) => `<span>${tag}</span>`).join("")}</div>
+            <div class="keypoints-card">
+              <div class="keypoints-icon">${icon("target", 20)}</div>
+              <div><div class="objectives-eyebrow">KEY TAKEAWAYS</div><h2>本章必须能讲清</h2>
+                <ul>${topic.keyPoints.map((point) => `<li>${icon("check", 14)}<span>${escapeHtml(point)}</span></li>`).join("")}</ul>
+              </div>
+            </div>
+          </header>
+
+          <section class="knowledge-section">
+            <div class="section-label"><span>01</span> DEEP DIVE</div>
+            <div class="knowledge">${renderConcepts({ id: topic.id, concepts: topic.sections, deepDive: [] })}</div>
+          </section>
+
+          ${renderQuiz(topic)}
+          ${renderInterview(topic)}
+
+          <section class="mastery-section">
+            <div><div class="section-label"><span>04</span> MASTERY</div><h2>能口述，才算掌握</h2><p>答完自测、口述完面试题后，再标记本章。进度会保存在本地。</p></div>
+            <button class="btn ${completed ? "btn-ghost" : "btn-primary"}" data-action="complete-topic" data-topic="${topic.id}">${completed ? "已掌握" : "标记本章已掌握"} ${icon(completed ? "check-circle" : "check", 16)}</button>
+          </section>
+
+          <nav class="lesson-pager" aria-label="专题翻页">
+            ${neighbors.previous ? `<a class="pager-card previous" href="#/atlas/${neighbors.previous.id}"><span class="pager-label">${icon("arrow-left", 13)} PREVIOUS</span><strong>${neighbors.previous.title}</strong><small>${neighbors.previous.domainTitle} · ${neighbors.previous.module}</small></a>` : `<a class="pager-card previous" href="#/atlas"><span class="pager-label">${icon("arrow-left", 13)} BACK TO</span><strong>知识图谱</strong><small>选择其他领域</small></a>`}
+            ${neighbors.next ? `<a class="pager-card next" href="#/atlas/${neighbors.next.id}"><span class="pager-label">NEXT ${icon("arrow-right", 13)}</span><strong>${neighbors.next.title}</strong><small>${neighbors.next.domainTitle} · ${neighbors.next.module}</small></a>` : `<a class="pager-card next" href="#/interview"><span class="pager-label">FINISH ${icon("arrow-right", 13)}</span><strong>去面试题库</strong><small>用口述检验掌握</small></a>`}
+          </nav>
+        </article>
+      </div>
+    </div>
+  `;
+}
+
+function mountAtlasPage() {
+  const domainId = state.route.domain;
+  if (!domainId) return;
+  const button = document.querySelector(`.atlas-filter[data-domain="${domainId}"]`);
+  if (!button) return;
+  document.querySelectorAll(".atlas-filter").forEach((item) => item.classList.remove("is-active"));
+  button.classList.add("is-active");
+  filterAtlasTopics();
+}
+
+function mountAtlasTopicPage() {
+  const topic = ATLAS_TOPIC_MAP.get(state.route.id);
+  if (!topic) return;
+  state.lesson = topic;
+}
+
+function completeTopic(topicId) {
+  const topic = getAtlasTopic(topicId);
+  if (!topic) return;
+  const key = atlasTopicKey(topicId);
+  const already = store.isCompleted(key);
+  if (!already) {
+    store.markCompleted(key);
+    celebrate();
+    showToast("本章已标记为掌握。", "success", 2200);
+  }
+  const button = document.querySelector("[data-action='complete-topic']");
+  if (button) {
+    button.className = "btn btn-ghost";
+    button.innerHTML = `已掌握 ${icon("check-circle", 16)}`;
+  }
+  const badge = document.getElementById("topic-state");
+  if (badge) {
+    badge.classList.add("is-done");
+    badge.innerHTML = `${icon("check-circle", 14)} 已掌握`;
+  }
+}
+
+
+function renderTrackCard(track, compact = false) {
   const lessons = LESSONS_BY_TRACK.get(track.id);
   const stats = trackStats(track);
   return `
@@ -652,32 +997,43 @@ function renderTrackCard(track) {
         </div>
         <div class="progress-track"><i style="width:${stats.pct}%"></i></div>
       </div>
-      <div class="track-modules">
-        ${(MODULES_BY_TRACK.get(track.id) || [])
-          .map(
-            (module) => `
-          <div class="track-module">
-            <div class="track-module-head">
-              <span>${module.title}</span>
-              <span>${module.lessons.filter((item) => store.isCompleted(item.id)).length}/${module.lessons.length}</span>
-            </div>
-            ${module.lessons
-              .map((lesson) => {
-                const done = store.isCompleted(lesson.id);
-                return `
-                  <a href="#/learn/${lesson.id}" class="track-lesson ${done ? "is-done" : ""}">
-                    <span class="lesson-marker">${done ? icon("check", 12) : pad(lesson.order)}</span>
-                    <span class="track-lesson-title">${lesson.title}</span>
-                    <span class="track-lesson-time">${lesson.minutes}m</span>
-                    ${icon("chevron-right", 13, "track-chevron")}
-                  </a>
-                `;
-              })
+      ${compact
+        ? `<div class="track-compact-modules">
+            ${(MODULES_BY_TRACK.get(track.id) || [])
+              .map(
+                (module) => `<div class="track-compact-module">
+                  <span>${module.title}</span>
+                  <span>${module.lessons.filter((item) => store.isCompleted(item.id)).length}/${module.lessons.length} 章</span>
+                </div>`,
+              )
               .join("")}
-          </div>`,
-          )
-          .join("")}
-      </div>
+          </div>`
+        : `<div class="track-modules">
+            ${(MODULES_BY_TRACK.get(track.id) || [])
+              .map(
+                (module) => `
+              <div class="track-module">
+                <div class="track-module-head">
+                  <span>${module.title}</span>
+                  <span>${module.lessons.filter((item) => store.isCompleted(item.id)).length}/${module.lessons.length}</span>
+                </div>
+                ${module.lessons
+                  .map((lesson) => {
+                    const done = store.isCompleted(lesson.id);
+                    return `
+                      <a href="#/learn/${lesson.id}" class="track-lesson ${done ? "is-done" : ""}">
+                        <span class="lesson-marker">${done ? icon("check", 12) : pad(lesson.order)}</span>
+                        <span class="track-lesson-title">${lesson.title}</span>
+                        <span class="track-lesson-time">${lesson.minutes}m</span>
+                        ${icon("chevron-right", 13, "track-chevron")}
+                      </a>
+                    `;
+                  })
+                  .join("")}
+              </div>`,
+              )
+              .join("")}
+          </div>`}
       <div class="track-foot">
         <span>${formatMinutes(lessons.reduce((sum, l) => sum + l.minutes, 0))}</span>
         <a href="#/learn/${(lessons.find((l) => !store.isCompleted(l.id)) || lessons[0]).id}" class="text-link">
@@ -1284,13 +1640,23 @@ function renderPlayground() {
 
 function renderProgress() {
   const stats = completionStats();
+  const atlas = atlasStats();
   const userStats = store.getState().stats;
-  const dates = store.getCompletionDates()
-    .map((item) => ({ ...item, lesson: LESSON_MAP.get(item.id) }))
-    .filter((item) => item.lesson);
+  const dates = store
+    .getCompletionDates()
+    .map((item) => {
+      if (item.id.startsWith("topic:")) {
+        const topic = ATLAS_TOPIC_MAP.get(item.id.slice(6));
+        return topic ? { ...item, kind: "topic", topic } : null;
+      }
+      const lesson = LESSON_MAP.get(item.id);
+      return lesson ? { ...item, kind: "lesson", lesson } : null;
+    })
+    .filter(Boolean);
   const trackCompletion = TRACKS.map((track) => ({ track, ...trackStats(track) }));
   const badges = buildBadges();
   const resume = getResumeLesson();
+  const resumeTopic = getResumeTopic();
 
   return `
     <div class="page progress-page">
@@ -1299,19 +1665,19 @@ function renderProgress() {
           <div class="progress-hero-grid">
             <div>
               <div class="section-label"><span>YOUR REPORT</span> LEARNING PROGRESS</div>
-              <h1>${stats.completed === 0 ? "从第一个知识点开始" : stats.completed === stats.total ? "整条路径，已经走完" : "进度不是数字，是已经写过的代码"}</h1>
+              <h1>${stats.completed === 0 && atlas.completed === 0 ? "从第一张知识卡片开始" : stats.completed === stats.total && atlas.completed === atlas.total ? "整张 Native Atlas，已经走完" : "进度不是数字，是已经掌握的系统"}</h1>
               <p>
                 ${
-                  stats.completed === 0
-                    ? "完成任意一节练习后，这里会出现你的能力地图、连续完成记录与阶段徽章。"
-                    : `你已经完成 ${stats.completed} 个知识点，覆盖 ${trackCompletion.filter((item) => item.completed > 0).length} 个阶段。保持这个节奏。`
+                  stats.completed === 0 && atlas.completed === 0
+                    ? "完成任意一节 Lab 或掌握任意一个 Atlas 专题后，这里会出现你的能力地图与阶段徽章。"
+                    : `你已经完成 ${stats.completed} 个 Native Lab 关卡，掌握 ${atlas.completed} 个 Atlas 专题，覆盖 ${trackCompletion.filter((item) => item.completed > 0).length} 个 Lab 阶段。`
                 }
               </p>
               <div class="hero-actions">
-                <a class="btn btn-primary" href="#/learn/${resume.id}">
-                  ${stats.completed === 0 ? "开始第 01 关" : "继续学习"} ${icon("arrow-right", 16)}
+                <a class="btn btn-primary" href="#/atlas/${resumeTopic.id}">
+                  ${atlas.completed === 0 ? "开始 Atlas" : "继续 Atlas"} ${icon("arrow-right", 16)}
                 </a>
-                <a class="btn btn-ghost" href="#/path">${icon("compass", 16)} 查看地图</a>
+                <a class="btn btn-ghost" href="#/learn/${resume.id}">${icon("code", 16)} 继续 Native Lab</a>
               </div>
             </div>
             <div class="progress-ring-wrap">
@@ -1333,6 +1699,7 @@ function renderProgress() {
           <div class="stat-card"><span class="stat-label">TESTS PASSED</span><strong>${userStats.passedTests}<small> / ${userStats.totalTests || TOTAL_TESTS}</small></strong><span>累计通过测试</span></div>
           <div class="stat-card"><span class="stat-label">SUBMISSIONS</span><strong>${userStats.submissions}</strong><span>提交次数</span></div>
           <div class="stat-card"><span class="stat-label">RUNS</span><strong>${userStats.runs}</strong><span>编译运行</span></div>
+          <div class="stat-card"><span class="stat-label">ATLAS MASTERED</span><strong>${atlas.completed}<small> / ${atlas.total}</small></strong><span>知识专题</span></div>
         </section>
 
         <section class="progress-section">
@@ -1364,7 +1731,27 @@ function renderProgress() {
         <section class="progress-section">
           <div class="section-heading split-heading compact">
             <div>
-              <div class="section-label"><span>02</span> ACHIEVEMENTS</div>
+              <div class="section-label"><span>02</span> ATLAS PROGRESS</div>
+              <h2>知识图谱掌握度</h2>
+            </div>
+            <span class="mono muted-text">${atlas.completed} / ${atlas.total} MASTERED</span>
+          </div>
+          <div class="atlas-progress-grid">
+            ${ATLAS_DOMAINS.map((domain) => {
+              const ds = atlasDomainStats(domain.id);
+              return `<a class="atlas-progress-card atlas-${domain.id}" href="#/atlas/${(ATLAS_TOPICS_BY_DOMAIN.get(domain.id) || [])[0]?.id || ""}">
+                <span class="atlas-progress-icon">${icon(domain.icon, 18)}</span>
+                <span class="atlas-progress-copy"><strong>${domain.title}</strong><small>${domain.code} · ${ds.completed}/${ds.total}</small></span>
+                <span class="atlas-progress-pct">${ds.pct}%</span>
+              </a>`;
+            }).join("")}
+          </div>
+        </section>
+
+        <section class="progress-section">
+          <div class="section-heading split-heading compact">
+            <div>
+              <div class="section-label"><span>03</span> ACHIEVEMENTS</div>
               <h2>成就徽章</h2>
             </div>
             <span class="mono muted-text">${badges.filter((badge) => badge.unlocked).length} / ${badges.length} UNLOCKED</span>
@@ -1386,22 +1773,30 @@ function renderProgress() {
         <section class="progress-section">
           <div class="section-heading split-heading compact">
             <div>
-              <div class="section-label"><span>03</span> RECENT ACTIVITY</div>
+              <div class="section-label"><span>04</span> RECENT ACTIVITY</div>
               <h2>最近完成</h2>
             </div>
-            ${dates.length ? `<a class="text-link" href="#/learn/${resume.id}">继续下一节 ${icon("arrow-right", 14)}</a>` : ""}
+            ${dates.length ? `<a class="text-link" href="#/atlas/${resumeTopic.id}">继续 Atlas ${icon("arrow-right", 14)}</a>` : ""}
           </div>
           ${
             dates.length
               ? `<div class="recent-list">
                 ${dates
-                  .slice(0, 6)
-                  .map(
-                    ({ lesson, at }) => `
-                  <a href="#/learn/${lesson.id}" class="recent-item">
+                  .slice(0, 8)
+                  .map((item) =>
+                    item.kind === "topic"
+                      ? `
+                  <a href="#/atlas/${item.topic.id}" class="recent-item">
                     <span class="recent-check">${icon("check", 13)}</span>
-                    <span class="recent-title"><strong>${lesson.title}</strong><small>${getTrack(lesson.trackId).title} · Lesson ${pad(lesson.order)}</small></span>
-                    <span class="recent-time">${formatTimeAgo(at)}</span>
+                    <span class="recent-title"><strong>${item.topic.title}</strong><small>${item.topic.domainTitle} · ${item.topic.module}</small></span>
+                    <span class="recent-time">${formatTimeAgo(item.at)}</span>
+                    ${icon("chevron-right", 14)}
+                  </a>`
+                      : `
+                  <a href="#/learn/${item.lesson.id}" class="recent-item">
+                    <span class="recent-check">${icon("check", 13)}</span>
+                    <span class="recent-title"><strong>${item.lesson.title}</strong><small>Native Lab · ${getTrack(item.lesson.trackId).title} · Lesson ${pad(item.lesson.order)}</small></span>
+                    <span class="recent-time">${formatTimeAgo(item.at)}</span>
                     ${icon("chevron-right", 14)}
                   </a>`,
                   )
@@ -1410,8 +1805,8 @@ function renderProgress() {
               : `<div class="empty-state">
                   <div class="empty-icon">${icon("chart", 23)}</div>
                   <strong>还没有完成记录</strong>
-                  <p>做对第一节的两道测试，这里就会点亮第一枚徽章。</p>
-                  <a class="btn btn-primary btn-sm" href="#/learn/${resume.id}">去做第一题 ${icon("arrow-right", 14)}</a>
+                  <p>做对一组 Native Lab 测试，或掌握一个 Atlas 专题，这里就会点亮第一枚徽章。</p>
+                  <a class="btn btn-primary btn-sm" href="#/atlas/${resumeTopic.id}">开始 Atlas ${icon("arrow-right", 14)}</a>
                 </div>`
           }
         </section>
@@ -1438,6 +1833,7 @@ function buildBadges() {
   const inference = trackStats(TRACKS[3]);
   const systems = trackStats(TRACKS[4]);
   const capstone = trackStats(TRACKS[5]);
+  const atlas = atlasStats();
   return [
     { icon: "flag", title: "第一步", description: "完成任意 1 个知识点", unlocked: stats.completed >= 1 },
     { icon: "zap", title: "热身完毕", description: "完成 6 个知识点", unlocked: stats.completed >= 6 },
@@ -1446,43 +1842,56 @@ function buildBadges() {
     { icon: "cpu", title: "端侧优化师", description: "完成 EDGE AI 阶段", unlocked: inference.pct === 100 },
     { icon: "link", title: "二进制读者", description: "完成 LINKER 阶段", unlocked: systems.pct === 100 },
     { icon: "trophy", title: "综合通关", description: "完成全部 CAPSTONE 挑战", unlocked: capstone.pct === 100 },
-    { icon: "spark", title: "全栈通关", description: `完成全部 ${stats.total} 个知识点`, unlocked: stats.completed === stats.total },
+    { icon: "spark", title: "全栈通关", description: `完成全部 ${stats.total} 个 Native Lab 关卡`, unlocked: stats.completed === stats.total },
+    { icon: "globe", title: "Atlas 探索者", description: "掌握 10 个 Atlas 专题", unlocked: atlas.completed >= 10 },
+    { icon: "compass", title: "全景图谱", description: `掌握全部 ${atlas.total} 个 Atlas 专题`, unlocked: atlas.completed === atlas.total },
   ];
 }
 
 function renderInterviewBank() {
-  const entries = LESSONS.map((lesson) => ({
-    lesson,
-    track: getTrack(lesson.trackId),
-    items: getInterviewItems(lesson),
-  }));
+  const entries = [
+    ...LESSONS.map((lesson) => ({
+      kind: "lesson",
+      lesson,
+      track: getTrack(lesson.trackId),
+      items: getInterviewItems(lesson),
+    })),
+    ...ATLAS_TOPICS.map((topic) => ({
+      kind: "topic",
+      topic,
+      domain: getAtlasDomain(topic.domainId),
+      items: topic.interview || [],
+    })),
+  ];
   const total = entries.reduce((sum, entry) => sum + entry.items.length, 0);
+  const groups = [
+    { id: "all", label: "全部" },
+    { id: "lab", label: "Native Lab" },
+    ...ATLAS_DOMAINS.map((domain) => ({ id: domain.id, label: domain.title })),
+  ];
 
   return `
     <div class="page interview-bank-page">
       <section class="compact-hero interview-bank-hero">
         <div class="container">
-          <div class="section-label"><span>INTERVIEW BANK</span> ${LESSONS.length} CHAPTERS</div>
+          <div class="section-label"><span>INTERVIEW BANK</span> ${LESSONS.length + ATLAS_TOPICS.length} CHAPTERS</div>
           <h1>面试题库</h1>
           <p>
-            从 ${LESSONS.length} 个章节中整理出的 ${total} 道面试追问。先口述，再展开参考答案。
-            覆盖语言语义、对象模型、STL、并发、Android/NDK、编译链接、推理优化与系统设计。
+            ${total} 道面试追问，来自 Native Lab 与 Native Atlas。先口述，再展开参考答案。
+            覆盖 C++、Android App、Jetpack Compose、Framework、网络、IO/数据库、KMP 与端侧 AI。
           </p>
           <div class="bank-stats">
             <span><strong>${total}</strong> 道问题</span>
-            <span><strong>${TRACKS.length}</strong> 条路径</span>
-            <span><strong>${[...MODULES_BY_TRACK.values()].reduce((count, modules) => count + modules.length, 0)}</strong> 个模块</span>
+            <span><strong>${TRACKS.length + ATLAS_DOMAINS.length}</strong> 个领域</span>
+            <span><strong>${LESSONS.length + ATLAS_TOPICS.length}</strong> 个章节</span>
           </div>
         </div>
       </section>
 
       <div class="container interview-bank-container">
         <div class="bank-toolbar">
-          <div class="bank-filters" role="group" aria-label="按路径筛选面试题">
-            <button class="bank-filter is-active" data-action="filter-interview" data-track="all">全部</button>
-            ${TRACKS.map(
-              (track) => `<button class="bank-filter" data-action="filter-interview" data-track="${track.id}">${track.title}</button>`,
-            ).join("")}
+          <div class="bank-filters" role="group" aria-label="按领域筛选面试题">
+            ${groups.map((group, index) => `<button class="bank-filter ${index === 0 ? "is-active" : ""}" data-action="filter-interview" data-group="${group.id}">${group.label}</button>`).join("")}
           </div>
           <label class="bank-search">
             ${icon("search", 15)}
@@ -1492,11 +1901,13 @@ function renderInterviewBank() {
         <div class="bank-meta"><span id="bank-visible-count">${total}</span> 道问题</div>
         <div class="bank-list" id="bank-list">
           ${entries
-            .map(({ lesson, track, items }) =>
-              items
-                .map(
-                  (item, index) => `
-                <details class="bank-item" data-track="${track.id}" data-text="${escapeAttr(`${item.q} ${item.a} ${lesson.title} ${track.title}`.toLowerCase())}">
+            .map((entry) =>
+              entry.items
+                .map((item) => {
+                  if (entry.kind === "lesson") {
+                    const { lesson, track } = entry;
+                    return `
+                <details class="bank-item" data-group="lab" data-text="${escapeAttr(`${item.q} ${item.a} ${lesson.title} ${track.title}`.toLowerCase())}">
                   <summary>
                     <span class="bank-track track-${track.id}">${track.code}</span>
                     <span class="bank-question">${escapeHtml(item.q)}</span>
@@ -1510,8 +1921,26 @@ function renderInterviewBank() {
                     </div>
                     <p>${escapeHtml(item.a)}</p>
                   </div>
-                </details>`,
-                )
+                </details>`;
+                  }
+                  const { topic, domain } = entry;
+                  return `
+                <details class="bank-item" data-group="${domain.id}" data-text="${escapeAttr(`${item.q} ${item.a} ${topic.title} ${topic.domainTitle}`.toLowerCase())}">
+                  <summary>
+                    <span class="bank-track atlas-${domain.id}">${domain.code}</span>
+                    <span class="bank-question">${escapeHtml(item.q)}</span>
+                    <span class="bank-chapter">${topic.title}</span>
+                    <span class="bank-plus">+</span>
+                  </summary>
+                  <div class="bank-answer">
+                    <div class="bank-answer-head">
+                      <span>REFERENCE ANSWER · ${item.level || "进阶"}</span>
+                      <a href="#/atlas/${topic.id}">回到 ${topic.module} · Topic ${pad(topic.order)} ${icon("arrow-right", 12)}</a>
+                    </div>
+                    <p>${escapeHtml(item.a)}</p>
+                  </div>
+                </details>`;
+                })
                 .join(""),
             )
             .join("")}
@@ -1519,19 +1948,20 @@ function renderInterviewBank() {
         <div class="empty-state bank-empty" id="bank-empty" hidden>
           <div class="empty-icon">${icon("search", 22)}</div>
           <strong>没有匹配的问题</strong>
-          <p>换一个关键词，或切换到其他路径。</p>
+          <p>换一个关键词，或切换到其他领域。</p>
         </div>
       </div>
     </div>
   `;
 }
 
+
 function filterInterviewBank() {
-  const activeFilter = document.querySelector(".bank-filter.is-active")?.dataset.track || "all";
+  const activeFilter = document.querySelector(".bank-filter.is-active")?.dataset.group || "all";
   const query = (document.getElementById("interview-search")?.value || "").trim().toLowerCase();
   let visible = 0;
   document.querySelectorAll(".bank-item").forEach((item) => {
-    const matchTrack = activeFilter === "all" || item.dataset.track === activeFilter;
+    const matchTrack = activeFilter === "all" || item.dataset.group === activeFilter;
     const matchText = !query || (item.dataset.text || "").includes(query);
     const show = matchTrack && matchText;
     item.hidden = !show;
@@ -2199,7 +2629,7 @@ function celebrate() {
 function updateReadingProgress() {
   const bar = document.getElementById("reading-progress");
   if (!bar) return;
-  if (state.route.name !== "lesson") {
+  if (state.route.name !== "lesson" && state.route.name !== "atlas-topic") {
     bar.style.transform = "scaleX(0)";
     return;
   }
@@ -2269,6 +2699,16 @@ function handleAction(action, element) {
     document.querySelectorAll(".bank-filter").forEach((button) => button.classList.remove("is-active"));
     element.classList.add("is-active");
     filterInterviewBank();
+    return;
+  }
+  if (action === "filter-atlas") {
+    document.querySelectorAll(".atlas-filter").forEach((button) => button.classList.remove("is-active"));
+    element.classList.add("is-active");
+    filterAtlasTopics();
+    return;
+  }
+  if (action === "complete-topic") {
+    completeTopic(element.dataset.topic);
     return;
   }
   if (action === "copy-code") return copyElementText(element.dataset.target);
@@ -2376,6 +2816,7 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("input", (event) => {
   if (event.target.id === "interview-search") filterInterviewBank();
+  if (event.target.id === "atlas-search") filterAtlasTopics();
 });
 
 document.addEventListener("change", (event) => {
