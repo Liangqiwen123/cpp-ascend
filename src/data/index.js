@@ -2,6 +2,14 @@ import { CORE_LESSONS } from "./core.js";
 import { CORE_EXTENDED_LESSONS } from "./core-extended.js";
 import { CORE_PLUS_A_LESSONS } from "./core-plus-a.js";
 import { CORE_PLUS_B_LESSONS } from "./core-plus-b.js";
+import { CORE_LAB_PLUS2_A_LESSONS } from "./core-lab-plus2-a.js";
+import { CORE_LAB_PLUS2_B_LESSONS } from "./core-lab-plus2-b.js";
+import { CORE_LAB_PLUS2_C_LESSONS } from "./core-lab-plus2-c.js";
+import { CORE_LAB_PLUS2_D_LESSONS } from "./core-lab-plus2-d.js";
+import { CORE_LAB_PLUS2_E_LESSONS } from "./core-lab-plus2-e.js";
+import { CORE_LAB_PLUS2_F_LESSONS } from "./core-lab-plus2-f.js";
+import { CORE_LAB_PLUS2_G_LESSONS } from "./core-lab-plus2-g.js";
+import { CORE_LAB_PLUS2_H_LESSONS } from "./core-lab-plus2-h.js";
 import { MODERN_LESSONS } from "./modern.js";
 import { MODERN_EXTENDED_LESSONS } from "./modern-extended.js";
 import { MODERN_PLUS_A_LESSONS } from "./modern-plus-a.js";
@@ -34,6 +42,14 @@ const RAW_LESSONS = [
   ...CORE_EXTENDED_LESSONS,
   ...CORE_PLUS_A_LESSONS,
   ...CORE_PLUS_B_LESSONS,
+  ...CORE_LAB_PLUS2_A_LESSONS,
+  ...CORE_LAB_PLUS2_B_LESSONS,
+  ...CORE_LAB_PLUS2_C_LESSONS,
+  ...CORE_LAB_PLUS2_D_LESSONS,
+  ...CORE_LAB_PLUS2_E_LESSONS,
+  ...CORE_LAB_PLUS2_F_LESSONS,
+  ...CORE_LAB_PLUS2_G_LESSONS,
+  ...CORE_LAB_PLUS2_H_LESSONS,
   ...MODERN_LESSONS,
   ...MODERN_EXTENDED_LESSONS,
   ...MODERN_PLUS_A_LESSONS,
@@ -73,6 +89,20 @@ for (const track of TRACKS) {
   }
 }
 
+function fallbackDeepDive(lesson) {
+  return [
+    { type: "h", text: "把这一关放回工程现场" },
+    {
+      type: "p",
+      text: `${lesson.subtitle} 真正难的不是写出能跑的代码，而是说清边界条件、失败模式，以及为什么这种写法在真实工程里仍然成立。`,
+    },
+    {
+      type: "list",
+      items: (lesson.objectives || []).map((item) => `${item}：能用一个最小例子复现，并能解释反例。`),
+    },
+  ];
+}
+
 let globalOrder = 0;
 export const LESSONS = TRACKS.flatMap((track) => {
   const sequence = TRACK_SEQUENCES[track.id] || [];
@@ -89,7 +119,7 @@ export const LESSONS = TRACKS.flatMap((track) => {
       trackOrder: trackOrder + 1,
       moduleId: module?.id || "",
       moduleTitle: module?.title || track.title,
-      deepDive: raw.deepDive ?? DEEP_DIVES[lessonId] ?? [],
+      deepDive: raw.deepDive ?? DEEP_DIVES[lessonId] ?? fallbackDeepDive(raw),
       quiz: raw.quiz ?? QUIZZES[lessonId] ?? [],
       interview: raw.interview ?? [],
     };

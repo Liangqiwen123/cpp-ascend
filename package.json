@@ -1,6 +1,6 @@
 {
   "name": "native-atlas",
-  "version": "14.0.0",
+  "version": "15.0.0",
   "private": true,
   "type": "module",
   "description": "Native Atlas：客户端与原生技术面试图谱，覆盖 C++、Android、Jetpack、Framework、网络、数据库、KMP 与端侧 AI",

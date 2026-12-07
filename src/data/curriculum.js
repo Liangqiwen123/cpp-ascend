@@ -4,13 +4,13 @@ export const CURRICULUM = {
       id: "core-language",
       title: "语言基础",
       summary: "程序结构、类型、表达式、位运算与控制流",
-      lessons: ["hello-cpp", "types", "expressions", "control-flow", "scope-lifetime", "constexpr-basics", "enum-switch", "bitmask-flags"],
+      lessons: ["hello-cpp", "types", "expressions", "control-flow", "scope-lifetime", "constexpr-basics", "enum-switch", "bitmask-flags", "auto-deduction", "constexpr-functions", "consteval-constinit", "structured-bindings", "if-constexpr", "fold-expressions", "attributes", "decltype", "lambda-generic", "range-for", "switch-init", "three-way-compare"],
     },
     {
       id: "core-data",
       title: "函数与数据",
       summary: "函数、指针、数组、迭代器与容器",
-      lessons: ["functions", "pointers", "arrays-iterators", "containers", "references", "string-view", "map-set", "iterator-adaptors"],
+      lessons: ["functions", "pointers", "arrays-iterators", "containers", "references", "string-view", "map-set", "iterator-adaptors", "span-view", "array-md", "unordered-map", "deque-stack", "priority-queue", "set-algorithms", "ranges-views", "projection-sort", "iterator-invalidation", "string-format", "tuple-pair", "optional-expected"],
     },
     {
       id: "core-engineering",
