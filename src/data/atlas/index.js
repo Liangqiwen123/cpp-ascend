@@ -38,8 +38,16 @@ import { FRAMEWORK_PLUS2_RUNTIME_A_TOPICS } from "./framework-plus2-runtime-a.js
 import { FRAMEWORK_PLUS2_RUNTIME_B_TOPICS } from "./framework-plus2-runtime-b.js";
 import { KOTLIN_CROSS_TOPICS } from "./kotlin-cross.js";
 import { KOTLIN_CROSS_PLUS_TOPICS } from "./kotlin-cross-plus.js";
+import { KOTLIN_PLUS2_A_TOPICS } from "./kotlin-plus2-a.js";
+import { KOTLIN_PLUS2_B_TOPICS } from "./kotlin-plus2-b.js";
+import { KOTLIN_PLUS2_C_TOPICS } from "./kotlin-plus2-c.js";
+import { KOTLIN_PLUS2_D_TOPICS } from "./kotlin-plus2-d.js";
 import { NETWORK_TOPICS } from "./network.js";
 import { NETWORK_PLUS_TOPICS } from "./network-plus.js";
+import { NETWORK_PLUS2_A_TOPICS } from "./network-plus2-a.js";
+import { NETWORK_PLUS2_B_TOPICS } from "./network-plus2-b.js";
+import { NETWORK_PLUS2_C_TOPICS } from "./network-plus2-c.js";
+import { NETWORK_PLUS2_D_TOPICS } from "./network-plus2-d.js";
 import { STORAGE_DB_TOPICS } from "./storage-db.js";
 import { STORAGE_DB_PLUS_TOPICS } from "./storage-db-plus.js";
 import { EDGE_AI_TOPICS } from "./edge-ai.js";
@@ -89,7 +97,7 @@ export const ATLAS_DOMAINS = [
       "Kotlin 语言细节、协程、KMP 架构与内存模型、Ktor/SQLDelight、Compose Multiplatform、Flutter/RN 与跨端工程。",
     icon: "puzzle",
     accent: "violet",
-    range: "309—324",
+    range: "357—372",
   },
   {
     id: "network",
@@ -100,7 +108,7 @@ export const ATLAS_DOMAINS = [
       "TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp、弱网、WebView 与线上故障定位。",
     icon: "globe",
     accent: "cyan",
-    range: "277—292",
+    range: "301—340",
   },
   {
     id: "storage-db",
@@ -111,7 +119,7 @@ export const ATLAS_DOMAINS = [
       "Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体与 Bitmap。",
     icon: "database",
     accent: "amber",
-    range: "293—308",
+    range: "341—356",
   },
   {
     id: "edge-ai",
@@ -122,7 +130,7 @@ export const ATLAS_DOMAINS = [
       "TFLite/ONNX/ExecuTorch、量化校准、卷积与 GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML 与部署评测。",
     icon: "cpu",
     accent: "green",
-    range: "309—324",
+    range: "357—372",
   },
 ];
 
@@ -167,8 +175,16 @@ const RAW_TOPICS = [
   ...FRAMEWORK_PLUS2_RUNTIME_B_TOPICS,
   ...KOTLIN_CROSS_TOPICS,
   ...KOTLIN_CROSS_PLUS_TOPICS,
+  ...KOTLIN_PLUS2_A_TOPICS,
+  ...KOTLIN_PLUS2_B_TOPICS,
+  ...KOTLIN_PLUS2_C_TOPICS,
+  ...KOTLIN_PLUS2_D_TOPICS,
   ...NETWORK_TOPICS,
   ...NETWORK_PLUS_TOPICS,
+  ...NETWORK_PLUS2_A_TOPICS,
+  ...NETWORK_PLUS2_B_TOPICS,
+  ...NETWORK_PLUS2_C_TOPICS,
+  ...NETWORK_PLUS2_D_TOPICS,
   ...STORAGE_DB_TOPICS,
   ...STORAGE_DB_PLUS_TOPICS,
   ...EDGE_AI_TOPICS,

@@ -9,7 +9,15 @@ import { JETPACK_PLUS_CHECKS } from "./jetpack-plus.js";
 import { FRAMEWORK_PLUS_A_CHECKS } from "./framework-plus-a.js";
 import { FRAMEWORK_PLUS_B_CHECKS } from "./framework-plus-b.js";
 import { KOTLIN_CROSS_PLUS_CHECKS } from "./kotlin-cross-plus.js";
+import { KOTLIN_PLUS2_A_CHECKS } from "./kotlin-plus2-a.js";
+import { KOTLIN_PLUS2_B_CHECKS } from "./kotlin-plus2-b.js";
+import { KOTLIN_PLUS2_C_CHECKS } from "./kotlin-plus2-c.js";
+import { KOTLIN_PLUS2_D_CHECKS } from "./kotlin-plus2-d.js";
 import { NETWORK_PLUS_CHECKS } from "./network-plus.js";
+import { NETWORK_PLUS2_A_CHECKS } from "./network-plus2-a.js";
+import { NETWORK_PLUS2_B_CHECKS } from "./network-plus2-b.js";
+import { NETWORK_PLUS2_C_CHECKS } from "./network-plus2-c.js";
+import { NETWORK_PLUS2_D_CHECKS } from "./network-plus2-d.js";
 import { STORAGE_DB_PLUS_CHECKS } from "./storage-db-plus.js";
 import { EDGE_AI_PLUS_CHECKS } from "./edge-ai-plus.js";
 import { ANDROID_APP_PLUS2_A_CHECKS } from "./android-app-plus2-a.js";
@@ -58,7 +66,15 @@ const groups = [
   FRAMEWORK_PLUS_A_CHECKS,
   FRAMEWORK_PLUS_B_CHECKS,
   KOTLIN_CROSS_PLUS_CHECKS,
+  KOTLIN_PLUS2_A_CHECKS,
+  KOTLIN_PLUS2_B_CHECKS,
+  KOTLIN_PLUS2_C_CHECKS,
+  KOTLIN_PLUS2_D_CHECKS,
   NETWORK_PLUS_CHECKS,
+  NETWORK_PLUS2_A_CHECKS,
+  NETWORK_PLUS2_B_CHECKS,
+  NETWORK_PLUS2_C_CHECKS,
+  NETWORK_PLUS2_D_CHECKS,
   STORAGE_DB_PLUS_CHECKS,
   EDGE_AI_PLUS_CHECKS,
   ANDROID_APP_PLUS2_A_CHECKS,

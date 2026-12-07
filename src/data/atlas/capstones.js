@@ -2,7 +2,15 @@ import { ANDROID_APP_CAPSTONES } from "./capstones-android-app.js";
 import { JETPACK_CAPSTONES } from "./capstones-jetpack.js";
 import { FRAMEWORK_CAPSTONES } from "./capstones-framework.js";
 import { KOTLIN_CROSS_CAPSTONES } from "./capstones-kotlin-cross.js";
+import { KOTLIN_PLUS2_A_CAPSTONES } from "./kotlin-plus2-a.js";
+import { KOTLIN_PLUS2_B_CAPSTONES } from "./kotlin-plus2-b.js";
+import { KOTLIN_PLUS2_C_CAPSTONES } from "./kotlin-plus2-c.js";
+import { KOTLIN_PLUS2_D_CAPSTONES } from "./kotlin-plus2-d.js";
 import { NETWORK_CAPSTONES } from "./capstones-network.js";
+import { NETWORK_PLUS2_A_CAPSTONES } from "./network-plus2-a.js";
+import { NETWORK_PLUS2_B_CAPSTONES } from "./network-plus2-b.js";
+import { NETWORK_PLUS2_C_CAPSTONES } from "./network-plus2-c.js";
+import { NETWORK_PLUS2_D_CAPSTONES } from "./network-plus2-d.js";
 import { STORAGE_DB_CAPSTONES } from "./capstones-storage-db.js";
 import { EDGE_AI_CAPSTONES } from "./capstones-edge-ai.js";
 import { ANDROID_APP_PLUS2_A_CAPSTONES } from "./android-app-plus2-a.js";
@@ -37,7 +45,15 @@ const groups = [
   JETPACK_CAPSTONES,
   FRAMEWORK_CAPSTONES,
   KOTLIN_CROSS_CAPSTONES,
+  KOTLIN_PLUS2_A_CAPSTONES,
+  KOTLIN_PLUS2_B_CAPSTONES,
+  KOTLIN_PLUS2_C_CAPSTONES,
+  KOTLIN_PLUS2_D_CAPSTONES,
   NETWORK_CAPSTONES,
+  NETWORK_PLUS2_A_CAPSTONES,
+  NETWORK_PLUS2_B_CAPSTONES,
+  NETWORK_PLUS2_C_CAPSTONES,
+  NETWORK_PLUS2_D_CAPSTONES,
   STORAGE_DB_CAPSTONES,
   EDGE_AI_CAPSTONES,
   ANDROID_APP_PLUS2_A_CAPSTONES,

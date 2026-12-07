@@ -71,18 +71,18 @@ for (const lesson of LESSONS) {
 }
 
 if (ATLAS_DOMAINS.length !== 7) errors.push(`expected 7 atlas domains, got ${ATLAS_DOMAINS.length}`);
-if (ATLAS_TOPICS.length !== 324) errors.push(`expected 324 atlas topics, got ${ATLAS_TOPICS.length}`);
-if (TOTAL_ATLAS_INTERVIEWS !== 1944) errors.push(`expected 1944 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
-if (TOTAL_ATLAS_QUIZZES !== 972) errors.push(`expected 972 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
-if (TOTAL_CHAPTER_CHECKS !== 2268) errors.push(`expected 2268 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
-if (TOTAL_ATLAS_CAPSTONES !== 324) errors.push(`expected 324 atlas capstones, got ${TOTAL_ATLAS_CAPSTONES}`);
-if (TOTAL_CAPSTONE_QUESTIONS !== 972) errors.push(`expected 972 capstone questions, got ${TOTAL_CAPSTONE_QUESTIONS}`);
+if (ATLAS_TOPICS.length !== 372) errors.push(`expected 372 atlas topics, got ${ATLAS_TOPICS.length}`);
+if (TOTAL_ATLAS_INTERVIEWS !== 2232) errors.push(`expected 2232 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
+if (TOTAL_ATLAS_QUIZZES !== 1116) errors.push(`expected 1116 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
+if (TOTAL_CHAPTER_CHECKS !== 2604) errors.push(`expected 2604 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
+if (TOTAL_ATLAS_CAPSTONES !== 372) errors.push(`expected 372 atlas capstones, got ${TOTAL_ATLAS_CAPSTONES}`);
+if (TOTAL_CAPSTONE_QUESTIONS !== 1116) errors.push(`expected 1116 capstone questions, got ${TOTAL_CAPSTONE_QUESTIONS}`);
 const EXPECTED_DOMAIN_TOPICS = {
   "android-app": 80,
   jetpack: 60,
   framework: 120,
-  "kotlin-cross": 16,
-  network: 16,
+  "kotlin-cross": 40,
+  network: 40,
   "storage-db": 16,
   "edge-ai": 16,
 };
@@ -105,7 +105,7 @@ for (const domain of ATLAS_DOMAINS) {
     errors.push(`${domain.id}: expected ${EXPECTED_DOMAIN_TOPICS[domain.id]} atlas topics, got ${topics.length}`);
   }
   for (const module of modules) {
-    const expectedModuleTopics = ["android-app", "jetpack", "framework"].includes(domain.id) ? 20 : 8;
+    const expectedModuleTopics = ["android-app", "jetpack", "framework", "kotlin-cross", "network"].includes(domain.id) ? 20 : 8;
     if (module.topics.length !== expectedModuleTopics) errors.push(`${domain.id}/${module.id}: expected ${expectedModuleTopics} topics, got ${module.topics.length}`);
   }
 }
@@ -128,8 +128,8 @@ const CHAPTER_CHECK_MINIMUMS = {
   "android-app": 560,
   jetpack: 420,
   framework: 840,
-  "kotlin-cross": 112,
-  network: 112,
+  "kotlin-cross": 280,
+  network: 280,
   "storage-db": 112,
   "edge-ai": 112,
 };
