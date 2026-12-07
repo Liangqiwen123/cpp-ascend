@@ -41,6 +41,10 @@ import { FRAMEWORK_PLUS2_WMS_A_CHECKS } from "./framework-plus2-wms-a.js";
 import { FRAMEWORK_PLUS2_WMS_B_CHECKS } from "./framework-plus2-wms-b.js";
 import { FRAMEWORK_PLUS2_PMS_A_CHECKS } from "./framework-plus2-pms-a.js";
 import { FRAMEWORK_PLUS2_PMS_B_CHECKS } from "./framework-plus2-pms-b.js";
+import { FRAMEWORK_PLUS2_RENDER_A_CHECKS } from "./framework-plus2-render-a.js";
+import { FRAMEWORK_PLUS2_RENDER_B_CHECKS } from "./framework-plus2-render-b.js";
+import { FRAMEWORK_PLUS2_RUNTIME_A_CHECKS } from "./framework-plus2-runtime-a.js";
+import { FRAMEWORK_PLUS2_RUNTIME_B_CHECKS } from "./framework-plus2-runtime-b.js";
 
 const groups = [
   ANDROID_APP_CHAPTER_CHECKS,
@@ -79,6 +83,10 @@ const groups = [
   FRAMEWORK_PLUS2_WMS_B_CHECKS,
   FRAMEWORK_PLUS2_PMS_A_CHECKS,
   FRAMEWORK_PLUS2_PMS_B_CHECKS,
+  FRAMEWORK_PLUS2_RENDER_A_CHECKS,
+  FRAMEWORK_PLUS2_RENDER_B_CHECKS,
+  FRAMEWORK_PLUS2_RUNTIME_A_CHECKS,
+  FRAMEWORK_PLUS2_RUNTIME_B_CHECKS,
 ];
 
 export const CHAPTER_CHECKS = {};
