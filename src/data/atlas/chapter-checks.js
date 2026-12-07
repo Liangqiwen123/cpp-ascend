@@ -33,6 +33,14 @@ import { JETPACK_PLUS2_C_CHECKS } from "./jetpack-plus2-c.js";
 import { JETPACK_PLUS2_D_CHECKS } from "./jetpack-plus2-d.js";
 import { JETPACK_PLUS2_E_CHECKS } from "./jetpack-plus2-e.js";
 import { JETPACK_PLUS2_F_CHECKS } from "./jetpack-plus2-f.js";
+import { FRAMEWORK_PLUS2_BOOT_A_CHECKS } from "./framework-plus2-boot-a.js";
+import { FRAMEWORK_PLUS2_BOOT_B_CHECKS } from "./framework-plus2-boot-b.js";
+import { FRAMEWORK_PLUS2_IPC_A_CHECKS } from "./framework-plus2-ipc-a.js";
+import { FRAMEWORK_PLUS2_IPC_B_CHECKS } from "./framework-plus2-ipc-b.js";
+import { FRAMEWORK_PLUS2_WMS_A_CHECKS } from "./framework-plus2-wms-a.js";
+import { FRAMEWORK_PLUS2_WMS_B_CHECKS } from "./framework-plus2-wms-b.js";
+import { FRAMEWORK_PLUS2_PMS_A_CHECKS } from "./framework-plus2-pms-a.js";
+import { FRAMEWORK_PLUS2_PMS_B_CHECKS } from "./framework-plus2-pms-b.js";
 
 const groups = [
   ANDROID_APP_CHAPTER_CHECKS,
@@ -63,6 +71,14 @@ const groups = [
   JETPACK_PLUS2_D_CHECKS,
   JETPACK_PLUS2_E_CHECKS,
   JETPACK_PLUS2_F_CHECKS,
+  FRAMEWORK_PLUS2_BOOT_A_CHECKS,
+  FRAMEWORK_PLUS2_BOOT_B_CHECKS,
+  FRAMEWORK_PLUS2_IPC_A_CHECKS,
+  FRAMEWORK_PLUS2_IPC_B_CHECKS,
+  FRAMEWORK_PLUS2_WMS_A_CHECKS,
+  FRAMEWORK_PLUS2_WMS_B_CHECKS,
+  FRAMEWORK_PLUS2_PMS_A_CHECKS,
+  FRAMEWORK_PLUS2_PMS_B_CHECKS,
 ];
 
 export const CHAPTER_CHECKS = {};

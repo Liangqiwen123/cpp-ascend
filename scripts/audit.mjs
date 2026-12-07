@@ -71,16 +71,16 @@ for (const lesson of LESSONS) {
 }
 
 if (ATLAS_DOMAINS.length !== 7) errors.push(`expected 7 atlas domains, got ${ATLAS_DOMAINS.length}`);
-if (ATLAS_TOPICS.length !== 252) errors.push(`expected 252 atlas topics, got ${ATLAS_TOPICS.length}`);
-if (TOTAL_ATLAS_INTERVIEWS !== 1512) errors.push(`expected 1512 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
-if (TOTAL_ATLAS_QUIZZES !== 756) errors.push(`expected 756 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
-if (TOTAL_CHAPTER_CHECKS !== 1764) errors.push(`expected 1764 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
-if (TOTAL_ATLAS_CAPSTONES !== 252) errors.push(`expected 252 atlas capstones, got ${TOTAL_ATLAS_CAPSTONES}`);
-if (TOTAL_CAPSTONE_QUESTIONS !== 756) errors.push(`expected 756 capstone questions, got ${TOTAL_CAPSTONE_QUESTIONS}`);
+if (ATLAS_TOPICS.length !== 300) errors.push(`expected 300 atlas topics, got ${ATLAS_TOPICS.length}`);
+if (TOTAL_ATLAS_INTERVIEWS !== 1800) errors.push(`expected 1800 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
+if (TOTAL_ATLAS_QUIZZES !== 900) errors.push(`expected 900 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
+if (TOTAL_CHAPTER_CHECKS !== 2100) errors.push(`expected 2100 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
+if (TOTAL_ATLAS_CAPSTONES !== 300) errors.push(`expected 300 atlas capstones, got ${TOTAL_ATLAS_CAPSTONES}`);
+if (TOTAL_CAPSTONE_QUESTIONS !== 900) errors.push(`expected 900 capstone questions, got ${TOTAL_CAPSTONE_QUESTIONS}`);
 const EXPECTED_DOMAIN_TOPICS = {
   "android-app": 80,
   jetpack: 60,
-  framework: 48,
+  framework: 96,
   "kotlin-cross": 16,
   network: 16,
   "storage-db": 16,
@@ -105,7 +105,12 @@ for (const domain of ATLAS_DOMAINS) {
     errors.push(`${domain.id}: expected ${EXPECTED_DOMAIN_TOPICS[domain.id]} atlas topics, got ${topics.length}`);
   }
   for (const module of modules) {
-    const expectedModuleTopics = ["android-app", "jetpack"].includes(domain.id) ? 20 : 8;
+    const frameworkFullModules = new Set(["启动与进程", "IPC 与组件", "WMS 与显示", "PMS 与安装"]);
+    const expectedModuleTopics = ["android-app", "jetpack"].includes(domain.id)
+      ? 20
+      : domain.id === "framework" && frameworkFullModules.has(module.title)
+        ? 20
+        : 8;
     if (module.topics.length !== expectedModuleTopics) errors.push(`${domain.id}/${module.id}: expected ${expectedModuleTopics} topics, got ${module.topics.length}`);
   }
 }
@@ -127,7 +132,7 @@ for (const topic of ATLAS_TOPICS) {
 const CHAPTER_CHECK_MINIMUMS = {
   "android-app": 560,
   jetpack: 420,
-  framework: 336,
+  framework: 672,
   "kotlin-cross": 112,
   network: 112,
   "storage-db": 112,

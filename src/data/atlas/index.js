@@ -24,6 +24,14 @@ import { FRAMEWORK_WMS_PMS_TOPICS } from "./framework-wms-pms.js";
 import { FRAMEWORK_RENDER_RUNTIME_TOPICS } from "./framework-render-runtime.js";
 import { FRAMEWORK_PLUS_A_TOPICS } from "./framework-plus-a.js";
 import { FRAMEWORK_PLUS_B_TOPICS } from "./framework-plus-b.js";
+import { FRAMEWORK_PLUS2_BOOT_A_TOPICS } from "./framework-plus2-boot-a.js";
+import { FRAMEWORK_PLUS2_BOOT_B_TOPICS } from "./framework-plus2-boot-b.js";
+import { FRAMEWORK_PLUS2_IPC_A_TOPICS } from "./framework-plus2-ipc-a.js";
+import { FRAMEWORK_PLUS2_IPC_B_TOPICS } from "./framework-plus2-ipc-b.js";
+import { FRAMEWORK_PLUS2_WMS_A_TOPICS } from "./framework-plus2-wms-a.js";
+import { FRAMEWORK_PLUS2_WMS_B_TOPICS } from "./framework-plus2-wms-b.js";
+import { FRAMEWORK_PLUS2_PMS_A_TOPICS } from "./framework-plus2-pms-a.js";
+import { FRAMEWORK_PLUS2_PMS_B_TOPICS } from "./framework-plus2-pms-b.js";
 import { KOTLIN_CROSS_TOPICS } from "./kotlin-cross.js";
 import { KOTLIN_CROSS_PLUS_TOPICS } from "./kotlin-cross-plus.js";
 import { NETWORK_TOPICS } from "./network.js";
@@ -63,10 +71,10 @@ export const ATLAS_DOMAINS = [
     title: "Android Framework",
     tagline: "从 Zygote 到 SurfaceFlinger",
     description:
-      "48 个章节：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、SurfaceFlinger/渲染、ART/GC、HAL/SELinux 与 Framework 安全。",
+      "96 个章节：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、SurfaceFlinger/渲染、ART/GC、HAL/SELinux 与 Framework 安全。",
     icon: "settings",
     accent: "rose",
-    range: "141—188",
+    range: "141—236",
   },
   {
     id: "kotlin-cross",
@@ -77,7 +85,7 @@ export const ATLAS_DOMAINS = [
       "Kotlin 语言细节、协程、KMP 架构与内存模型、Ktor/SQLDelight、Compose Multiplatform、Flutter/RN 与跨端工程。",
     icon: "puzzle",
     accent: "violet",
-    range: "237—252",
+    range: "285—300",
   },
   {
     id: "network",
@@ -88,7 +96,7 @@ export const ATLAS_DOMAINS = [
       "TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp、弱网、WebView 与线上故障定位。",
     icon: "globe",
     accent: "cyan",
-    range: "205—220",
+    range: "253—268",
   },
   {
     id: "storage-db",
@@ -99,7 +107,7 @@ export const ATLAS_DOMAINS = [
       "Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体与 Bitmap。",
     icon: "database",
     accent: "amber",
-    range: "221—236",
+    range: "269—284",
   },
   {
     id: "edge-ai",
@@ -110,7 +118,7 @@ export const ATLAS_DOMAINS = [
       "TFLite/ONNX/ExecuTorch、量化校准、卷积与 GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML 与部署评测。",
     icon: "cpu",
     accent: "green",
-    range: "237—252",
+    range: "285—300",
   },
 ];
 
@@ -141,6 +149,14 @@ const RAW_TOPICS = [
   ...FRAMEWORK_RENDER_RUNTIME_TOPICS,
   ...FRAMEWORK_PLUS_A_TOPICS,
   ...FRAMEWORK_PLUS_B_TOPICS,
+  ...FRAMEWORK_PLUS2_BOOT_A_TOPICS,
+  ...FRAMEWORK_PLUS2_BOOT_B_TOPICS,
+  ...FRAMEWORK_PLUS2_IPC_A_TOPICS,
+  ...FRAMEWORK_PLUS2_IPC_B_TOPICS,
+  ...FRAMEWORK_PLUS2_WMS_A_TOPICS,
+  ...FRAMEWORK_PLUS2_WMS_B_TOPICS,
+  ...FRAMEWORK_PLUS2_PMS_A_TOPICS,
+  ...FRAMEWORK_PLUS2_PMS_B_TOPICS,
   ...KOTLIN_CROSS_TOPICS,
   ...KOTLIN_CROSS_PLUS_TOPICS,
   ...NETWORK_TOPICS,
@@ -176,11 +192,22 @@ const ORDERED_RAW = ATLAS_DOMAINS.flatMap((domain) => {
   const list = RAW_BY_DOMAIN.get(domain.id) || [];
   if (domain.id !== "framework") return list;
   const byId = new Map(list.map((topic) => [topic.id, topic]));
-  return FRAMEWORK_ORDER.map((id) => {
+  const base = FRAMEWORK_ORDER.map((id) => {
     const topic = byId.get(id);
     if (!topic) throw new Error(`Missing framework topic: ${id}`);
     return { ...topic, module: FRAMEWORK_MODULE_BY_ID[id] };
   });
+  const baseIds = new Set(FRAMEWORK_ORDER);
+  const moduleOrder = Object.keys(FRAMEWORK_MODULES);
+  const extras = list
+    .filter((topic) => !baseIds.has(topic.id))
+    .sort((a, b) => {
+      const ma = moduleOrder.indexOf(a.module);
+      const mb = moduleOrder.indexOf(b.module);
+      if (ma !== mb) return ma - mb;
+      return (a.moduleOrder || 99) - (b.moduleOrder || 99);
+    });
+  return [...base, ...extras];
 });
 const DOMAIN_MAP = new Map(ATLAS_DOMAINS.map((domain) => [domain.id, domain]));
 const seen = new Set();

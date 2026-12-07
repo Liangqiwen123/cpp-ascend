@@ -19,6 +19,14 @@ import { JETPACK_PLUS2_C_CAPSTONES } from "./jetpack-plus2-c.js";
 import { JETPACK_PLUS2_D_CAPSTONES } from "./jetpack-plus2-d.js";
 import { JETPACK_PLUS2_E_CAPSTONES } from "./jetpack-plus2-e.js";
 import { JETPACK_PLUS2_F_CAPSTONES } from "./jetpack-plus2-f.js";
+import { FRAMEWORK_PLUS2_BOOT_A_CAPSTONES } from "./framework-plus2-boot-a.js";
+import { FRAMEWORK_PLUS2_BOOT_B_CAPSTONES } from "./framework-plus2-boot-b.js";
+import { FRAMEWORK_PLUS2_IPC_A_CAPSTONES } from "./framework-plus2-ipc-a.js";
+import { FRAMEWORK_PLUS2_IPC_B_CAPSTONES } from "./framework-plus2-ipc-b.js";
+import { FRAMEWORK_PLUS2_WMS_A_CAPSTONES } from "./framework-plus2-wms-a.js";
+import { FRAMEWORK_PLUS2_WMS_B_CAPSTONES } from "./framework-plus2-wms-b.js";
+import { FRAMEWORK_PLUS2_PMS_A_CAPSTONES } from "./framework-plus2-pms-a.js";
+import { FRAMEWORK_PLUS2_PMS_B_CAPSTONES } from "./framework-plus2-pms-b.js";
 
 const groups = [
   ANDROID_APP_CAPSTONES,
@@ -42,6 +50,14 @@ const groups = [
   JETPACK_PLUS2_D_CAPSTONES,
   JETPACK_PLUS2_E_CAPSTONES,
   JETPACK_PLUS2_F_CAPSTONES,
+  FRAMEWORK_PLUS2_BOOT_A_CAPSTONES,
+  FRAMEWORK_PLUS2_BOOT_B_CAPSTONES,
+  FRAMEWORK_PLUS2_IPC_A_CAPSTONES,
+  FRAMEWORK_PLUS2_IPC_B_CAPSTONES,
+  FRAMEWORK_PLUS2_WMS_A_CAPSTONES,
+  FRAMEWORK_PLUS2_WMS_B_CAPSTONES,
+  FRAMEWORK_PLUS2_PMS_A_CAPSTONES,
+  FRAMEWORK_PLUS2_PMS_B_CAPSTONES,
 ];
 
 export const ATLAS_CAPSTONES = {};
