@@ -1552,7 +1552,7 @@ int main() {
             "processed: 4\ndropped: 0\nmean: 9.000\nmax: 13.000\ndrop_ids: none\n",
         },
         {
-          name: "容量为一持续丢帧",
+          name: "小队列连续丢帧",
           stdin: "1 5\n0 10\n1 1\n2 1\n3 1\n4 1\n",
           expected:
             "processed: 2\ndropped: 3\nmean: 10.000\nmax: 10.000\ndrop_ids: 2 3 4\n",
