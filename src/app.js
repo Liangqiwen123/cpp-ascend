@@ -241,6 +241,10 @@ function atlasDomainStats(domainId) {
   return { completed, total: topics.length, pct: percent(completed, topics.length) };
 }
 
+function moduleCheckCount(module) {
+  return module.topics.reduce((sum, topic) => sum + getChapterChecks(topic.id).length, 0);
+}
+
 function atlasDomainCheckCount(domainId) {
   return (ATLAS_TOPICS_BY_DOMAIN.get(domainId) || []).reduce(
     (sum, topic) => sum + getChapterChecks(topic.id).length,
@@ -851,7 +855,7 @@ function renderAtlasDomainSection(domain) {
           .map(
             (module) => `
           <div class="atlas-module-card">
-            <div class="atlas-module-head"><span>${module.title}</span><span>${module.topics.length} TOPICS</span></div>
+            <div class="atlas-module-head"><span>${module.title}</span><span>${module.topics.length} 章 · ${moduleCheckCount(module)} 检查</span></div>
             ${module.topics
               .map(
                 (topic) => `

@@ -62,18 +62,18 @@ for (const lesson of LESSONS) {
 }
 
 if (ATLAS_DOMAINS.length !== 7) errors.push(`expected 7 atlas domains, got ${ATLAS_DOMAINS.length}`);
-if (ATLAS_TOPICS.length !== 84) errors.push(`expected 84 atlas topics, got ${ATLAS_TOPICS.length}`);
-if (TOTAL_ATLAS_INTERVIEWS !== 504) errors.push(`expected 504 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
-if (TOTAL_ATLAS_QUIZZES !== 252) errors.push(`expected 252 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
-if (TOTAL_CHAPTER_CHECKS !== 420) errors.push(`expected 420 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
+if (ATLAS_TOPICS.length !== 168) errors.push(`expected 168 atlas topics, got ${ATLAS_TOPICS.length}`);
+if (TOTAL_ATLAS_INTERVIEWS !== 1008) errors.push(`expected 1008 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
+if (TOTAL_ATLAS_QUIZZES !== 504) errors.push(`expected 504 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
+if (TOTAL_CHAPTER_CHECKS !== 840) errors.push(`expected 840 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
 const EXPECTED_DOMAIN_TOPICS = {
-  "android-app": 16,
-  jetpack: 12,
-  framework: 24,
-  "kotlin-cross": 8,
-  network: 8,
-  "storage-db": 8,
-  "edge-ai": 8,
+  "android-app": 32,
+  jetpack: 24,
+  framework: 48,
+  "kotlin-cross": 16,
+  network: 16,
+  "storage-db": 16,
+  "edge-ai": 16,
 };
 const EXPECTED_DOMAIN_MODULES = {
   "android-app": 4,
@@ -94,7 +94,7 @@ for (const domain of ATLAS_DOMAINS) {
     errors.push(`${domain.id}: expected ${EXPECTED_DOMAIN_TOPICS[domain.id]} atlas topics, got ${topics.length}`);
   }
   for (const module of modules) {
-    if (module.topics.length !== 4) errors.push(`${domain.id}/${module.id}: expected 4 topics, got ${module.topics.length}`);
+    if (module.topics.length !== 8) errors.push(`${domain.id}/${module.id}: expected 8 topics, got ${module.topics.length}`);
   }
 }
 const atlasIds = new Set();
@@ -113,13 +113,13 @@ for (const topic of ATLAS_TOPICS) {
 
 
 const CHAPTER_CHECK_MINIMUMS = {
-  "android-app": 80,
-  jetpack: 60,
-  framework: 120,
-  "kotlin-cross": 40,
-  network: 40,
-  "storage-db": 40,
-  "edge-ai": 40,
+  "android-app": 160,
+  jetpack: 120,
+  framework: 240,
+  "kotlin-cross": 80,
+  network: 80,
+  "storage-db": 80,
+  "edge-ai": 80,
 };
 const checksByDomain = new Map();
 for (const topic of ATLAS_TOPICS) {
