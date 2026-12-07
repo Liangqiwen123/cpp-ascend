@@ -71,15 +71,15 @@ for (const lesson of LESSONS) {
 }
 
 if (ATLAS_DOMAINS.length !== 7) errors.push(`expected 7 atlas domains, got ${ATLAS_DOMAINS.length}`);
-if (ATLAS_TOPICS.length !== 216) errors.push(`expected 216 atlas topics, got ${ATLAS_TOPICS.length}`);
-if (TOTAL_ATLAS_INTERVIEWS !== 1296) errors.push(`expected 1296 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
-if (TOTAL_ATLAS_QUIZZES !== 648) errors.push(`expected 648 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
-if (TOTAL_CHAPTER_CHECKS !== 1240) errors.push(`expected 1240 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
-if (TOTAL_ATLAS_CAPSTONES !== 216) errors.push(`expected 216 atlas capstones, got ${TOTAL_ATLAS_CAPSTONES}`);
-if (TOTAL_CAPSTONE_QUESTIONS !== 648) errors.push(`expected 648 capstone questions, got ${TOTAL_CAPSTONE_QUESTIONS}`);
+if (ATLAS_TOPICS.length !== 252) errors.push(`expected 252 atlas topics, got ${ATLAS_TOPICS.length}`);
+if (TOTAL_ATLAS_INTERVIEWS !== 1512) errors.push(`expected 1512 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
+if (TOTAL_ATLAS_QUIZZES !== 756) errors.push(`expected 756 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
+if (TOTAL_CHAPTER_CHECKS !== 1540) errors.push(`expected 1540 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
+if (TOTAL_ATLAS_CAPSTONES !== 252) errors.push(`expected 252 atlas capstones, got ${TOTAL_ATLAS_CAPSTONES}`);
+if (TOTAL_CAPSTONE_QUESTIONS !== 756) errors.push(`expected 756 capstone questions, got ${TOTAL_CAPSTONE_QUESTIONS}`);
 const EXPECTED_DOMAIN_TOPICS = {
   "android-app": 80,
-  jetpack: 24,
+  jetpack: 60,
   framework: 48,
   "kotlin-cross": 16,
   network: 16,
@@ -105,7 +105,7 @@ for (const domain of ATLAS_DOMAINS) {
     errors.push(`${domain.id}: expected ${EXPECTED_DOMAIN_TOPICS[domain.id]} atlas topics, got ${topics.length}`);
   }
   for (const module of modules) {
-    const expectedModuleTopics = domain.id === "android-app" ? 20 : 8;
+    const expectedModuleTopics = ["android-app", "jetpack"].includes(domain.id) ? 20 : 8;
     if (module.topics.length !== expectedModuleTopics) errors.push(`${domain.id}/${module.id}: expected ${expectedModuleTopics} topics, got ${module.topics.length}`);
   }
 }
@@ -126,7 +126,7 @@ for (const topic of ATLAS_TOPICS) {
 
 const CHAPTER_CHECK_MINIMUMS = {
   "android-app": 560,
-  jetpack: 120,
+  jetpack: 420,
   framework: 240,
   "kotlin-cross": 80,
   network: 80,
@@ -136,7 +136,7 @@ const CHAPTER_CHECK_MINIMUMS = {
 const checksByDomain = new Map();
 for (const topic of ATLAS_TOPICS) {
   const checks = CHAPTER_CHECKS[topic.id] || [];
-  const expectedChecks = topic.domainId === "android-app" ? 7 : 5;
+  const expectedChecks = ["android-app", "jetpack"].includes(topic.domainId) ? 7 : 5;
   if (checks.length !== expectedChecks) errors.push(`${topic.id}: expected ${expectedChecks} chapter checks, got ${checks.length}`);
   const chapterCount = topic.sections.filter((block) => block.type === "h" && !block.sub).length || 1;
   const keyPoints = new Set();

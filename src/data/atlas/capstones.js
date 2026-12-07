@@ -13,6 +13,12 @@ import { ANDROID_APP_PLUS2_E_CAPSTONES } from "./android-app-plus2-e.js";
 import { ANDROID_APP_PLUS2_F_CAPSTONES } from "./android-app-plus2-f.js";
 import { ANDROID_APP_PLUS2_G_CAPSTONES } from "./android-app-plus2-g.js";
 import { ANDROID_APP_PLUS2_H_CAPSTONES } from "./android-app-plus2-h.js";
+import { JETPACK_PLUS2_A_CAPSTONES } from "./jetpack-plus2-a.js";
+import { JETPACK_PLUS2_B_CAPSTONES } from "./jetpack-plus2-b.js";
+import { JETPACK_PLUS2_C_CAPSTONES } from "./jetpack-plus2-c.js";
+import { JETPACK_PLUS2_D_CAPSTONES } from "./jetpack-plus2-d.js";
+import { JETPACK_PLUS2_E_CAPSTONES } from "./jetpack-plus2-e.js";
+import { JETPACK_PLUS2_F_CAPSTONES } from "./jetpack-plus2-f.js";
 
 const groups = [
   ANDROID_APP_CAPSTONES,
@@ -30,6 +36,12 @@ const groups = [
   ANDROID_APP_PLUS2_F_CAPSTONES,
   ANDROID_APP_PLUS2_G_CAPSTONES,
   ANDROID_APP_PLUS2_H_CAPSTONES,
+  JETPACK_PLUS2_A_CAPSTONES,
+  JETPACK_PLUS2_B_CAPSTONES,
+  JETPACK_PLUS2_C_CAPSTONES,
+  JETPACK_PLUS2_D_CAPSTONES,
+  JETPACK_PLUS2_E_CAPSTONES,
+  JETPACK_PLUS2_F_CAPSTONES,
 ];
 
 export const ATLAS_CAPSTONES = {};

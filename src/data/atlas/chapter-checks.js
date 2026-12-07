@@ -21,6 +21,13 @@ import { ANDROID_APP_PLUS2_F_CHECKS } from "./android-app-plus2-f.js";
 import { ANDROID_APP_PLUS2_G_CHECKS } from "./android-app-plus2-g.js";
 import { ANDROID_APP_PLUS2_H_CHECKS } from "./android-app-plus2-h.js";
 import { ANDROID_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-android-extra.js";
+import { JETPACK_CHAPTER_CHECKS_EXTRA } from "./chapter-checks-jetpack-extra.js";
+import { JETPACK_PLUS2_A_CHECKS } from "./jetpack-plus2-a.js";
+import { JETPACK_PLUS2_B_CHECKS } from "./jetpack-plus2-b.js";
+import { JETPACK_PLUS2_C_CHECKS } from "./jetpack-plus2-c.js";
+import { JETPACK_PLUS2_D_CHECKS } from "./jetpack-plus2-d.js";
+import { JETPACK_PLUS2_E_CHECKS } from "./jetpack-plus2-e.js";
+import { JETPACK_PLUS2_F_CHECKS } from "./jetpack-plus2-f.js";
 
 const groups = [
   ANDROID_APP_CHAPTER_CHECKS,
@@ -45,6 +52,12 @@ const groups = [
   ANDROID_APP_PLUS2_F_CHECKS,
   ANDROID_APP_PLUS2_G_CHECKS,
   ANDROID_APP_PLUS2_H_CHECKS,
+  JETPACK_PLUS2_A_CHECKS,
+  JETPACK_PLUS2_B_CHECKS,
+  JETPACK_PLUS2_C_CHECKS,
+  JETPACK_PLUS2_D_CHECKS,
+  JETPACK_PLUS2_E_CHECKS,
+  JETPACK_PLUS2_F_CHECKS,
 ];
 
 export const CHAPTER_CHECKS = {};
@@ -56,7 +69,7 @@ for (const group of groups) {
   }
 }
 
-for (const [topicId, extras] of Object.entries(ANDROID_CHAPTER_CHECKS_EXTRA)) {
+for (const [topicId, extras] of Object.entries({ ...ANDROID_CHAPTER_CHECKS_EXTRA, ...JETPACK_CHAPTER_CHECKS_EXTRA })) {
   if (!CHAPTER_CHECKS[topicId]) throw new Error(`Missing base chapter checks: ${topicId}`);
   CHAPTER_CHECKS[topicId] = [...CHAPTER_CHECKS[topicId], ...extras];
 }
