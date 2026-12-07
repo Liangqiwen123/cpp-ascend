@@ -30,6 +30,7 @@ import {
   getAtlasTopic,
 } from "./data/atlas/index.js";
 import { getChapterChecks, TOTAL_CHAPTER_CHECKS } from "./data/atlas/chapter-checks.js";
+import { getTopicDiagram } from "./data/atlas/diagrams.js";
 import { CodeEditor } from "./editor.js";
 import { CompilerServiceError, runCpp, runExercise } from "./compiler.js";
 import { brandMark, icon } from "./icons.js";
@@ -238,6 +239,13 @@ function atlasDomainStats(domainId) {
   const topics = ATLAS_TOPICS_BY_DOMAIN.get(domainId) || [];
   const completed = topics.filter((topic) => isTopicCompleted(topic.id)).length;
   return { completed, total: topics.length, pct: percent(completed, topics.length) };
+}
+
+function atlasDomainCheckCount(domainId) {
+  return (ATLAS_TOPICS_BY_DOMAIN.get(domainId) || []).reduce(
+    (sum, topic) => sum + getChapterChecks(topic.id).length,
+    0,
+  );
 }
 
 function getResumeTopic() {
@@ -744,6 +752,7 @@ function renderAtlasDomainCard(domain, compact) {
         <div class="track-progress-head"><span>${stats.completed} / ${stats.total} mastered</span><strong>${stats.pct}%</strong></div>
         <div class="progress-track"><i style="width:${stats.pct}%"></i></div>
       </div>
+      <div class="atlas-domain-checkline"><span>${icon("target", 12)} ${atlasDomainCheckCount(domain.id)} 个知识点检查</span><span>${modules.length} 个模块</span></div>
       <div class="atlas-domain-modules">
         ${modules.map((module) => `<div><span>${module.title}</span><span>${module.topics.length} 章节</span></div>`).join("")}
       </div>
@@ -834,6 +843,7 @@ function renderAtlasDomainSection(domain) {
         <div class="atlas-domain-section-progress">
           <strong>${stats.pct}%</strong>
           <span>${stats.completed} / ${stats.total} 已掌握</span>
+          <span>${atlasDomainCheckCount(domain.id)} 个知识点检查</span>
         </div>
       </div>
       <div class="atlas-module-grid">
@@ -883,6 +893,51 @@ function filterAtlasTopics() {
   if (count) count.textContent = String(visible);
   const empty = document.getElementById("atlas-empty");
   if (empty) empty.hidden = visible !== 0;
+}
+
+function chapterLevel(index, total) {
+  if (total <= 1) return "基础 → 深入";
+  if (total === 2) return index === 0 ? "基础" : "深入";
+  if (total === 3) return ["基础", "机制", "故障"][index] || "深入";
+  return ["基础", "机制", "故障", "取舍"][index] || "深入";
+}
+
+function renderAtlasDiagram(topic) {
+  const diagram = getTopicDiagram(topic);
+  return `
+    <figure class="atlas-diagram" aria-label="${escapeAttr(diagram.title)}">
+      <div class="atlas-diagram-head">
+        <span class="mono">DIAGRAM · ${escapeHtml(diagram.label)}</span>
+        <span>${escapeHtml(diagram.title)}</span>
+      </div>
+      <div class="diagram-flow">
+        ${diagram.nodes
+          .map(
+            (node, index) => `
+          <div class="diagram-node"><span>${pad(index + 1)}</span><strong>${escapeHtml(node)}</strong></div>
+          ${index < diagram.nodes.length - 1 ? `<span class="diagram-arrow" aria-hidden="true">→</span>` : ""}`,
+          )
+          .join("")}
+      </div>
+      <figcaption><strong>${escapeHtml(diagram.title)}</strong><span>${escapeHtml(diagram.note)}</span></figcaption>
+    </figure>
+  `;
+}
+
+function renderLearningLadder(chapterCount) {
+  return `
+    <div class="learning-ladder">
+      <span class="learning-ladder-label">由浅入深</span>
+      <span class="learning-step"><b>01</b> 建立模型</span>
+      <span class="learning-arrow">→</span>
+      <span class="learning-step"><b>02</b> 看运行机制</span>
+      <span class="learning-arrow">→</span>
+      <span class="learning-step"><b>03</b> 找故障点</span>
+      <span class="learning-arrow">→</span>
+      <span class="learning-step"><b>04</b> 做工程取舍</span>
+      <span class="learning-count">${chapterCount} 节 · 5 个检查</span>
+    </div>
+  `;
 }
 
 function buildAtlasChapters(topic) {
@@ -981,7 +1036,7 @@ function renderAtlasChapter(topic, chapter, index, total) {
         <span class="chapter-number">${pad(index + 1)}</span>
         <span class="chapter-summary-copy">
           <strong>${escapeHtml(chapter.title)}</strong>
-          <small>${checks.length ? `${progress.done} / ${checks.length} 个知识点检查` : "本章知识块"}</small>
+          <small>${chapterLevel(index, total)} · ${checks.length ? `${progress.done} / ${checks.length} 个知识点检查` : "本章知识块"}</small>
         </span>
         <span class="chapter-summary-state">
           ${checks.length ? `<span data-chapter-progress="${topic.id}-${index}">${progress.done}/${checks.length}</span>` : ""}
@@ -1136,6 +1191,9 @@ function renderAtlasTopicPage(topic) {
               </div>
             </div>
           </header>
+
+          ${renderAtlasDiagram(topic)}
+          ${renderLearningLadder(chapters.length)}
 
           <section class="chapter-section">
             <div class="section-heading split-heading compact chapter-section-head">
@@ -2085,7 +2143,7 @@ function buildBadges() {
     { icon: "globe", title: "Atlas 探索者", description: "掌握 10 个 Atlas 章节", unlocked: atlas.completed >= 10 },
     { icon: "target", title: "知识点猎手", description: "通过 50 个章节检查", unlocked: completedChapterCheckCount() >= 50 },
     { icon: "compass", title: "全景图谱", description: `掌握全部 ${atlas.total} 个 Atlas 章节`, unlocked: atlas.completed === atlas.total },
-    { icon: "check-circle", title: "逐点通关", description: "通过全部 260 个章节检查", unlocked: completedChapterCheckCount() === TOTAL_CHAPTER_CHECKS },
+    { icon: "check-circle", title: "逐点通关", description: `通过全部 ${TOTAL_CHAPTER_CHECKS} 个章节检查`, unlocked: completedChapterCheckCount() === TOTAL_CHAPTER_CHECKS },
   ];
 }
 
