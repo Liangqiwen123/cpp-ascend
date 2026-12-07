@@ -16,6 +16,7 @@ import {
   TOTAL_ATLAS_MINUTES,
   TOTAL_ATLAS_QUIZZES,
 } from "../src/data/atlas/index.js";
+import { CHAPTER_CHECKS, TOTAL_CHAPTER_CHECKS } from "../src/data/atlas/chapter-checks.js";
 
 const errors = [];
 const expectedTracks = 6;
@@ -64,6 +65,7 @@ if (ATLAS_DOMAINS.length !== 7) errors.push(`expected 7 atlas domains, got ${ATL
 if (ATLAS_TOPICS.length !== 84) errors.push(`expected 84 atlas topics, got ${ATLAS_TOPICS.length}`);
 if (TOTAL_ATLAS_INTERVIEWS !== 504) errors.push(`expected 504 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
 if (TOTAL_ATLAS_QUIZZES !== 252) errors.push(`expected 252 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
+if (TOTAL_CHAPTER_CHECKS !== 260) errors.push(`expected 260 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
 const EXPECTED_DOMAIN_TOPICS = {
   "android-app": 16,
   jetpack: 12,
@@ -109,6 +111,39 @@ for (const topic of ATLAS_TOPICS) {
   }
 }
 
+
+const CHAPTER_CHECK_DOMAINS = new Set(["android-app", "jetpack", "framework"]);
+for (const topic of ATLAS_TOPICS) {
+  const checks = CHAPTER_CHECKS[topic.id] || [];
+  if (CHAPTER_CHECK_DOMAINS.has(topic.domainId)) {
+    if (checks.length !== 5) errors.push(`${topic.id}: expected 5 chapter checks, got ${checks.length}`);
+    const chapterCount = topic.sections.filter((block) => block.type === "h" && !block.sub).length || 1;
+    const keyPoints = new Set();
+    const chapters = new Set();
+    for (const check of checks) {
+      if (check.keyPoint < 0 || check.keyPoint > 4 || keyPoints.has(check.keyPoint)) {
+        errors.push(`${topic.id}: invalid/duplicate chapter check keyPoint ${check.keyPoint}`);
+      }
+      keyPoints.add(check.keyPoint);
+      if (check.chapter < 0 || check.chapter >= chapterCount) {
+        errors.push(`${topic.id}: chapter check chapter ${check.chapter} out of range ${chapterCount}`);
+      }
+      chapters.add(check.chapter);
+      if (!check.q || !Array.isArray(check.options) || check.options.length !== 4) {
+        errors.push(`${topic.id}: invalid chapter check ${check.keyPoint}`);
+      } else if (new Set(check.options).size !== 4 || check.answer < 0 || check.answer > 3) {
+        errors.push(`${topic.id}: invalid chapter check options/answer ${check.keyPoint}`);
+      }
+      if (!check.explanation) errors.push(`${topic.id}: missing chapter check explanation ${check.keyPoint}`);
+    }
+    for (let index = 0; index < chapterCount; index += 1) {
+      if (!chapters.has(index)) errors.push(`${topic.id}: chapter ${index} has no checkpoint`);
+    }
+  } else if (checks.length) {
+    errors.push(`${topic.id}: unexpected chapter checks for ${topic.domainId}`);
+  }
+}
+
 console.log(
   JSON.stringify(
     {
@@ -116,6 +151,7 @@ console.log(
       atlasDomains: ATLAS_DOMAINS.length,
       atlasInterviews: TOTAL_ATLAS_INTERVIEWS,
       atlasQuizzes: TOTAL_ATLAS_QUIZZES,
+      chapterChecks: TOTAL_CHAPTER_CHECKS,
       atlasMinutes: TOTAL_ATLAS_MINUTES,
       lessons: LESSONS.length,
       tracks: TRACKS.length,

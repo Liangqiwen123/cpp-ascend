@@ -29,6 +29,7 @@ import {
   getAtlasNeighbors,
   getAtlasTopic,
 } from "./data/atlas/index.js";
+import { getChapterChecks, TOTAL_CHAPTER_CHECKS } from "./data/atlas/chapter-checks.js";
 import { CodeEditor } from "./editor.js";
 import { CompilerServiceError, runCpp, runExercise } from "./compiler.js";
 import { brandMark, icon } from "./icons.js";
@@ -458,7 +459,7 @@ function renderHome() {
           <div class="hero-copy">
             <div class="eyebrow">
               <span class="live-dot"></span>
-              <span>${TOTAL_ATLAS_TOPICS} 个 Atlas 专题 · ${LESSONS.length} 个 Native Lab · ${totalInterviews} 道面试题</span>
+              <span>${TOTAL_ATLAS_TOPICS} 个 Atlas 章节 · ${LESSONS.length} 个 Native Lab · ${totalInterviews} 道面试题</span>
             </div>
             <h1>
               把客户端技术<br />
@@ -481,12 +482,12 @@ function renderHome() {
             </div>
             <div class="hero-note">
               ${icon("check-circle", 15)}
-              Native Lab 真实编译 · Atlas 专家讲解 · 面试题库支持搜索
+              Native Lab 真实编译 · Atlas 章节化 · ${TOTAL_CHAPTER_CHECKS} 个知识点检查
             </div>
             <div class="hero-metrics">
               <div class="hero-metric">
                 <strong>${TOTAL_ATLAS_TOPICS}</strong>
-                <small>Atlas 专题</small>
+                <small>Atlas 章节</small>
               </div>
               <div class="hero-metric">
                 <strong>${LESSONS.length}</strong>
@@ -567,7 +568,7 @@ function renderHome() {
               <div class="section-label"><span>01</span> KNOWLEDGE ATLAS</div>
               <h2>七个领域，一张面试地图</h2>
               <p>
-                ${TOTAL_ATLAS_TOPICS} 个专题、${TOTAL_ATLAS_INTERVIEWS} 道面试追问。
+                ${TOTAL_ATLAS_TOPICS} 个章节、${TOTAL_ATLAS_INTERVIEWS} 道面试追问。
                 从应用层、Jetpack 到 Framework，从协议、数据库到 KMP 与端侧推理。
               </p>
             </div>
@@ -581,7 +582,7 @@ function renderHome() {
             ${ATLAS_DOMAINS.map((domain) => renderAtlasDomainCard(domain, true)).join("")}
           </div>
           <div class="atlas-section-foot">
-            <span>${icon("book-open", 15)} 每个专题包含 10-20 个知识块、6 道面试追问、3 道自测。</span>
+            <span>${icon("book-open", 15)} Android 相关章节：5 个知识点检查 + 6 道面试追问 + 综合自测。</span>
             <a class="text-link" href="#/atlas">打开完整图谱 ${icon("arrow-right", 15)}</a>
           </div>
         </div>
@@ -644,7 +645,7 @@ function renderHome() {
           <div class="section-heading">
             <div class="section-label"><span>04</span> THE LOOP</div>
             <h2>学习闭环，不是看完就算</h2>
-            <p>每个专题都遵循同一个节奏：理解、自测、口述、动手、对照、复盘。</p>
+            <p>每个章节都遵循同一个节奏：理解、自测、口述、动手、对照、复盘。</p>
           </div>
           <div class="loop-grid">
             <article class="loop-card">
@@ -744,7 +745,7 @@ function renderAtlasDomainCard(domain, compact) {
         <div class="progress-track"><i style="width:${stats.pct}%"></i></div>
       </div>
       <div class="atlas-domain-modules">
-        ${modules.map((module) => `<div><span>${module.title}</span><span>${module.topics.length} 专题</span></div>`).join("")}
+        ${modules.map((module) => `<div><span>${module.title}</span><span>${module.topics.length} 章节</span></div>`).join("")}
       </div>
       ${compact ? "" : `<div class="atlas-domain-topics">${topics.map((topic) => `<a href="#/atlas/${topic.id}">${topic.title}</a>`).join("")}</div>`}
       <a class="atlas-domain-link" href="#/atlas/${topics[0]?.id || ""}">进入领域 ${icon("arrow-right", 14)}</a>
@@ -763,17 +764,18 @@ function renderAtlasPage() {
           <div class="section-label"><span>KNOWLEDGE ATLAS</span> ${ATLAS_DOMAINS.length} DOMAINS</div>
           <h1>客户端技术，一张图讲透</h1>
           <p>
-            ${TOTAL_ATLAS_TOPICS} 个面试级专题，覆盖 Android App、Jetpack Compose、Framework、
-            网络、IO/数据库、Kotlin/KMP/跨端与端侧 AI。每个专题都有机制、取舍、故障与面试追问。
+            ${TOTAL_ATLAS_TOPICS} 个面试级章节，覆盖 Android App、Jetpack Compose、Framework、
+            网络、IO/数据库、Kotlin/KMP/跨端与端侧 AI。每个章节都有机制、取舍、故障与面试追问。
           </p>
           <div class="bank-stats">
-            <span><strong>${TOTAL_ATLAS_TOPICS}</strong> 专题</span>
+            <span><strong>${TOTAL_ATLAS_TOPICS}</strong> 章节</span>
             <span><strong>${totalQuestions}</strong> 面试题</span>
-            <span><strong>${TOTAL_ATLAS_QUIZZES}</strong> 自测</span>
+            <span><strong>${TOTAL_ATLAS_QUIZZES}</strong> 综合自测</span>
+            <span><strong>${TOTAL_CHAPTER_CHECKS}</strong> 知识点检查</span>
             <span><strong>${Math.round(TOTAL_ATLAS_MINUTES / 60)}</strong> 小时</span>
           </div>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#/atlas/${resume.id}">${stats.completed ? "继续 Atlas" : "从第一个专题开始"} ${icon("arrow-right", 16)}</a>
+            <a class="btn btn-primary" href="#/atlas/${resume.id}">${stats.completed ? "继续 Atlas" : "从第一个章节开始"} ${icon("arrow-right", 16)}</a>
             <a class="btn btn-ghost" href="#/interview">${icon("terminal", 15)} 面试题库</a>
           </div>
         </div>
@@ -787,16 +789,16 @@ function renderAtlasPage() {
           </div>
           <label class="bank-search atlas-search">
             ${icon("search", 15)}
-            <input id="atlas-search" type="search" placeholder="搜索专题、机制或面试题..." autocomplete="off" aria-label="搜索 Atlas 专题" />
+            <input id="atlas-search" type="search" placeholder="搜索章节、机制或面试题..." autocomplete="off" aria-label="搜索 Atlas 章节" />
           </label>
         </div>
-        <div class="bank-meta"><span id="atlas-visible-count">${TOTAL_ATLAS_TOPICS}</span> 个专题</div>
+        <div class="bank-meta"><span id="atlas-visible-count">${TOTAL_ATLAS_TOPICS}</span> 个章节</div>
         <div class="atlas-sections" id="atlas-sections">
           ${ATLAS_DOMAINS.map((domain) => renderAtlasDomainSection(domain)).join("")}
         </div>
         <div class="empty-state bank-empty" id="atlas-empty" hidden>
           <div class="empty-icon">${icon("search", 22)}</div>
-          <strong>没有匹配的专题</strong>
+          <strong>没有匹配的章节</strong>
           <p>换一个关键词，或切换到其他领域。</p>
         </div>
         <div class="atlas-sources">
@@ -883,11 +885,227 @@ function filterAtlasTopics() {
   if (empty) empty.hidden = visible !== 0;
 }
 
+function buildAtlasChapters(topic) {
+  const chapters = [];
+  let current = null;
+  const intro = [];
+  for (const block of topic.sections) {
+    if (block.type === "h" && !block.sub) {
+      current = { title: block.text, blocks: [] };
+      chapters.push(current);
+    } else if (current) {
+      current.blocks.push(block);
+    } else {
+      intro.push(block);
+    }
+  }
+  if (!chapters.length) {
+    chapters.push({ title: "核心知识", blocks: intro });
+  } else if (intro.length) {
+    chapters[0].blocks = [...intro, ...chapters[0].blocks];
+  }
+  return chapters;
+}
+
+function chapterCheckKey(topicId, keyPoint) {
+  return `check:${topicId}:${keyPoint}`;
+}
+
+function isChapterCheckDone(topicId, keyPoint) {
+  return store.isCompleted(chapterCheckKey(topicId, keyPoint));
+}
+
+function completedChapterCheckCount() {
+  return Object.keys(store.getState().completed).filter((key) => key.startsWith("check:")).length;
+}
+
+function chapterChecksFor(topicId, chapterIndex) {
+  return getChapterChecks(topicId)
+    .filter((check) => check.chapter === chapterIndex)
+    .sort((a, b) => a.keyPoint - b.keyPoint);
+}
+
+function chapterCheckProgress(topicId, chapterIndex) {
+  const checks = chapterChecksFor(topicId, chapterIndex);
+  return {
+    total: checks.length,
+    done: checks.filter((check) => isChapterCheckDone(topicId, check.keyPoint)).length,
+  };
+}
+
+function renderChapterCheck(topic, check) {
+  const done = isChapterCheckDone(topic.id, check.keyPoint);
+  const feedbackId = `check-feedback-${topic.id}-${check.keyPoint}`;
+  const code = check.code
+    ? `<pre class="chapter-check-code"><code>${escapeHtml(check.code)}</code></pre>`
+    : "";
+  return `
+    <div class="chapter-check ${done ? "is-done" : ""}" id="check-${topic.id}-${check.keyPoint}" data-check-card="${topic.id}-${check.keyPoint}">
+      <div class="chapter-check-head">
+        <span>CHECK ${pad(check.keyPoint + 1)}</span>
+        <span>KEY POINT ${check.keyPoint + 1} / 5</span>
+      </div>
+      <p class="chapter-check-q">${escapeHtml(check.q)}</p>
+      ${code}
+      <div class="chapter-check-options">
+        ${check.options
+          .map(
+            (option, index) => `
+          <button class="chapter-check-option ${done && index === check.answer ? "is-correct" : ""}" data-action="answer-chapter-check" data-topic="${topic.id}" data-keypoint="${check.keyPoint}" data-option="${index}" ${done ? "disabled" : ""}>
+            <span class="option-key">${String.fromCharCode(65 + index)}</span>
+            <span>${escapeHtml(option)}</span>
+          </button>`,
+          )
+          .join("")}
+      </div>
+      <div class="chapter-check-feedback ${done ? "is-visible" : ""}" id="${feedbackId}">
+        ${done ? `<strong>${icon("check-circle", 14)} 已答对</strong><p>${escapeHtml(check.explanation)}</p>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function splitChapterBlocks(blocks, count) {
+  if (!count) return [blocks];
+  const size = Math.ceil(blocks.length / count);
+  return Array.from({ length: count }, (_, index) => blocks.slice(index * size, (index + 1) * size));
+}
+
+function renderAtlasChapter(topic, chapter, index, total) {
+  const checks = chapterChecksFor(topic.id, index);
+  const progress = chapterCheckProgress(topic.id, index);
+  const complete = checks.length > 0 && progress.done === checks.length;
+  return `
+    <details class="chapter-card ${complete ? "is-complete" : ""}" id="chapter-${topic.id}-${index}" data-chapter-card="${topic.id}-${index}" ${index === 0 ? "open" : ""}>
+      <summary class="chapter-summary">
+        <span class="chapter-number">${pad(index + 1)}</span>
+        <span class="chapter-summary-copy">
+          <strong>${escapeHtml(chapter.title)}</strong>
+          <small>${checks.length ? `${progress.done} / ${checks.length} 个知识点检查` : "本章知识块"}</small>
+        </span>
+        <span class="chapter-summary-state">
+          ${checks.length ? `<span data-chapter-progress="${topic.id}-${index}">${progress.done}/${checks.length}</span>` : ""}
+          ${icon(complete ? "check-circle" : "chevron-down", 15)}
+        </span>
+      </summary>
+      <div class="chapter-content">
+        ${
+          checks.length
+            ? `<div class="chapter-practice-head">
+                <span>${icon("target", 14)} 边读边检查</span>
+                <span>${checks.length} 个知识点 · 即时反馈</span>
+              </div>
+              ${splitChapterBlocks(chapter.blocks, checks.length)
+                .map(
+                  (blocks, segmentIndex) => `
+                <div class="chapter-segment">
+                  ${renderConcepts({ id: `${topic.id}-chapter-${index}-${segmentIndex}`, concepts: blocks, deepDive: [] })}
+                </div>
+                ${checks[segmentIndex] ? renderChapterCheck(topic, checks[segmentIndex]) : ""}`,
+                )
+                .join("")}`
+            : `<div class="chapter-prose">${renderConcepts({ id: `${topic.id}-chapter-${index}`, concepts: chapter.blocks, deepDive: [] })}</div>`
+        }
+      </div>
+    </details>
+  `;
+}
+
+function renderAtlasChapterNav(topic, chapters) {
+  return `
+    <nav class="chapter-toc" aria-label="本章目录">
+      <div class="chapter-toc-head">
+        <span>${icon("book-open", 14)} 本章目录</span>
+        <span>${chapters.length} 节 · ${getChapterChecks(topic.id).length} 个知识点检查</span>
+      </div>
+      <div class="chapter-toc-list">
+        ${chapters
+          .map((chapter, index) => {
+            const progress = chapterCheckProgress(topic.id, index);
+            return `<button class="chapter-toc-item" data-action="open-chapter" data-topic="${topic.id}" data-chapter="${index}">
+              <span class="chapter-toc-index">${pad(index + 1)}</span>
+              <span class="chapter-toc-title">${escapeHtml(chapter.title)}</span>
+              <span class="chapter-toc-progress" data-toc-progress="${topic.id}-${index}">${progress.total ? `${progress.done}/${progress.total}` : "—"}</span>
+            </button>`;
+          })
+          .join("")}
+      </div>
+    </nav>
+  `;
+}
+
+function updateChapterProgress(topicId, chapterIndex) {
+  const progress = chapterCheckProgress(topicId, chapterIndex);
+  document.querySelectorAll(`[data-chapter-progress="${topicId}-${chapterIndex}"]`).forEach((node) => {
+    node.textContent = `${progress.done}/${progress.total}`;
+  });
+  document.querySelectorAll(`[data-toc-progress="${topicId}-${chapterIndex}"]`).forEach((node) => {
+    node.textContent = progress.total ? `${progress.done}/${progress.total}` : "—";
+  });
+  const card = document.querySelector(`[data-chapter-card="${topicId}-${chapterIndex}"]`);
+  if (card && progress.total && progress.done === progress.total) {
+    card.classList.add("is-complete");
+    const state = card.querySelector(".chapter-summary-state .icon");
+    if (state) state.outerHTML = icon("check-circle", 15);
+    store.markCompleted(`chapter:${topicId}:${chapterIndex}`);
+  }
+  const all = getChapterChecks(topicId);
+  const done = all.filter((check) => isChapterCheckDone(topicId, check.keyPoint)).length;
+  document.querySelectorAll("[data-topic-check-progress]").forEach((node) => {
+    node.textContent = `${done}/${all.length}`;
+  });
+}
+
+function answerChapterCheck(topicId, keyPoint, option) {
+  const topic = getAtlasTopic(topicId);
+  if (!topic) return;
+  const check = getChapterChecks(topicId).find((item) => item.keyPoint === keyPoint);
+  if (!check || isChapterCheckDone(topicId, keyPoint)) return;
+  const card = document.querySelector(`[data-check-card="${topicId}-${keyPoint}"]`);
+  if (!card) return;
+  const feedback = document.getElementById(`check-feedback-${topicId}-${keyPoint}`);
+  if (option !== check.answer) {
+    const chosen = card.querySelector(`[data-option="${option}"]`);
+    if (chosen) chosen.classList.add("is-wrong");
+    if (feedback) {
+      feedback.classList.add("is-visible", "is-error");
+      feedback.innerHTML = `<strong>${icon("x", 14)} 再想一步</strong><p>${escapeHtml(check.explanation)}</p>`;
+    }
+    return;
+  }
+  store.markCompleted(chapterCheckKey(topicId, keyPoint));
+  card.classList.add("is-done");
+  card.querySelectorAll(".chapter-check-option").forEach((button, index) => {
+    button.disabled = true;
+    if (index === check.answer) button.classList.add("is-correct");
+  });
+  if (feedback) {
+    feedback.classList.remove("is-error");
+    feedback.classList.add("is-visible");
+    feedback.innerHTML = `<strong>${icon("check-circle", 14)} 答对了</strong><p>${escapeHtml(check.explanation)}</p>`;
+  }
+  const keypointState = document.querySelector(`[data-keypoint-state="${topicId}-${keyPoint}"]`);
+  if (keypointState) keypointState.textContent = "已检查";
+  updateChapterProgress(topicId, check.chapter);
+  showToast("知识点检查通过。", "success", 1500);
+}
+
+function openAtlasChapter(topicId, chapterIndex) {
+  const card = document.getElementById(`chapter-${topicId}-${chapterIndex}`);
+  if (!card) return;
+  card.open = true;
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function renderAtlasTopicPage(topic) {
   const domain = getAtlasDomain(topic.domainId);
   const neighbors = getAtlasNeighbors(topic.id);
   const completed = isTopicCompleted(topic.id);
   const diff = difficultyMeta(topic.difficulty);
+  const chapters = buildAtlasChapters(topic);
+  const checks = getChapterChecks(topic.id);
+  const checksDone = checks.filter((check) => isChapterCheckDone(topic.id, check.keyPoint)).length;
+
   return `
     <div class="page atlas-topic-page">
       <div class="container atlas-topic-layout">
@@ -898,39 +1116,51 @@ function renderAtlasTopicPage(topic) {
             <span>${topic.module}</span>
           </div>
           <header class="lesson-hero">
-            <div class="lesson-kicker">${domain.code} · ${topic.module} · TOPIC ${pad(topic.order)}</div>
+            <div class="lesson-kicker">${domain.code} · ${topic.module} · CHAPTER ${pad(topic.order)}</div>
             <h1>${topic.title}</h1>
             <p class="lesson-subtitle">${topic.subtitle}</p>
             <div class="lesson-meta">
               <span class="difficulty ${diff.className}"><i></i>${diff.label}</span>
               <span>${icon("clock", 14)} ${topic.minutes} 分钟</span>
-              <span>${icon("lightbulb", 14)} ${topic.quiz.length} 道自测</span>
+              <span>${icon("book-open", 14)} ${chapters.length} 节</span>
+              ${checks.length ? `<span>${icon("target", 14)} ${checks.length} 个知识点检查</span>` : ""}
+              <span>${icon("lightbulb", 14)} ${topic.quiz.length} 道综合自测</span>
               <span>${icon("terminal", 14)} ${topic.interview.length} 道面试</span>
               <span class="lesson-state ${completed ? "is-done" : ""}" id="topic-state">${icon(completed ? "check-circle" : "flag", 14)}${completed ? "已掌握" : "待掌握"}</span>
             </div>
             <div class="lesson-tags">${topic.tags.map((tag) => `<span>${tag}</span>`).join("")}</div>
             <div class="keypoints-card">
               <div class="keypoints-icon">${icon("target", 20)}</div>
-              <div><div class="objectives-eyebrow">KEY TAKEAWAYS</div><h2>本章必须能讲清</h2>
-                <ul>${topic.keyPoints.map((point) => `<li>${icon("check", 14)}<span>${escapeHtml(point)}</span></li>`).join("")}</ul>
+              <div><div class="objectives-eyebrow">KEY TAKEAWAYS · 5</div><h2>学完本章，必须能讲清</h2>
+                <ul>${topic.keyPoints.map((point, index) => `<li><span class="keypoint-number">${pad(index + 1)}</span><span>${escapeHtml(point)}</span>${checks.length ? `<span class="keypoint-check-state" data-keypoint-state="${topic.id}-${index}">${isChapterCheckDone(topic.id, index) ? "已检查" : ""}</span>` : ""}</li>`).join("")}</ul>
               </div>
             </div>
           </header>
 
-          <section class="knowledge-section">
-            <div class="section-label"><span>01</span> DEEP DIVE</div>
-            <div class="knowledge">${renderConcepts({ id: topic.id, concepts: topic.sections, deepDive: [] })}</div>
+          <section class="chapter-section">
+            <div class="section-heading split-heading compact chapter-section-head">
+              <div>
+                <div class="section-label"><span>01</span> CHAPTERS</div>
+                <h2>按章节学，按知识点检查</h2>
+                <p>每一节先讲机制，再用一道题确认自己真的理解了。答案与进度都会保存在本地。</p>
+              </div>
+              ${checks.length ? `<div class="chapter-total-progress"><strong data-topic-check-progress>${checksDone}/${checks.length}</strong><span>知识点检查</span></div>` : ""}
+            </div>
+            ${renderAtlasChapterNav(topic, chapters)}
+            <div class="chapter-list">
+              ${chapters.map((chapter, index) => renderAtlasChapter(topic, chapter, index, chapters.length)).join("")}
+            </div>
           </section>
 
           ${renderQuiz(topic)}
           ${renderInterview(topic)}
 
           <section class="mastery-section">
-            <div><div class="section-label"><span>04</span> MASTERY</div><h2>能口述，才算掌握</h2><p>答完自测、口述完面试题后，再标记本章。进度会保存在本地。</p></div>
+            <div><div class="section-label"><span>04</span> MASTERY</div><h2>能讲清每个知识点，才算掌握</h2><p>做完章节检查、综合自测，再合上答案口述面试题，最后标记本章。</p></div>
             <button class="btn ${completed ? "btn-ghost" : "btn-primary"}" data-action="complete-topic" data-topic="${topic.id}">${completed ? "已掌握" : "标记本章已掌握"} ${icon(completed ? "check-circle" : "check", 16)}</button>
           </section>
 
-          <nav class="lesson-pager" aria-label="专题翻页">
+          <nav class="lesson-pager" aria-label="章节翻页">
             ${neighbors.previous ? `<a class="pager-card previous" href="#/atlas/${neighbors.previous.id}"><span class="pager-label">${icon("arrow-left", 13)} PREVIOUS</span><strong>${neighbors.previous.title}</strong><small>${neighbors.previous.domainTitle} · ${neighbors.previous.module}</small></a>` : `<a class="pager-card previous" href="#/atlas"><span class="pager-label">${icon("arrow-left", 13)} BACK TO</span><strong>知识图谱</strong><small>选择其他领域</small></a>`}
             ${neighbors.next ? `<a class="pager-card next" href="#/atlas/${neighbors.next.id}"><span class="pager-label">NEXT ${icon("arrow-right", 13)}</span><strong>${neighbors.next.title}</strong><small>${neighbors.next.domainTitle} · ${neighbors.next.module}</small></a>` : `<a class="pager-card next" href="#/interview"><span class="pager-label">FINISH ${icon("arrow-right", 13)}</span><strong>去面试题库</strong><small>用口述检验掌握</small></a>`}
           </nav>
@@ -1644,12 +1874,18 @@ function renderProgress() {
   const stats = completionStats();
   const atlas = atlasStats();
   const userStats = store.getState().stats;
+  const checksDone = completedChapterCheckCount();
   const dates = store
     .getCompletionDates()
     .map((item) => {
       if (item.id.startsWith("topic:")) {
         const topic = ATLAS_TOPIC_MAP.get(item.id.slice(6));
         return topic ? { ...item, kind: "topic", topic } : null;
+      }
+      if (item.id.startsWith("check:")) {
+        const [, topicId, keyPoint] = item.id.split(":");
+        const topic = ATLAS_TOPIC_MAP.get(topicId);
+        return topic ? { ...item, kind: "check", topic, keyPoint: Number(keyPoint) } : null;
       }
       const lesson = LESSON_MAP.get(item.id);
       return lesson ? { ...item, kind: "lesson", lesson } : null;
@@ -1671,8 +1907,8 @@ function renderProgress() {
               <p>
                 ${
                   stats.completed === 0 && atlas.completed === 0
-                    ? "完成任意一节 Lab 或掌握任意一个 Atlas 专题后，这里会出现你的能力地图与阶段徽章。"
-                    : `你已经完成 ${stats.completed} 个 Native Lab 关卡，掌握 ${atlas.completed} 个 Atlas 专题，覆盖 ${trackCompletion.filter((item) => item.completed > 0).length} 个 Lab 阶段。`
+                    ? "完成任意一节 Lab 或掌握任意一个 Atlas 章节后，这里会出现你的能力地图与阶段徽章。"
+                    : `你已经完成 ${stats.completed} 个 Native Lab 关卡，掌握 ${atlas.completed} 个 Atlas 章节，覆盖 ${trackCompletion.filter((item) => item.completed > 0).length} 个 Lab 阶段。`
                 }
               </p>
               <div class="hero-actions">
@@ -1701,7 +1937,8 @@ function renderProgress() {
           <div class="stat-card"><span class="stat-label">TESTS PASSED</span><strong>${userStats.passedTests}<small> / ${userStats.totalTests || TOTAL_TESTS}</small></strong><span>累计通过测试</span></div>
           <div class="stat-card"><span class="stat-label">SUBMISSIONS</span><strong>${userStats.submissions}</strong><span>提交次数</span></div>
           <div class="stat-card"><span class="stat-label">RUNS</span><strong>${userStats.runs}</strong><span>编译运行</span></div>
-          <div class="stat-card"><span class="stat-label">ATLAS MASTERED</span><strong>${atlas.completed}<small> / ${atlas.total}</small></strong><span>知识专题</span></div>
+          <div class="stat-card"><span class="stat-label">ATLAS MASTERED</span><strong>${atlas.completed}<small> / ${atlas.total}</small></strong><span>知识章节</span></div>
+          <div class="stat-card"><span class="stat-label">KNOWLEDGE CHECKS</span><strong>${checksDone}<small> / ${TOTAL_CHAPTER_CHECKS}</small></strong><span>章节检查</span></div>
         </section>
 
         <section class="progress-section">
@@ -1786,11 +2023,11 @@ function renderProgress() {
                 ${dates
                   .slice(0, 8)
                   .map((item) =>
-                    item.kind === "topic"
+                    item.kind === "topic" || item.kind === "check"
                       ? `
                   <a href="#/atlas/${item.topic.id}" class="recent-item">
                     <span class="recent-check">${icon("check", 13)}</span>
-                    <span class="recent-title"><strong>${item.topic.title}</strong><small>${item.topic.domainTitle} · ${item.topic.module}</small></span>
+                    <span class="recent-title"><strong>${item.kind === "check" ? `知识点检查 ${item.keyPoint + 1} · ${item.topic.title}` : item.topic.title}</strong><small>${item.kind === "check" ? "章节检查 · " : ""}${item.topic.domainTitle} · ${item.topic.module}</small></span>
                     <span class="recent-time">${formatTimeAgo(item.at)}</span>
                     ${icon("chevron-right", 14)}
                   </a>`
@@ -1807,7 +2044,7 @@ function renderProgress() {
               : `<div class="empty-state">
                   <div class="empty-icon">${icon("chart", 23)}</div>
                   <strong>还没有完成记录</strong>
-                  <p>做对一组 Native Lab 测试，或掌握一个 Atlas 专题，这里就会点亮第一枚徽章。</p>
+                  <p>做对一组 Native Lab 测试，或掌握一个 Atlas 章节，这里就会点亮第一枚徽章。</p>
                   <a class="btn btn-primary btn-sm" href="#/atlas/${resumeTopic.id}">开始 Atlas ${icon("arrow-right", 14)}</a>
                 </div>`
           }
@@ -1845,8 +2082,10 @@ function buildBadges() {
     { icon: "link", title: "二进制读者", description: "完成 LINKER 阶段", unlocked: systems.pct === 100 },
     { icon: "trophy", title: "综合通关", description: "完成全部 CAPSTONE 挑战", unlocked: capstone.pct === 100 },
     { icon: "spark", title: "全栈通关", description: `完成全部 ${stats.total} 个 Native Lab 关卡`, unlocked: stats.completed === stats.total },
-    { icon: "globe", title: "Atlas 探索者", description: "掌握 10 个 Atlas 专题", unlocked: atlas.completed >= 10 },
-    { icon: "compass", title: "全景图谱", description: `掌握全部 ${atlas.total} 个 Atlas 专题`, unlocked: atlas.completed === atlas.total },
+    { icon: "globe", title: "Atlas 探索者", description: "掌握 10 个 Atlas 章节", unlocked: atlas.completed >= 10 },
+    { icon: "target", title: "知识点猎手", description: "通过 50 个章节检查", unlocked: completedChapterCheckCount() >= 50 },
+    { icon: "compass", title: "全景图谱", description: `掌握全部 ${atlas.total} 个 Atlas 章节`, unlocked: atlas.completed === atlas.total },
+    { icon: "check-circle", title: "逐点通关", description: "通过全部 260 个章节检查", unlocked: completedChapterCheckCount() === TOTAL_CHAPTER_CHECKS },
   ];
 }
 
@@ -2711,6 +2950,14 @@ function handleAction(action, element) {
   }
   if (action === "complete-topic") {
     completeTopic(element.dataset.topic);
+    return;
+  }
+  if (action === "open-chapter") {
+    openAtlasChapter(element.dataset.topic, Number(element.dataset.chapter));
+    return;
+  }
+  if (action === "answer-chapter-check") {
+    answerChapterCheck(element.dataset.topic, Number(element.dataset.keypoint), Number(element.dataset.option));
     return;
   }
   if (action === "copy-code") return copyElementText(element.dataset.target);

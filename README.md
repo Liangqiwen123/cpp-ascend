@@ -8,13 +8,15 @@
 
 ![Native Atlas 知识图谱](docs/atlas-preview.png)
 
+![章节化阅读与知识点检查](docs/chapter-preview.png)
+
 > 仓库名 `cpp-ascend` 是项目早期名称，线上站点已更名为 **Native Atlas**。保留旧仓库地址是为了不破坏已有链接。
 
 ## 这是什么
 
 Native Atlas 有两套互补的学习体系：
 
-1. **Native Atlas 知识图谱**：7 个领域、84 个面试级专题，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个专题都有机制讲解、真实故障、取舍、6 道面试追问和 3 道自测。
+1. **Native Atlas 知识图谱**：7 个领域、84 个面试级章节，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个章节都有机制讲解、真实故障、取舍、6 道面试追问和 3 道自测。
 2. **Native Lab 可编译实验室**：72 个可编译关卡、214 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
 
 面试题库把两套体系里的 **648 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
@@ -22,21 +24,22 @@ Native Atlas 有两套互补的学习体系：
 ## 内容规模
 
 - **7 个 Atlas 领域**
-- **84 个 Atlas 专题**
+- **84 个 Atlas 章节**
 - **18 个 Native Lab 模块**
 - **72 个 Native Lab 关卡**
 - **648 道面试追问**
-- **144 道 Native Lab 自测 + 252 道 Atlas 自测**
+- **144 道 Native Lab 自测 + 252 道 Atlas 综合自测**
+- **260 个 Android 知识点检查**
 - **214 个自动测试**
 - **约 100 小时学习量**
 
 ## Native Atlas 领域
 
-| 领域 | 覆盖内容 | 专题 |
+| 领域 | 覆盖内容 | 章节 |
 | --- | --- | --- |
-| Android App | 16 个专题：组件/View/RecyclerView/Compose、架构、协程、Jetpack 数据层、性能/ANR、权限隐私、后台、离线、媒体、大屏、无障碍、测试、安全 | 01–16 |
-| Jetpack & Compose | 12 个专题：Composition、Snapshot、Modifier、副作用、Navigation/Hilt、性能、互操作、动画、测试、无障碍、自适应、CMP | 17–28 |
-| Android Framework | 24 个专题：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、渲染、ART/GC、HAL/SELinux、安全 | 29–52 |
+| Android App | 16 个章节：组件/View/RecyclerView/Compose、架构、协程、Jetpack 数据层、性能/ANR、权限隐私、后台、离线、媒体、大屏、无障碍、测试、安全 | 01–16 |
+| Jetpack & Compose | 12 个章节：Composition、Snapshot、Modifier、副作用、Navigation/Hilt、性能、互操作、动画、测试、无障碍、自适应、CMP | 17–28 |
+| Android Framework | 24 个章节：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、渲染、ART/GC、HAL/SELinux、安全 | 29–52 |
 | Kotlin / KMP / 跨端 | Kotlin 语言、协程内核、KMP expect/actual、Native 内存与 Swift 互操作、Ktor/SQLDelight、CMP、Flutter/RN | 53–60 |
 | 网络 | TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp/Retrofit、弱网、WebView、抓包定位 | 61–68 |
 | IO / 存储 / 数据库 | Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体/Bitmap | 69–76 |
@@ -44,7 +47,7 @@ Native Atlas 有两套互补的学习体系：
 
 ### Android Framework 子系统拆分
 
-Framework 领域扩到 24 个专题，按 6 个模块组织：
+Framework 领域扩到 24 个章节，按 6 个模块组织：
 
 - **启动与进程**：init → Zygote → SystemServer、fork/socket、AMS 进程启动、oom_adj/LMK/PSI
 - **IPC 与组件**：Binder 线程池、AIDL、AMS/ATMS、Activity 启动全链路、Task/ActivityRecord、launchMode/taskAffinity
@@ -64,9 +67,20 @@ Framework 领域扩到 24 个专题，按 6 个模块组织：
 | 编译、链接与运行 | IR/优化、TLS/CRT、交叉编译、沙箱安全、ELF、动态链接、ABI | 49–60 |
 | 综合挑战 | JSON、分配器、线程池、JNI、符号化、Softmax、图执行、端到端推理 | 61–72 |
 
+## 章节化学习
+
+Android App、Jetpack、Framework 的 52 个章节采用“先章节、后检查”的结构：
+
+1. 顶部 **本章目录** 显示 1–4 节、每节检查进度
+2. 每节折叠为独立章节卡，先读机制，再进入 **本章知识点检查**
+3. 每个 Key Point 对应一道选择题，选择后立即反馈，答对才计入进度
+4. 章节检查、综合自测、面试口述、整章掌握四层状态分开记录
+
+章节练习总计 **260 道**，不是只堆在文章末尾的 3 道题。
+
 ## Android 课程覆盖
 
-Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个专题，覆盖：
+Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个章节，覆盖：
 
 - Android 基础与 Compose 基础：组件、状态、布局、导航、生命周期
 - 架构与数据：ViewModel、Flow、Room、DataStore、WorkManager、Hilt
@@ -77,11 +91,13 @@ Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个
 
 ## 内容标准
 
-每个 Atlas 专题通常包含：
+每个 Atlas 章节通常包含：
 
 - **10–20 个知识块**：机制、代码、表格、边界条件、工程取舍、故障案例
+- **章节目录**：按原文的 `h` 标题拆成可折叠章节，不再是一整篇长文
+- **Android 相关章节的 5 个知识点检查**：每个 Key Point 一道题，即时反馈并保存进度
 - **6 道面试追问**：`高频` / `进阶` / `系统` 分级，答案可展开
-- **3 道即时反馈自测**
+- **3 道综合自测**
 - **5 条 Key Takeaways**
 - **可标记掌握**，计入 Atlas 进度
 
@@ -95,7 +111,7 @@ Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个
 
 ## 面经与资料参考
 
-专题选题参考了公开面经中的高频主题，并对机制做了原创整理；不复制原文。主要公开来源包括：
+章节选题参考了公开面经中的高频主题，并对机制做了原创整理；不复制原文。主要公开来源包括：
 
 - [Android 官方课程](https://developer.android.com/courses?hl=zh-cn)
 - [Android Basics with Compose](https://developer.android.com/courses/android-basics-compose/course?hl=zh-cn)
@@ -114,6 +130,7 @@ Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个
 - **路由**：hash 路由，适配 GitHub Pages 子路径。
 - **进度**：localStorage，保存 Lab 草稿、完成状态、Atlas 掌握状态。
 - **面试题库**：页面内搜索与领域筛选，648 道 Q&A。
+- **章节检查**：52 个 Android/Jetpack/Framework 章节 × 5 个 Key Point，共 260 道即时反馈题。
 
 > 编译依赖 Wandbox 公共沙箱，可能受排队或速率限制影响。请勿提交敏感代码。
 
@@ -131,7 +148,7 @@ python3 -m http.server 4173
 # 校验 72 个 Lab 参考实现与 214 个测试
 node scripts/validate.mjs
 
-# 校验 84 个 Atlas 专题、7 个领域、18 个 Lab 模块
+# 校验 84 个 Atlas 章节、7 个领域、18 个 Lab 模块
 node scripts/audit.mjs
 ```
 
@@ -147,7 +164,7 @@ native-atlas/
 │   ├── compiler.js             # Wandbox 编译与测试
 │   ├── editor.js               # C++ 编辑器
 │   ├── data/
-│   │   ├── atlas/              # 7 个领域 × 8 个专题
+│   │   ├── atlas/              # 7 个领域 × 8 个章节
 │   │   ├── curriculum.js       # 72 个 Lab 的模块编排
 │   │   ├── *-extended.js       # 扩写的 Lab 课程
 │   │   └── ...

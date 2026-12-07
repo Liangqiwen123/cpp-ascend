@@ -1,6 +1,6 @@
 export const JETPACK_EXTRA = {
   "compose-runtime": [
-    { type: "h", text: "Slot Table 与 $changed：重组为什么不是重新执行整个函数" },
+    { type: "h", sub: true, text: "Slot Table 与 $changed：重组为什么不是重新执行整个函数" },
     {
       type: "p",
       text: "Compose 编译器会把 Composable 函数改写成带 Composer 参数的函数，并在函数体内插入 startRestartGroup/endRestartGroup。运行时用 slot table 保存每个 group 的状态、节点和结构信息；slot table 底层是 gap buffer，便于在任意位置插入和移动 group。所谓“重组”，是重新执行被标记为 invalid 的 group，而不是把整棵 UI 树重新创建一遍。",
@@ -17,7 +17,7 @@ export const JETPACK_EXTRA = {
     },
   ],
   "compose-state-snapshot": [
-    { type: "h", text: "Snapshot 的 MVCC 与结构身份" },
+    { type: "h", sub: true, text: "Snapshot 的 MVCC 与结构身份" },
     {
       type: "p",
       text: "Compose 的 state 不是简单的观察者列表，而是 Snapshot 系统的一部分。每个 snapshot 看到一份一致的全局状态视图；写入发生在可写 snapshot 中，apply 时再合并。多个 snapshot 并发修改同一 state 会触发冲突检测，而不是静默覆盖。这也解释了为什么在后台线程修改 state 需要谨慎处理 snapshot 边界。",
@@ -34,7 +34,7 @@ export const JETPACK_EXTRA = {
     },
   ],
   "compose-layout-modifier": [
-    { type: "h", text: "Constraints 协商、Modifier 顺序与 SubcomposeLayout" },
+    { type: "h", sub: true, text: "Constraints 协商、Modifier 顺序与 SubcomposeLayout" },
     {
       type: "p",
       text: "Compose 布局是自顶向下传约束、自底向上报尺寸。父布局给子项一个 Constraints，子项在允许范围内选择自己的尺寸；Modifier 链从外到内包裹，padding 在 size 之前和之后会得到不同结果。理解顺序的关键不是背 API，而是把每个 Modifier 看成一个会改变约束或绘制层的包装节点。",
@@ -51,7 +51,7 @@ export const JETPACK_EXTRA = {
     },
   ],
   "compose-effects": [
-    { type: "h", text: "Effect 调度、取消与 rememberUpdatedState" },
+    { type: "h", sub: true, text: "Effect 调度、取消与 rememberUpdatedState" },
     {
       type: "p",
       text: "LaunchedEffect 在进入组合后启动协程，key 变化时取消旧协程并启动新协程；DisposableEffect 在离开组合时执行 onDispose。副作用不会在组合函数返回前同步完成，因此不要假设它们与某次重组严格一一对应。effect 的顺序按声明顺序调度，但涉及多个 effect 的时序仍应通过状态依赖显式表达。",
@@ -68,7 +68,7 @@ export const JETPACK_EXTRA = {
     },
   ],
   "compose-navigation-hilt": [
-    { type: "h", text: "NavBackStackEntry 的三种 Owner 与 Hilt 作用域" },
+    { type: "h", sub: true, text: "NavBackStackEntry 的三种 Owner 与 Hilt 作用域" },
     {
       type: "p",
       text: "每个 NavBackStackEntry 同时实现 ViewModelStoreOwner、SavedStateRegistryOwner 和 LifecycleOwner。NavHost 把当前 destination 的 entry 作为 LocalViewModelStoreOwner，因此 navBackStackEntry 作用域的 ViewModel 会随 entry 出栈而清除；hiltViewModel() 默认挂在这个 owner 上，而不是 Activity。",
@@ -85,7 +85,7 @@ export const JETPACK_EXTRA = {
     },
   ],
   "compose-performance": [
-    { type: "h", text: "稳定性、跳过与延迟读取" },
+    { type: "h", sub: true, text: "稳定性、跳过与延迟读取" },
     {
       type: "p",
       text: "Compose 编译器会推断参数稳定性。稳定参数在同一实例下可跳过；不稳定参数（如没有稳定注解的可变集合、每次新建的 lambda）会让 $changed 无法证明相等。Strong skipping 在较新版本放宽了跳过规则，但它不是免费优化：不稳定参数仍会带来比较和重组成本，且 === 语义可能让内容更新被误跳过。",
@@ -102,7 +102,7 @@ export const JETPACK_EXTRA = {
     },
   ],
   "compose-interop": [
-    { type: "h", text: "AndroidView 与 ComposeView 的生命周期" },
+    { type: "h", sub: true, text: "AndroidView 与 ComposeView 的生命周期" },
     {
       type: "p",
       text: "AndroidView 的 factory 只在首次创建时调用，update 在每次重组时调用，onRelease 在离开组合时释放。把 View 的初始化放在 update 里会重复注册监听器；把生命周期绑定放在 factory 里又可能拿不到最新的 LifecycleOwner。正确做法是 factory 只创建，update 只做幂等同步，onRelease 清理监听和资源。",
@@ -119,7 +119,7 @@ export const JETPACK_EXTRA = {
     },
   ],
   "compose-multiplatform": [
-    { type: "h", text: "Skia 管线、平台视图与主线程约束" },
+    { type: "h", sub: true, text: "Skia 管线、平台视图与主线程约束" },
     {
       type: "p",
       text: "Compose Multiplatform 在 Android 上走原生 View/Compose 管线，在 iOS/Desktop 上通常通过 Skia 渲染。相同 Composable 在不同平台的字体、文本测量、滚动惯性和无障碍行为并不完全一致。跨端共享的是 UI 描述和状态逻辑，不是像素级渲染结果；验收必须分平台做视觉和交互回归。",

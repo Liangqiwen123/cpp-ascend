@@ -19,7 +19,7 @@ export const ATLAS_DOMAINS = [
     title: "Android 应用与架构",
     tagline: "从组件生命周期到生产级架构",
     description:
-      "16 个专题：Activity/Fragment、View、RecyclerView、Compose、MVVM/MVI、协程、Jetpack 数据层、性能与 ANR、权限隐私、后台任务、网络离线、相机媒体、大屏适配、无障碍、测试与安全。",
+      "16 个章节：Activity/Fragment、View、RecyclerView、Compose、MVVM/MVI、协程、Jetpack 数据层、性能与 ANR、权限隐私、后台任务、网络离线、相机媒体、大屏适配、无障碍、测试与安全。",
     icon: "smartphone",
     accent: "blue",
     range: "01—16",
@@ -30,7 +30,7 @@ export const ATLAS_DOMAINS = [
     title: "Jetpack 与 Compose",
     tagline: "把 Compose 的运行时讲透",
     description:
-      "12 个专题：Composition、Snapshot、Modifier、副作用、Navigation、Hilt、性能、互操作、动画、测试、无障碍与自适应布局。",
+      "12 个章节：Composition、Snapshot、Modifier、副作用、Navigation、Hilt、性能、互操作、动画、测试、无障碍与自适应布局。",
     icon: "layers",
     accent: "mint",
     range: "17—28",
@@ -41,7 +41,7 @@ export const ATLAS_DOMAINS = [
     title: "Android Framework",
     tagline: "从 Zygote 到 SurfaceFlinger",
     description:
-      "24 个专题：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、SurfaceFlinger/渲染、ART/GC、HAL/SELinux 与 Framework 安全。",
+      "24 个章节：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、SurfaceFlinger/渲染、ART/GC、HAL/SELinux 与 Framework 安全。",
     icon: "settings",
     accent: "rose",
     range: "29—52",
