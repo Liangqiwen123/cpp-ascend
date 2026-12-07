@@ -20,7 +20,7 @@ import { CHAPTER_CHECKS, TOTAL_CHAPTER_CHECKS } from "../src/data/atlas/chapter-
 
 const errors = [];
 const expectedTracks = 6;
-const expectedPerTrack = 12;
+const expectedPerTrack = 24;
 
 if (TRACKS.length !== expectedTracks) errors.push(`expected ${expectedTracks} tracks, got ${TRACKS.length}`);
 if (LESSONS.length !== expectedTracks * expectedPerTrack) {
@@ -33,9 +33,13 @@ for (const track of TRACKS) {
   if (modules.length !== 3) errors.push(`${track.id}: expected 3 modules, got ${modules.length}`);
   if (lessons.length !== expectedPerTrack) errors.push(`${track.id}: expected ${expectedPerTrack} lessons, got ${lessons.length}`);
   for (const module of modules) {
-    if (module.lessons.length !== 4) errors.push(`${track.id}/${module.id}: expected 4 lessons, got ${module.lessons.length}`);
+    if (module.lessons.length !== 8) errors.push(`${track.id}/${module.id}: expected 8 lessons, got ${module.lessons.length}`);
   }
 }
+
+if (TOTAL_TESTS !== 430) errors.push(`expected 430 tests, got ${TOTAL_TESTS}`);
+if (TOTAL_QUIZZES !== 288) errors.push(`expected 288 quizzes, got ${TOTAL_QUIZZES}`);
+if (TOTAL_INTERVIEWS !== 288) errors.push(`expected 288 interviews, got ${TOTAL_INTERVIEWS}`);
 
 const ids = new Set();
 for (const lesson of LESSONS) {

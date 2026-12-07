@@ -48,6 +48,7 @@ import {
   percent,
 } from "./utils.js";
 import { highlightCpp } from "./highlight.js";
+import { getLessonDiagram } from "./data/lesson-diagrams.js";
 
 const app = document.getElementById("app");
 const toastRoot = document.getElementById("toast-root");
@@ -1338,6 +1339,47 @@ function renderTrackCard(track, compact = false) {
   `;
 }
 
+function renderLessonDiagram(lesson) {
+  const diagram = getLessonDiagram(lesson);
+  return `
+    <figure class="atlas-diagram lesson-diagram" aria-label="${escapeAttr(diagram.title)}">
+      <div class="atlas-diagram-head">
+        <span class="mono">DIAGRAM · ${escapeHtml(diagram.label)}</span>
+        <span>${escapeHtml(diagram.title)}</span>
+      </div>
+      <div class="diagram-flow">
+        ${diagram.nodes
+          .map(
+            (node, index) => `
+          <div class="diagram-node"><span>${pad(index + 1)}</span><strong>${escapeHtml(node)}</strong></div>
+          ${index < diagram.nodes.length - 1 ? `<span class="diagram-arrow" aria-hidden="true">→</span>` : ""}`,
+          )
+          .join("")}
+      </div>
+      <figcaption><strong>${escapeHtml(diagram.title)}</strong><span>${escapeHtml(diagram.note)}</span></figcaption>
+    </figure>
+  `;
+}
+
+function renderLessonLadder(lesson) {
+  const module = (MODULES_BY_TRACK.get(lesson.trackId) || []).find((item) => item.id === lesson.moduleId);
+  const index = module ? module.lessons.findIndex((item) => item.id === lesson.id) + 1 : 0;
+  const total = module?.lessons.length || 0;
+  return `
+    <div class="learning-ladder lesson-ladder">
+      <span class="learning-ladder-label">本关闭环</span>
+      <span class="learning-step"><b>01</b> 读概念</span>
+      <span class="learning-arrow">→</span>
+      <span class="learning-step"><b>02</b> 写代码</span>
+      <span class="learning-arrow">→</span>
+      <span class="learning-step"><b>03</b> 跑测试</span>
+      <span class="learning-arrow">→</span>
+      <span class="learning-step"><b>04</b> 讲原理</span>
+      <span class="learning-count">${module?.title || "Native Lab"} · 第 ${index}/${total} 关</span>
+    </div>
+  `;
+}
+
 function renderLessonPage(lesson) {
   const track = getTrack(lesson.trackId);
   const neighbors = getLessonNeighbors(lesson.id);
@@ -1393,6 +1435,9 @@ function renderLessonPage(lesson) {
               </div>
             </div>
           </header>
+
+          ${renderLessonDiagram(lesson)}
+          ${renderLessonLadder(lesson)}
 
           <section class="knowledge-section">
             <div class="section-label"><span>01</span> CONCEPT</div>

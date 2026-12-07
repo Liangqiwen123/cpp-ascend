@@ -1,15 +1,27 @@
 import { CORE_LESSONS } from "./core.js";
 import { CORE_EXTENDED_LESSONS } from "./core-extended.js";
+import { CORE_PLUS_A_LESSONS } from "./core-plus-a.js";
+import { CORE_PLUS_B_LESSONS } from "./core-plus-b.js";
 import { MODERN_LESSONS } from "./modern.js";
 import { MODERN_EXTENDED_LESSONS } from "./modern-extended.js";
+import { MODERN_PLUS_A_LESSONS } from "./modern-plus-a.js";
+import { MODERN_PLUS_B_LESSONS } from "./modern-plus-b.js";
 import { ANDROID_LESSONS } from "./performance.js";
 import { ANDROID_EXTENDED_LESSONS } from "./android-extended.js";
+import { ANDROID_LAB_PLUS_A_LESSONS } from "./android-lab-plus-a.js";
+import { ANDROID_LAB_PLUS_B_LESSONS } from "./android-lab-plus-b.js";
 import { INFERENCE_LESSONS } from "./inference.js";
 import { INFERENCE_EXTENDED_LESSONS } from "./inference-extended.js";
+import { INFERENCE_LAB_PLUS_A_LESSONS } from "./inference-lab-plus-a.js";
+import { INFERENCE_LAB_PLUS_B_LESSONS } from "./inference-lab-plus-b.js";
 import { SYSTEMS_LESSONS } from "./systems.js";
 import { SYSTEMS_EXTENDED_LESSONS } from "./systems-extended.js";
+import { SYSTEMS_LAB_PLUS_A_LESSONS } from "./systems-lab-plus-a.js";
+import { SYSTEMS_LAB_PLUS_B_LESSONS } from "./systems-lab-plus-b.js";
 import { CAPSTONE_LESSONS } from "./capstones.js";
 import { CAPSTONE_EXTENDED_LESSONS } from "./capstones-extended.js";
+import { CAPSTONE_LAB_PLUS_A_LESSONS } from "./capstone-lab-plus-a.js";
+import { CAPSTONE_LAB_PLUS_B_LESSONS } from "./capstone-lab-plus-b.js";
 import { DEEP_DIVES } from "./deep-dives.js";
 import { QUIZZES } from "./quizzes.js";
 import { CURRICULUM, TRACK_SEQUENCES } from "./curriculum.js";
@@ -20,16 +32,28 @@ export { TRACKS, DIFFICULTY, COMPILERS, SITE } from "./tracks.js";
 const RAW_LESSONS = [
   ...CORE_LESSONS,
   ...CORE_EXTENDED_LESSONS,
+  ...CORE_PLUS_A_LESSONS,
+  ...CORE_PLUS_B_LESSONS,
   ...MODERN_LESSONS,
   ...MODERN_EXTENDED_LESSONS,
+  ...MODERN_PLUS_A_LESSONS,
+  ...MODERN_PLUS_B_LESSONS,
   ...ANDROID_LESSONS,
   ...ANDROID_EXTENDED_LESSONS,
+  ...ANDROID_LAB_PLUS_A_LESSONS,
+  ...ANDROID_LAB_PLUS_B_LESSONS,
   ...INFERENCE_LESSONS,
   ...INFERENCE_EXTENDED_LESSONS,
+  ...INFERENCE_LAB_PLUS_A_LESSONS,
+  ...INFERENCE_LAB_PLUS_B_LESSONS,
   ...SYSTEMS_LESSONS,
   ...SYSTEMS_EXTENDED_LESSONS,
+  ...SYSTEMS_LAB_PLUS_A_LESSONS,
+  ...SYSTEMS_LAB_PLUS_B_LESSONS,
   ...CAPSTONE_LESSONS,
   ...CAPSTONE_EXTENDED_LESSONS,
+  ...CAPSTONE_LAB_PLUS_A_LESSONS,
+  ...CAPSTONE_LAB_PLUS_B_LESSONS,
 ];
 
 const RAW_MAP = new Map();

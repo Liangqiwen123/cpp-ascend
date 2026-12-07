@@ -10,6 +10,8 @@
 
 ![章节化阅读与知识点检查](docs/chapter-preview.png)
 
+![Native Lab 144 关与图解](docs/lab-preview.png)
+
 > 仓库名 `cpp-ascend` 是项目早期名称，线上站点已更名为 **Native Atlas**。保留旧仓库地址是为了不破坏已有链接。
 
 ## 这是什么
@@ -17,21 +19,21 @@
 Native Atlas 有两套互补的学习体系：
 
 1. **Native Atlas 知识图谱**：7 个领域、168 个面试级章节，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个章节都有机制讲解、真实故障、取舍、6 道面试追问和 3 道自测。
-2. **Native Lab 可编译实验室**：72 个可编译关卡、214 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
+2. **Native Lab 可编译实验室**：144 个可编译关卡、430 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
 
-面试题库把两套体系里的 **1152 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
+面试题库把两套体系里的 **1296 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
 
 ## 内容规模
 
 - **7 个 Atlas 领域**
 - **168 个 Atlas 章节**
 - **18 个 Native Lab 模块**
-- **72 个 Native Lab 关卡**
-- **1152 道面试追问**
-- **144 道 Native Lab 自测 + 504 道 Atlas 综合自测**
+- **144 个 Native Lab 关卡**
+- **1296 道面试追问**
+- **288 道 Native Lab 自测 + 504 道 Atlas 综合自测**
 - **840 个知识点检查**
-- **214 个自动测试**
-- **约 160 小时学习量**
+- **430 个自动测试**
+- **约 203 小时学习量**
 
 ## Native Atlas 领域
 
@@ -47,7 +49,7 @@ Native Atlas 有两套互补的学习体系：
 
 ### Android Framework 子系统拆分
 
-Framework 领域扩到 24 个章节，按 6 个模块组织：
+Framework 领域扩到 48 个章节，按 6 个模块组织：
 
 - **启动与进程**：init → Zygote → SystemServer、fork/socket、AMS 进程启动、oom_adj/LMK/PSI
 - **IPC 与组件**：Binder 线程池、AIDL、AMS/ATMS、Activity 启动全链路、Task/ActivityRecord、launchMode/taskAffinity
@@ -60,12 +62,21 @@ Framework 领域扩到 24 个章节，按 6 个模块组织：
 
 | 路径 | 核心内容 | 关卡 |
 | --- | --- | --- |
-| Native 语言地基 | 表达式、数组/迭代器、字符串/流、结构体/枚举、调试、预处理 | 01–12 |
-| 现代 C++ 工程 | 类、继承、运算符、异常、动态内存、I/O、RAII、模板、并发 | 13–24 |
-| 性能与 Android NDK | NEON、Gradle/CMake、JNI 数组/DirectBuffer、native 线程、内存与 profiling | 25–36 |
-| 端侧推理 | 张量、GEMM、卷积、量化、Softmax、融合、计算图、Attention、内存规划 | 37–48 |
-| 编译、链接与运行 | IR/优化、TLS/CRT、交叉编译、沙箱安全、ELF、动态链接、ABI | 49–60 |
-| 综合挑战 | JSON、分配器、线程池、JNI、符号化、Softmax、图执行、端到端推理 | 61–72 |
+| Native 语言地基 | 表达式、数组/迭代器、字符串/流、结构体/枚举、调试、预处理 | 01–24 |
+| 现代 C++ 工程 | 类、继承、运算符、异常、动态内存、I/O、RAII、模板、并发 | 25–48 |
+| 性能与 Android NDK | NEON、Gradle/CMake、JNI 数组/DirectBuffer、native 线程、内存与 profiling | 49–72 |
+| 端侧推理 | 张量、GEMM、卷积、量化、Softmax、融合、计算图、Attention、内存规划 | 73–96 |
+| 编译、链接与运行 | IR/优化、TLS/CRT、交叉编译、沙箱安全、ELF、动态链接、ABI | 97–120 |
+| 综合挑战 | JSON、分配器、线程池、JNI、符号化、Softmax、图执行、端到端推理 | 121–144 |
+
+## Native Lab：18 个模块 × 8 关
+
+Native Lab 也按同一结构扩到 144 关：
+
+- 18 个模块，每个模块 8 关
+- 每关 3 个自动测试 + 2 道自测 = 5 个交互单元
+- 每个模块 8 × 5 = **40 个可交互小单元**
+- 全部关卡使用真实 C++20 编译与自动测试
 
 ## 每个模块 8 章
 
@@ -180,7 +191,7 @@ python3 -m http.server 4173
 ## 校验
 
 ```bash
-# 校验 72 个 Lab 参考实现与 214 个测试
+# 校验 144 个 Lab 参考实现与 430 个测试
 node scripts/validate.mjs
 
 # 校验 84 个 Atlas 章节、7 个领域、18 个 Lab 模块
@@ -200,7 +211,7 @@ native-atlas/
 │   ├── editor.js               # C++ 编辑器
 │   ├── data/
 │   │   ├── atlas/              # 7 个领域 × 8 个章节
-│   │   ├── curriculum.js       # 72 个 Lab 的模块编排
+│   │   ├── curriculum.js       # 144 个 Lab 的模块编排
 │   │   ├── *-extended.js       # 扩写的 Lab 课程
 │   │   └── ...
 │   └── styles.css
