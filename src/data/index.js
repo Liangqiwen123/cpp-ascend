@@ -76,6 +76,12 @@ import { CAPSTONE_LESSONS } from "./capstones.js";
 import { CAPSTONE_EXTENDED_LESSONS } from "./capstones-extended.js";
 import { CAPSTONE_LAB_PLUS_A_LESSONS } from "./capstone-lab-plus-a.js";
 import { CAPSTONE_LAB_PLUS_B_LESSONS } from "./capstone-lab-plus-b.js";
+import { CAPSTONE_LAB_PLUS2_A_LESSONS } from "./capstone-lab-plus2-a.js";
+import { CAPSTONE_LAB_PLUS2_B_LESSONS } from "./capstone-lab-plus2-b.js";
+import { CAPSTONE_LAB_PLUS2_C_LESSONS } from "./capstone-lab-plus2-c.js";
+import { CAPSTONE_LAB_PLUS2_D_LESSONS } from "./capstone-lab-plus2-d.js";
+import { CAPSTONE_LAB_PLUS2_E_LESSONS } from "./capstone-lab-plus2-e.js";
+import { CAPSTONE_LAB_PLUS2_F_LESSONS } from "./capstone-lab-plus2-f.js";
 import { DEEP_DIVES } from "./deep-dives.js";
 import { QUIZZES } from "./quizzes.js";
 import { CURRICULUM, TRACK_SEQUENCES } from "./curriculum.js";
@@ -162,6 +168,12 @@ const RAW_LESSONS = [
   ...CAPSTONE_EXTENDED_LESSONS,
   ...CAPSTONE_LAB_PLUS_A_LESSONS,
   ...CAPSTONE_LAB_PLUS_B_LESSONS,
+  ...CAPSTONE_LAB_PLUS2_A_LESSONS,
+  ...CAPSTONE_LAB_PLUS2_B_LESSONS,
+  ...CAPSTONE_LAB_PLUS2_C_LESSONS,
+  ...CAPSTONE_LAB_PLUS2_D_LESSONS,
+  ...CAPSTONE_LAB_PLUS2_E_LESSONS,
+  ...CAPSTONE_LAB_PLUS2_F_LESSONS,
 ];
 
 const RAW_MAP = new Map();

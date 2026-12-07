@@ -104,19 +104,19 @@ export const CURRICULUM = {
       id: "capstone-language",
       title: "语言与算法挑战",
       summary: "文本检索、JSON、分配器与线程池",
-      lessons: ["capstone-text-index", "capstone-json", "capstone-allocator", "capstone-threadpool", "capstone-lru", "capstone-ring-buffer", "capstone-string-algo", "capstone-bitmap"],
+      lessons: ["capstone-text-index", "capstone-json", "capstone-allocator", "capstone-threadpool", "capstone-lru", "capstone-ring-buffer", "capstone-string-algo", "capstone-bitmap", "capstone-trie", "capstone-regex-engine", "capstone-csv-query", "capstone-object-pool", "capstone-task-graph", "capstone-lockfree-queue", "capstone-bloom", "capstone-skiplist", "capstone-diff", "capstone-compress", "capstone-topk", "capstone-scheduler"],
     },
     {
       id: "capstone-systems",
       title: "系统与边界挑战",
       summary: "JNI、崩溃符号化、Softmax 与图执行",
-      lessons: ["capstone-jni", "capstone-debug", "capstone-softmax", "capstone-graph", "capstone-jni-callback", "capstone-crash-parser", "capstone-quant-softmax", "capstone-graph-opt"],
+      lessons: ["capstone-jni", "capstone-debug", "capstone-softmax", "capstone-graph", "capstone-jni-callback", "capstone-crash-parser", "capstone-quant-softmax", "capstone-graph-opt", "capstone-elf-loader", "capstone-linker", "capstone-abi-checker", "capstone-symbolizer", "capstone-sanitizer-report", "capstone-jni-bridge", "capstone-elf-inspector", "capstone-stack-unwind", "capstone-coredump", "capstone-jni-thread", "capstone-security-audit", "capstone-build-system"],
     },
     {
       id: "capstone-end",
       title: "端到端挑战",
       summary: "融合 GEMM、量化推理、链接器与推理运行时",
-      lessons: ["capstone-fused-gemm", "capstone-quant-infer", "capstone-mini-linker", "capstone-edge-runtime", "capstone-gemm-tile", "capstone-int8-runtime", "capstone-linker-symbol", "capstone-edge-pipeline"],
+      lessons: ["capstone-fused-gemm", "capstone-quant-infer", "capstone-mini-linker", "capstone-edge-runtime", "capstone-gemm-tile", "capstone-int8-runtime", "capstone-linker-symbol", "capstone-edge-pipeline", "capstone-llm-runtime", "capstone-attention-kernel", "capstone-kv-manager", "capstone-graph-compiler", "capstone-model-loader", "capstone-infer-server", "capstone-bench-suite", "capstone-edge-deploy", "capstone-memory-planner", "capstone-operator-fusion", "capstone-quant-pipeline", "capstone-e2e-demo"],
     },
   ],
 };
