@@ -17,6 +17,11 @@ import {
   TOTAL_ATLAS_QUIZZES,
 } from "../src/data/atlas/index.js";
 import { CHAPTER_CHECKS, TOTAL_CHAPTER_CHECKS } from "../src/data/atlas/chapter-checks.js";
+import {
+  ATLAS_CAPSTONES,
+  TOTAL_ATLAS_CAPSTONES,
+  TOTAL_CAPSTONE_QUESTIONS,
+} from "../src/data/atlas/capstones.js";
 
 const errors = [];
 const expectedTracks = 6;
@@ -70,6 +75,8 @@ if (ATLAS_TOPICS.length !== 168) errors.push(`expected 168 atlas topics, got ${A
 if (TOTAL_ATLAS_INTERVIEWS !== 1008) errors.push(`expected 1008 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
 if (TOTAL_ATLAS_QUIZZES !== 504) errors.push(`expected 504 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
 if (TOTAL_CHAPTER_CHECKS !== 840) errors.push(`expected 840 chapter checks, got ${TOTAL_CHAPTER_CHECKS}`);
+if (TOTAL_ATLAS_CAPSTONES !== 168) errors.push(`expected 168 atlas capstones, got ${TOTAL_ATLAS_CAPSTONES}`);
+if (TOTAL_CAPSTONE_QUESTIONS !== 504) errors.push(`expected 504 capstone questions, got ${TOTAL_CAPSTONE_QUESTIONS}`);
 const EXPECTED_DOMAIN_TOPICS = {
   "android-app": 32,
   jetpack: 24,
@@ -160,6 +167,30 @@ for (const [domainId, minimum] of Object.entries(CHAPTER_CHECK_MINIMUMS)) {
 }
 
 
+
+for (const topic of ATLAS_TOPICS) {
+  const capstone = ATLAS_CAPSTONES[topic.id];
+  if (!capstone) {
+    errors.push(`${topic.id}: missing comprehensive scenario`);
+    continue;
+  }
+  if (!capstone.title || !capstone.scenario || capstone.scenario.length < 60) {
+    errors.push(`${topic.id}: invalid scenario text`);
+  }
+  if (!Array.isArray(capstone.questions) || capstone.questions.length !== 3) {
+    errors.push(`${topic.id}: expected 3 capstone questions`);
+    continue;
+  }
+  for (const [index, question] of capstone.questions.entries()) {
+    if (!question.q || !Array.isArray(question.options) || question.options.length !== 4) {
+      errors.push(`${topic.id}: invalid capstone question ${index}`);
+    } else if (new Set(question.options).size !== 4 || question.answer < 0 || question.answer > 3) {
+      errors.push(`${topic.id}: invalid capstone options/answer ${index}`);
+    }
+    if (!question.explanation) errors.push(`${topic.id}: missing capstone explanation ${index}`);
+  }
+}
+
 console.log(
   JSON.stringify(
     {
@@ -168,6 +199,8 @@ console.log(
       atlasInterviews: TOTAL_ATLAS_INTERVIEWS,
       atlasQuizzes: TOTAL_ATLAS_QUIZZES,
       chapterChecks: TOTAL_CHAPTER_CHECKS,
+      capstones: TOTAL_ATLAS_CAPSTONES,
+      capstoneQuestions: TOTAL_CAPSTONE_QUESTIONS,
       atlasMinutes: TOTAL_ATLAS_MINUTES,
       lessons: LESSONS.length,
       tracks: TRACKS.length,

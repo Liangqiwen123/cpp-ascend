@@ -31,6 +31,7 @@ import {
 } from "./data/atlas/index.js";
 import { getChapterChecks, TOTAL_CHAPTER_CHECKS } from "./data/atlas/chapter-checks.js";
 import { getTopicDiagram } from "./data/atlas/diagrams.js";
+import { getAtlasCapstone, TOTAL_ATLAS_CAPSTONES } from "./data/atlas/capstones.js";
 import { CodeEditor } from "./editor.js";
 import { CompilerServiceError, runCpp, runExercise } from "./compiler.js";
 import { brandMark, icon } from "./icons.js";
@@ -495,7 +496,7 @@ function renderHome() {
             </div>
             <div class="hero-note">
               ${icon("check-circle", 15)}
-              Native Lab 真实编译 · Atlas 章节化 · ${TOTAL_CHAPTER_CHECKS} 个知识点检查
+              Native Lab 真实编译 · Atlas 章节化 · ${TOTAL_CHAPTER_CHECKS} 个知识点检查 · ${TOTAL_ATLAS_CAPSTONES} 个场景测试
             </div>
             <div class="hero-metrics">
               <div class="hero-metric">
@@ -786,6 +787,7 @@ function renderAtlasPage() {
             <span><strong>${totalQuestions}</strong> 面试题</span>
             <span><strong>${TOTAL_ATLAS_QUIZZES}</strong> 综合自测</span>
             <span><strong>${TOTAL_CHAPTER_CHECKS}</strong> 知识点检查</span>
+            <span><strong>${TOTAL_ATLAS_CAPSTONES}</strong> 场景测试</span>
             <span><strong>${Math.round(TOTAL_ATLAS_MINUTES / 60)}</strong> 小时</span>
           </div>
           <div class="hero-actions">
@@ -943,6 +945,117 @@ function renderLearningLadder(chapterCount) {
       <span class="learning-count">${chapterCount} 节 · 5 个检查</span>
     </div>
   `;
+}
+
+function capstoneQuestionKey(topicId, index) {
+  return `capstone:${topicId}:${index}`;
+}
+
+function isCapstoneQuestionDone(topicId, index) {
+  return store.isCompleted(capstoneQuestionKey(topicId, index));
+}
+
+function capstoneScore(topicId) {
+  const capstone = getAtlasCapstone(topicId);
+  if (!capstone) return { done: 0, total: 0 };
+  return {
+    done: capstone.questions.filter((_, index) => isCapstoneQuestionDone(topicId, index)).length,
+    total: capstone.questions.length,
+  };
+}
+
+function completedCapstoneCount() {
+  return Object.keys(store.getState().completed).filter((key) => /^capstone:[^:]+$/.test(key)).length;
+}
+
+function renderAtlasCapstone(topic) {
+  const capstone = getAtlasCapstone(topic.id);
+  if (!capstone) return "";
+  const score = capstoneScore(topic.id);
+  return `
+    <section class="capstone-section" id="capstone">
+      <div class="capstone-topline">
+        <div class="section-label"><span>04</span> CAPSTONE · SCENARIO</div>
+        <div class="capstone-score" id="capstone-score">${score.done} / ${score.total}</div>
+      </div>
+      <div class="capstone-heading">
+        <div>
+          <h2>把本章知识放进一个真实场景</h2>
+          <p>不是复述概念，而是让你判断现场、做取舍、给出验证指标。三题都答对，才算通过综合测试。</p>
+        </div>
+        <span class="quiz-progress">${score.total} QUESTIONS</span>
+      </div>
+      <div class="capstone-scenario">
+        <div class="capstone-scenario-label">SCENARIO</div>
+        <h3>${escapeHtml(capstone.title)}</h3>
+        <p>${escapeHtml(capstone.scenario)}</p>
+      </div>
+      <div class="capstone-questions">
+        ${capstone.questions
+          .map((question, questionIndex) => {
+            const done = isCapstoneQuestionDone(topic.id, questionIndex);
+            return `
+          <article class="capstone-question ${done ? "is-done" : ""}" data-capstone-card="${topic.id}-${questionIndex}">
+            <div class="capstone-question-head"><span>QUESTION ${pad(questionIndex + 1)}</span><span>${done ? "已通过" : "综合判断"}</span></div>
+            <p class="capstone-question-q">${escapeHtml(question.q)}</p>
+            <div class="capstone-options">
+              ${question.options
+                .map(
+                  (option, optionIndex) => `
+                <button class="capstone-option ${done && optionIndex === question.answer ? "is-correct" : ""}" data-action="answer-capstone" data-topic="${topic.id}" data-question="${questionIndex}" data-option="${optionIndex}" ${done ? "disabled" : ""}>
+                  <span class="option-key">${String.fromCharCode(65 + optionIndex)}</span>
+                  <span>${escapeHtml(option)}</span>
+                </button>`,
+                )
+                .join("")}
+            </div>
+            <div class="capstone-feedback ${done ? "is-visible" : ""}" id="capstone-feedback-${topic.id}-${questionIndex}">
+              ${done ? `<strong>${icon("check-circle", 14)} 通过</strong><p>${escapeHtml(question.explanation)}</p>` : ""}
+            </div>
+          </article>`;
+          })
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function answerCapstone(topicId, questionIndex, optionIndex) {
+  const topic = getAtlasTopic(topicId);
+  const capstone = getAtlasCapstone(topicId);
+  if (!topic || !capstone) return;
+  const question = capstone.questions[questionIndex];
+  if (!question || isCapstoneQuestionDone(topicId, questionIndex)) return;
+  const card = document.querySelector(`[data-capstone-card="${topicId}-${questionIndex}"]`);
+  const feedback = document.getElementById(`capstone-feedback-${topicId}-${questionIndex}`);
+  if (!card) return;
+  if (optionIndex !== question.answer) {
+    const chosen = card.querySelector(`[data-option="${optionIndex}"]`);
+    if (chosen) chosen.classList.add("is-wrong");
+    if (feedback) {
+      feedback.classList.add("is-visible", "is-error");
+      feedback.innerHTML = `<strong>${icon("x", 14)} 再想一步</strong><p>${escapeHtml(question.explanation)}</p>`;
+    }
+    return;
+  }
+  store.markCompleted(capstoneQuestionKey(topicId, questionIndex));
+  card.classList.add("is-done");
+  card.querySelectorAll(".capstone-option").forEach((button, index) => {
+    button.disabled = true;
+    if (index === question.answer) button.classList.add("is-correct");
+  });
+  if (feedback) {
+    feedback.classList.remove("is-error");
+    feedback.classList.add("is-visible");
+    feedback.innerHTML = `<strong>${icon("check-circle", 14)} 通过</strong><p>${escapeHtml(question.explanation)}</p>`;
+  }
+  const score = capstoneScore(topicId);
+  const scoreNode = document.getElementById("capstone-score");
+  if (scoreNode) scoreNode.textContent = `${score.done} / ${score.total}`;
+  if (score.done === score.total) {
+    store.markCompleted(`capstone:${topicId}`);
+    showToast("综合能力测试通过。", "success", 2200);
+  }
 }
 
 function buildAtlasChapters(topic) {
@@ -1165,6 +1278,7 @@ function renderAtlasTopicPage(topic) {
   const chapters = buildAtlasChapters(topic);
   const checks = getChapterChecks(topic.id);
   const checksDone = checks.filter((check) => isChapterCheckDone(topic.id, check.keyPoint)).length;
+  const capstone = getAtlasCapstone(topic.id);
 
   return `
     <div class="page atlas-topic-page">
@@ -1186,6 +1300,7 @@ function renderAtlasTopicPage(topic) {
               ${checks.length ? `<span>${icon("target", 14)} ${checks.length} 个知识点检查</span>` : ""}
               <span>${icon("lightbulb", 14)} ${topic.quiz.length} 道综合自测</span>
               <span>${icon("terminal", 14)} ${topic.interview.length} 道面试</span>
+              ${capstone ? `<span>${icon("target", 14)} ${capstone.questions.length} 道场景题</span>` : ""}
               <span class="lesson-state ${completed ? "is-done" : ""}" id="topic-state">${icon(completed ? "check-circle" : "flag", 14)}${completed ? "已掌握" : "待掌握"}</span>
             </div>
             <div class="lesson-tags">${topic.tags.map((tag) => `<span>${tag}</span>`).join("")}</div>
@@ -1217,9 +1332,10 @@ function renderAtlasTopicPage(topic) {
 
           ${renderQuiz(topic)}
           ${renderInterview(topic)}
+          ${renderAtlasCapstone(topic)}
 
           <section class="mastery-section">
-            <div><div class="section-label"><span>04</span> MASTERY</div><h2>能讲清每个知识点，才算掌握</h2><p>做完章节检查、综合自测，再合上答案口述面试题，最后标记本章。</p></div>
+            <div><div class="section-label"><span>05</span> MASTERY</div><h2>能讲清每个知识点，才算掌握</h2><p>做完章节检查、综合自测、场景测试，再合上答案口述面试题，最后标记本章。</p></div>
             <button class="btn ${completed ? "btn-ghost" : "btn-primary"}" data-action="complete-topic" data-topic="${topic.id}">${completed ? "已掌握" : "标记本章已掌握"} ${icon(completed ? "check-circle" : "check", 16)}</button>
           </section>
 
@@ -1982,6 +2098,7 @@ function renderProgress() {
   const atlas = atlasStats();
   const userStats = store.getState().stats;
   const checksDone = completedChapterCheckCount();
+  const capstonesDone = completedCapstoneCount();
   const dates = store
     .getCompletionDates()
     .map((item) => {
@@ -2046,6 +2163,7 @@ function renderProgress() {
           <div class="stat-card"><span class="stat-label">RUNS</span><strong>${userStats.runs}</strong><span>编译运行</span></div>
           <div class="stat-card"><span class="stat-label">ATLAS MASTERED</span><strong>${atlas.completed}<small> / ${atlas.total}</small></strong><span>知识章节</span></div>
           <div class="stat-card"><span class="stat-label">KNOWLEDGE CHECKS</span><strong>${checksDone}<small> / ${TOTAL_CHAPTER_CHECKS}</small></strong><span>章节检查</span></div>
+          <div class="stat-card"><span class="stat-label">CAPSTONES</span><strong>${capstonesDone}<small> / ${TOTAL_ATLAS_CAPSTONES}</small></strong><span>综合场景</span></div>
         </section>
 
         <section class="progress-section">
@@ -2191,8 +2309,10 @@ function buildBadges() {
     { icon: "spark", title: "全栈通关", description: `完成全部 ${stats.total} 个 Native Lab 关卡`, unlocked: stats.completed === stats.total },
     { icon: "globe", title: "Atlas 探索者", description: "掌握 10 个 Atlas 章节", unlocked: atlas.completed >= 10 },
     { icon: "target", title: "知识点猎手", description: "通过 50 个章节检查", unlocked: completedChapterCheckCount() >= 50 },
+    { icon: "compass", title: "场景拆解者", description: "通过 20 个综合场景测试", unlocked: completedCapstoneCount() >= 20 },
     { icon: "compass", title: "全景图谱", description: `掌握全部 ${atlas.total} 个 Atlas 章节`, unlocked: atlas.completed === atlas.total },
     { icon: "check-circle", title: "逐点通关", description: `通过全部 ${TOTAL_CHAPTER_CHECKS} 个章节检查`, unlocked: completedChapterCheckCount() === TOTAL_CHAPTER_CHECKS },
+    { icon: "trophy", title: "场景全通关", description: `通过全部 ${TOTAL_ATLAS_CAPSTONES} 个综合场景`, unlocked: completedCapstoneCount() === TOTAL_ATLAS_CAPSTONES },
   ];
 }
 
@@ -3065,6 +3185,10 @@ function handleAction(action, element) {
   }
   if (action === "answer-chapter-check") {
     answerChapterCheck(element.dataset.topic, Number(element.dataset.keypoint), Number(element.dataset.option));
+    return;
+  }
+  if (action === "answer-capstone") {
+    answerCapstone(element.dataset.topic, Number(element.dataset.question), Number(element.dataset.option));
     return;
   }
   if (action === "copy-code") return copyElementText(element.dataset.target);
