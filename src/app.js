@@ -50,6 +50,7 @@ import {
 } from "./utils.js";
 import { highlightCpp } from "./highlight.js";
 import { getLessonDiagram } from "./data/lesson-diagrams.js";
+import { MODULE_PROJECTS, MODULE_PROJECT_MAP, TOTAL_PROJECT_TESTS } from "./data/module-projects.js";
 
 const app = document.getElementById("app");
 const toastRoot = document.getElementById("toast-root");
@@ -175,10 +176,23 @@ int main() {
   },
 ];
 
+const MODULE_INDEX = new Map();
+for (const track of TRACKS) {
+  for (const module of MODULES_BY_TRACK.get(track.id) || []) {
+    MODULE_INDEX.set(module.id, { ...module, trackId: track.id, track });
+  }
+}
+const MODULE_BY_LESSON = new Map();
+for (const module of MODULE_INDEX.values()) {
+  for (const lesson of module.lessons) MODULE_BY_LESSON.set(lesson.id, module);
+}
+const PROJECT_BY_MODULE = new Map(MODULE_PROJECTS.map((project) => [project.moduleId, project]));
+
 const state = {
   route: parseRoute(),
   editor: null,
   lesson: null,
+  project: null,
   running: false,
   runToken: 0,
   online: navigator.onLine,
@@ -212,6 +226,8 @@ function parseRoute() {
   if (path === "/interview") return { name: "interview" };
   const match = path.match(/^\/learn\/([a-z0-9-]+)$/);
   if (match && LESSON_MAP.has(match[1])) return { name: "lesson", id: match[1] };
+  const projectMatch = path.match(/^\/project\/([a-z0-9-]+)$/);
+  if (projectMatch && MODULE_PROJECT_MAP.has(projectMatch[1])) return { name: "project", id: projectMatch[1] };
   return { name: "not-found" };
 }
 
@@ -280,6 +296,7 @@ function renderApp({ preserveScroll = false } = {}) {
   state.running = false;
   state.editor = null;
   state.lesson = null;
+  state.project = null;
   state.quizAnswers.clear();
   document.body.classList.remove("sidebar-open", "modal-open");
 
@@ -290,6 +307,7 @@ function renderApp({ preserveScroll = false } = {}) {
   else if (route.name === "atlas") content = renderAtlasPage();
   else if (route.name === "atlas-topic") content = renderAtlasTopicPage(ATLAS_TOPIC_MAP.get(route.id));
   else if (route.name === "lesson") content = renderLessonPage(LESSON_MAP.get(route.id));
+  else if (route.name === "project") content = renderProjectPage(MODULE_PROJECT_MAP.get(route.id));
   else if (route.name === "playground") content = renderPlayground();
   else if (route.name === "progress") content = renderProgress();
   else if (route.name === "interview") content = renderInterviewBank();
@@ -307,6 +325,7 @@ function renderApp({ preserveScroll = false } = {}) {
   updateReadingProgress();
 
   if (route.name === "lesson") mountLessonPage();
+  if (route.name === "project") mountProjectPage();
   if (route.name === "atlas") mountAtlasPage();
   if (route.name === "atlas-topic") mountAtlasTopicPage();
   if (route.name === "playground") mountPlayground();
@@ -322,6 +341,9 @@ function updateDocumentTitle() {
   if (route.name === "lesson") {
     const lesson = LESSON_MAP.get(route.id);
     document.title = `${lesson.title} · Native Lab · Native Atlas`;
+  } else if (route.name === "project") {
+    const project = MODULE_PROJECT_MAP.get(route.id);
+    document.title = `${project.title} · 模块综合 · Native Lab`;
   } else if (route.name === "playground") {
     document.title = "自由编译训练场 · Native Atlas";
   } else if (route.name === "progress") {
@@ -345,7 +367,7 @@ function renderHeader() {
   const active = (name) =>
     route.name === name ||
     (name === "atlas" && route.name === "atlas-topic") ||
-    (name === "path" && route.name === "lesson")
+    (name === "path" && (route.name === "lesson" || route.name === "project"))
       ? "is-active"
       : "";
   const resume = getResumeLesson();
@@ -723,6 +745,8 @@ function renderPathPage() {
             <span><strong>${stats.completed}</strong> / ${stats.total} 已完成</span>
             <span><strong>${TOTAL_TESTS}</strong> 自动测试</span>
             <span><strong>${TOTAL_INTERVIEWS}</strong> 面试题</span>
+            <span><strong>${MODULE_PROJECTS.length}</strong> 模块综合项目</span>
+            <span><strong>${TOTAL_PROJECT_TESTS}</strong> 项目综合测试</span>
             <span><strong>${Math.round(TOTAL_MINUTES / 60)}</strong> 小时</span>
           </div>
           <div class="hero-actions">
@@ -1441,6 +1465,7 @@ function renderTrackCard(track, compact = false) {
                     `;
                   })
                   .join("")}
+                ${renderModuleProjectLink(module)}
               </div>`,
               )
               .join("")}
@@ -1492,6 +1517,103 @@ function renderLessonLadder(lesson) {
       <span class="learning-arrow">→</span>
       <span class="learning-step"><b>04</b> 讲原理</span>
       <span class="learning-count">${module?.title || "Native Lab"} · 第 ${index}/${total} 关</span>
+    </div>
+  `;
+}
+
+
+function renderModuleProjectLink(module) {
+  const project = PROJECT_BY_MODULE.get(module.id);
+  if (!project) return "";
+  const done = store.isCompleted(project.id);
+  return `
+    <a class="module-project-link ${done ? "is-done" : ""}" href="#/project/${project.id}">
+      <span class="module-project-icon">${icon(done ? "trophy" : "target", 17)}</span>
+      <span class="module-project-copy">
+        <strong>模块综合大练习</strong>
+        <span>${escapeHtml(project.title)}</span>
+      </span>
+      <span class="module-project-meta">${project.exercise.tests.length} tests ${icon("arrow-right", 14)}</span>
+    </a>
+  `;
+}
+
+function renderModuleProjectCTA(lesson) {
+  const module = MODULE_BY_LESSON.get(lesson.id);
+  if (!module || module.lessons[module.lessons.length - 1]?.id !== lesson.id) return "";
+  const project = PROJECT_BY_MODULE.get(module.id);
+  if (!project) return "";
+  const done = store.isCompleted(project.id);
+  return `
+    <section class="module-project-cta ${done ? "is-done" : ""}">
+      <div class="module-project-cta-icon">${icon(done ? "check-circle" : "trophy", 24)}</div>
+      <div>
+        <div class="section-label"><span>MODULE PROJECT</span> ${module.title}</div>
+        <h2>${done ? "模块综合项目已完成" : "最后一道关卡：模块综合大练习"}</h2>
+        <p>${escapeHtml(project.subtitle)} 把本模块的知识点串成一个完整程序，测试会同时检查边界、结构与行为。</p>
+      </div>
+      <a class="btn ${done ? "btn-ghost" : "btn-primary"}" href="#/project/${project.id}">
+        ${done ? "再次挑战" : "进入综合项目"} ${icon("arrow-right", 15)}
+      </a>
+    </section>
+  `;
+}
+
+function renderProjectPage(project) {
+  const module = MODULE_INDEX.get(project.moduleId);
+  const track = module?.track || getTrack(project.trackId);
+  const completed = store.isCompleted(project.id);
+  const diff = difficultyMeta(project.difficulty);
+  const pseudo = {
+    ...project,
+    order: (module?.lessons.length || 0) + 1,
+    moduleTitle: module?.title || "模块综合",
+    concepts: [],
+    deepDive: [],
+    quiz: [],
+    interview: [],
+  };
+  return `
+    <div class="page project-page">
+      <div class="container">
+        <div class="lesson-breadcrumb project-breadcrumb">
+          <a href="#/">首页</a>${icon("chevron-right", 12)}
+          <a href="#/path">${track.title}</a>${icon("chevron-right", 12)}
+          <a href="#/path">${module?.title || "模块"}</a>${icon("chevron-right", 12)}
+          <span>模块综合</span>
+        </div>
+        <header class="project-hero">
+          <div class="project-kicker">MODULE PROJECT · ${track.code} · ${module?.title || ""}</div>
+          <h1>${escapeHtml(project.title)}</h1>
+          <p class="lesson-subtitle">${escapeHtml(project.subtitle)}</p>
+          <div class="lesson-meta">
+            <span class="difficulty ${diff.className}"><i></i>${diff.label}</span>
+            <span>${icon("clock", 14)} ${project.minutes} 分钟</span>
+            <span>${icon("target", 14)} ${project.exercise.tests.length} 个综合测试</span>
+            <span>${icon("layers", 14)} 整合 ${module?.lessons.length || 0} 个关卡</span>
+            <span class="lesson-state ${completed ? "is-done" : ""}" id="lesson-state">${icon(completed ? "check-circle" : "flag", 14)} ${completed ? "已完成" : "待完成"}</span>
+          </div>
+          <div class="lesson-tags">${(project.tags || []).map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>
+          <div class="objectives-card">
+            <div class="objectives-icon">${icon("target", 21)}</div>
+            <div>
+              <div class="objectives-eyebrow">AFTER THIS PROJECT</div>
+              <h2>这道题会逼你整合</h2>
+              <ul>${(project.objectives || []).map((item) => `<li>${icon("check", 14)}<span>${escapeHtml(item)}</span></li>`).join("")}</ul>
+            </div>
+          </div>
+        </header>
+        <section class="project-overview">
+          <div class="section-label"><span>00</span> PROJECT BRIEF</div>
+          <h2>从模块知识到一个可运行程序</h2>
+          ${(project.overview || []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+        </section>
+        ${renderExercise(pseudo, completed)}
+        <div class="lesson-bottom-note">
+          <span>${icon("info", 14)} 这是模块级综合题，不替代前面的课时；它检查你能否把知识组合起来。</span>
+          <a href="#/path">${icon("arrow-left", 13)} 返回学习地图</a>
+        </div>
+      </div>
     </div>
   `;
 }
@@ -1565,6 +1687,7 @@ function renderLessonPage(lesson) {
           ${renderQuiz(lesson)}
           ${renderInterview(lesson)}
           ${renderExercise(lesson, completed)}
+          ${renderModuleProjectCTA(lesson)}
           ${renderLessonPager(neighbors)}
           <div class="lesson-bottom-note">
             <span>${icon("info", 14)} 内容是静态的，代码是真实的。遇到不确定的行为，改一行、跑一次。</span>
@@ -2099,6 +2222,7 @@ function renderProgress() {
   const userStats = store.getState().stats;
   const checksDone = completedChapterCheckCount();
   const capstonesDone = completedCapstoneCount();
+  const projectsDone = MODULE_PROJECTS.filter((project) => store.isCompleted(project.id)).length;
   const dates = store
     .getCompletionDates()
     .map((item) => {
@@ -2164,6 +2288,7 @@ function renderProgress() {
           <div class="stat-card"><span class="stat-label">ATLAS MASTERED</span><strong>${atlas.completed}<small> / ${atlas.total}</small></strong><span>知识章节</span></div>
           <div class="stat-card"><span class="stat-label">KNOWLEDGE CHECKS</span><strong>${checksDone}<small> / ${TOTAL_CHAPTER_CHECKS}</small></strong><span>章节检查</span></div>
           <div class="stat-card"><span class="stat-label">CAPSTONES</span><strong>${capstonesDone}<small> / ${TOTAL_ATLAS_CAPSTONES}</small></strong><span>综合场景</span></div>
+          <div class="stat-card"><span class="stat-label">MODULE PROJECTS</span><strong>${projectsDone}<small> / ${MODULE_PROJECTS.length}</small></strong><span>模块综合项目</span></div>
         </section>
 
         <section class="progress-section">
@@ -2469,6 +2594,32 @@ function mountLessonPage() {
   });
 }
 
+function mountProjectPage() {
+  const project = MODULE_PROJECT_MAP.get(state.route.id);
+  if (!project) return;
+  const module = MODULE_INDEX.get(project.moduleId);
+  const pseudo = {
+    ...project,
+    order: (module?.lessons.length || 0) + 1,
+    moduleTitle: module?.title || "模块综合",
+    concepts: [],
+    deepDive: [],
+    quiz: [],
+    interview: [],
+  };
+  state.project = project;
+  state.lesson = pseudo;
+  const mount = document.getElementById("editor-mount");
+  if (!mount) return;
+  const initialCode = store.getDraft(project.id) ?? project.exercise.starter;
+  state.editor = new CodeEditor(mount, {
+    value: initialCode,
+    label: `${project.title} 综合项目编辑器`,
+    onChange: debounce((value) => store.saveDraft(project.id, value), 220),
+    onRun: () => executeLessonRun(),
+  });
+}
+
 function mountPlayground() {
   const mount = document.getElementById("playground-editor");
   if (!mount) return;
@@ -2479,6 +2630,10 @@ function mountPlayground() {
     onChange: debounce((value) => store.saveDraft(PLAYGROUND_KEY, value), 220),
     onRun: () => executePlaygroundRun(),
   });
+}
+
+function isLabCodeRoute() {
+  return state.route.name === "lesson" || state.route.name === "project";
 }
 
 function setLessonBusy(busy, mode = "run") {
@@ -2532,7 +2687,7 @@ async function executeLessonRun() {
       stdin: lesson.exercise.tests[0]?.stdin || "",
       compiler: store.getCompiler(),
     });
-    if (token !== state.runToken || state.route.name !== "lesson") return;
+    if (token !== state.runToken || !isLabCodeRoute()) return;
     store.recordRun();
     renderConsoleResult(result, lesson);
     if (result.compileError) {
@@ -2596,7 +2751,7 @@ async function executeLessonSubmit() {
       },
     });
 
-    if (token !== state.runToken || state.route.name !== "lesson") return;
+    if (token !== state.runToken || !isLabCodeRoute()) return;
     store.recordSubmission(suite.total, suite.passed);
     renderTestResults(suite, lesson);
     if (suite.allPassed) {
@@ -3097,7 +3252,7 @@ function celebrate() {
 function updateReadingProgress() {
   const bar = document.getElementById("reading-progress");
   if (!bar) return;
-  if (state.route.name !== "lesson" && state.route.name !== "atlas-topic") {
+  if (!isLabCodeRoute() && state.route.name !== "atlas-topic") {
     bar.style.transform = "scaleX(0)";
     return;
   }

@@ -17,6 +17,7 @@ import {
   TOTAL_ATLAS_QUIZZES,
 } from "../src/data/atlas/index.js";
 import { CHAPTER_CHECKS, TOTAL_CHAPTER_CHECKS } from "../src/data/atlas/chapter-checks.js";
+import { MODULE_PROJECTS, TOTAL_PROJECT_TESTS } from "../src/data/module-projects.js";
 import {
   ATLAS_CAPSTONES,
   TOTAL_ATLAS_CAPSTONES,
@@ -45,6 +46,27 @@ for (const track of TRACKS) {
 if (TOTAL_TESTS !== 1510) errors.push(`expected 1510 tests, got ${TOTAL_TESTS}`);
 if (TOTAL_QUIZZES !== 720) errors.push(`expected 720 quizzes, got ${TOTAL_QUIZZES}`);
 if (TOTAL_INTERVIEWS !== 720) errors.push(`expected 720 interviews, got ${TOTAL_INTERVIEWS}`);
+
+const moduleIds = new Set(MODULES_BY_TRACK.values().flatMap((modules) => modules.map((module) => module.id)));
+if (MODULE_PROJECTS.length !== 18) errors.push(`expected 18 module projects, got ${MODULE_PROJECTS.length}`);
+const projectIds = new Set();
+const projectModules = new Set();
+for (const project of MODULE_PROJECTS) {
+  if (projectIds.has(project.id)) errors.push(`duplicate project id: ${project.id}`);
+  projectIds.add(project.id);
+  if (!moduleIds.has(project.moduleId)) errors.push(`${project.id}: unknown module ${project.moduleId}`);
+  if (projectModules.has(project.moduleId)) errors.push(`multiple projects for ${project.moduleId}`);
+  projectModules.add(project.moduleId);
+  if (!project.title || !project.subtitle || !project.overview?.length) errors.push(`${project.id}: incomplete project metadata`);
+  if (!project.objectives || project.objectives.length < 3) errors.push(`${project.id}: insufficient objectives`);
+  if (!project.exercise?.starter || !project.exercise?.solution) errors.push(`${project.id}: missing code`);
+  if (project.exercise?.tests?.length !== 5) errors.push(`${project.id}: expected 5 tests, got ${project.exercise?.tests?.length}`);
+  for (const test of project.exercise?.tests || []) {
+    if (!test.name || !test.stdin || typeof test.expected !== "string") errors.push(`${project.id}: invalid test`);
+  }
+}
+if (projectModules.size !== moduleIds.size) errors.push(`module projects do not cover all ${moduleIds.size} modules`);
+if (TOTAL_PROJECT_TESTS !== 90) errors.push(`expected 90 module project tests, got ${TOTAL_PROJECT_TESTS}`);
 
 const ids = new Set();
 for (const lesson of LESSONS) {
@@ -209,6 +231,8 @@ console.log(
       tracks: TRACKS.length,
       modules: [...MODULES_BY_TRACK.values()].reduce((n, list) => n + list.length, 0),
       tests: TOTAL_TESTS,
+      projects: MODULE_PROJECTS.length,
+      projectTests: TOTAL_PROJECT_TESTS,
       quizzes: TOTAL_QUIZZES,
       interviews: TOTAL_INTERVIEWS,
       totalInterviews: TOTAL_INTERVIEWS + TOTAL_ATLAS_INTERVIEWS,

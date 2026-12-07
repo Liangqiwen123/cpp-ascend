@@ -1,6 +1,6 @@
 {
   "name": "native-atlas",
-  "version": "22.0.0",
+  "version": "23.0.0",
   "private": true,
   "type": "module",
   "description": "Native Atlas：客户端与原生技术面试图谱，覆盖 C++、Android、Jetpack、Framework、网络、数据库、KMP 与端侧 AI",
@@ -8,7 +8,8 @@
     "dev": "python3 -m http.server 4173",
     "validate": "node scripts/validate.mjs",
     "audit": "node scripts/audit.mjs",
-    "test": "node scripts/validate.mjs"
+    "test": "node scripts/validate.mjs && node scripts/validate-projects.mjs",
+    "validate:projects": "node scripts/validate-projects.mjs"
   },
   "engines": {
     "node": ">=18"
