@@ -216,6 +216,7 @@ function parseRoute() {
   const params = new URLSearchParams(queryPart);
   if (path === "/" || path === "") return { name: "home" };
   if (path === "/path") return { name: "path" };
+  if (path === "/projects") return { name: "projects" };
   if (path === "/atlas") return { name: "atlas", domain: params.get("domain") };
   const atlasMatch = path.match(/^\/atlas\/([a-z0-9-]+)$/);
   if (atlasMatch && ATLAS_TOPIC_MAP.has(atlasMatch[1])) {
@@ -304,6 +305,7 @@ function renderApp({ preserveScroll = false } = {}) {
   let content = "";
   if (route.name === "home") content = renderHome();
   else if (route.name === "path") content = renderPathPage();
+  else if (route.name === "projects") content = renderProjectsPage();
   else if (route.name === "atlas") content = renderAtlasPage();
   else if (route.name === "atlas-topic") content = renderAtlasTopicPage(ATLAS_TOPIC_MAP.get(route.id));
   else if (route.name === "lesson") content = renderLessonPage(LESSON_MAP.get(route.id));
@@ -344,6 +346,8 @@ function updateDocumentTitle() {
   } else if (route.name === "project") {
     const project = MODULE_PROJECT_MAP.get(route.id);
     document.title = `${project.title} · 模块综合 · Native Lab`;
+  } else if (route.name === "projects") {
+    document.title = "模块综合练习 · Native Lab";
   } else if (route.name === "playground") {
     document.title = "自由编译训练场 · Native Atlas";
   } else if (route.name === "progress") {
@@ -367,7 +371,8 @@ function renderHeader() {
   const active = (name) =>
     route.name === name ||
     (name === "atlas" && route.name === "atlas-topic") ||
-    (name === "path" && (route.name === "lesson" || route.name === "project"))
+    (name === "path" && route.name === "lesson") ||
+    (name === "projects" && route.name === "project")
       ? "is-active"
       : "";
   const resume = getResumeLesson();
@@ -392,6 +397,7 @@ function renderHeader() {
         <nav class="desktop-nav" aria-label="主导航">
           <a href="#/atlas" class="${active("atlas")}">知识图谱</a>
           <a href="#/path" class="${active("path")}">Native Lab</a>
+          <a href="#/projects" class="${active("projects")}">综合练习</a>
           <a href="#/interview" class="${active("interview")}">面试题库</a>
           <a href="#/progress" class="${active("progress")}">学习进度</a>
         </nav>
@@ -421,6 +427,7 @@ function renderHeader() {
         <a href="#/" class="${active("home")}">首页</a>
         <a href="#/atlas" class="${active("atlas")}">知识图谱</a>
         <a href="#/path" class="${active("path")}">Native Lab</a>
+        <a href="#/projects" class="${active("projects")}">综合练习</a>
         <a href="#/playground" class="${active("playground")}">自由编译</a>
         <a href="#/interview" class="${active("interview")}">面试题库</a>
         <a href="#/progress" class="${active("progress")}">学习进度</a>
@@ -727,6 +734,64 @@ function renderHome() {
   `;
 }
 
+
+function projectStats() {
+  const completed = MODULE_PROJECTS.filter((project) => store.isCompleted(project.id)).length;
+  return { completed, total: MODULE_PROJECTS.length, pct: percent(completed, MODULE_PROJECTS.length) };
+}
+
+function renderProjectCard(project) {
+  const module = MODULE_INDEX.get(project.moduleId);
+  const track = module?.track || getTrack(project.trackId);
+  const done = store.isCompleted(project.id);
+  return `
+    <a class="project-card track-${track.id} ${done ? "is-done" : ""}" href="#/project/${project.id}">
+      <div class="project-card-top">
+        <span class="project-track">${track.code}</span>
+        <span class="project-state">${done ? "已完成" : `${project.exercise.tests.length} tests`}</span>
+      </div>
+      <h3>${escapeHtml(project.title)}</h3>
+      <p>${escapeHtml(project.subtitle)}</p>
+      <div class="project-card-foot">
+        <span>${escapeHtml(module?.title || "模块综合")}</span>
+        <span>${project.minutes} min ${icon("arrow-right", 13)}</span>
+      </div>
+    </a>
+  `;
+}
+
+function renderProjectsPage() {
+  const stats = projectStats();
+  return `
+    <div class="page projects-page">
+      <section class="compact-hero projects-hero">
+        <div class="container">
+          <div class="section-label"><span>MODULE PROJECTS</span> ${MODULE_PROJECTS.length} PROJECTS</div>
+          <h1>把一个大章节，做成一个完整程序</h1>
+          <p>
+            每个 Native Lab 模块结束后的综合大练习。不是单点语法，而是把该模块的多章知识组合起来：
+            读入、建模、算法、边界、错误处理、输出，一次交付。
+          </p>
+          <div class="bank-stats">
+            <span><strong>${stats.completed}</strong> / ${stats.total} 已完成</span>
+            <span><strong>${MODULE_PROJECTS.length}</strong> 模块项目</span>
+            <span><strong>${TOTAL_PROJECT_TESTS}</strong> 项目综合测试</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#/project/project-core-language">从语言基础开始 ${icon("arrow-right", 15)}</a>
+            <a class="btn btn-ghost" href="#/path">${icon("compass", 15)} 返回课程地图</a>
+          </div>
+        </div>
+      </section>
+      <div class="container projects-content">
+        <div class="project-grid">
+          ${MODULE_PROJECTS.map(renderProjectCard).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderPathPage() {
   const stats = completionStats();
   const resume = getResumeLesson();
@@ -751,6 +816,7 @@ function renderPathPage() {
           </div>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#/learn/${resume.id}">${stats.completed ? "继续学习" : "从第一章开始"} ${icon("arrow-right", 16)}</a>
+            <a class="btn btn-ghost" href="#/projects">${icon("trophy", 15)} 18 个模块综合练习</a>
             <a class="btn btn-ghost" href="#/playground">${icon("terminal", 15)} 自由编译</a>
           </div>
         </div>

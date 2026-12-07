@@ -3,7 +3,7 @@
   "version": "23.0.0",
   "private": true,
   "type": "module",
-  "description": "Native Atlas：私有客户端与原生技术学习图谱，420 个 Atlas 章节、360 个 Native Lab 关卡与 18 个模块综合项目",
+  "description": "Native Atlas：客户端与原生技术学习图谱，420 个 Atlas 章节、360 个 Native Lab 关卡与 18 个模块综合项目",
   "scripts": {
     "dev": "python3 -m http.server 4173",
     "validate": "node scripts/validate.mjs",

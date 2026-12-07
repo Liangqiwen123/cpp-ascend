@@ -2,9 +2,9 @@
 
 > 面向客户端与原生开发者的面试级知识图谱：C++、Android App、Jetpack Compose、Android Framework、网络、IO/数据库、KMP/跨端与端侧 AI。
 
-**仓库状态：Private** · 本地运行 · C++20 / 原生 ES Modules / 无后端
+**仓库状态：Public** · 在线学习 · C++20 / 原生 ES Modules / 无后端
 
-[GitHub 私有仓库](https://github.com/Liangqiwen123/cpp-ascend)
+[**在线学习 →**](https://liangqiwen123.github.io/cpp-ascend/) · [**综合练习 →**](https://liangqiwen123.github.io/cpp-ascend/#/projects) · [GitHub](https://github.com/Liangqiwen123/cpp-ascend)
 
 ![Native Atlas 首页](docs/preview.png)
 
@@ -14,7 +14,7 @@
 
 ![Native Lab 360 关与图解](docs/lab-preview.png)
 
-> 仓库名 `cpp-ascend` 是项目早期名称，项目现名为 **Native Atlas**。仓库当前为 private；公开 Pages 地址不再作为稳定入口，请以本地运行说明为准。
+> 仓库名 `cpp-ascend` 是项目早期名称，项目现名为 **Native Atlas**。仓库当前为 public，在线站点由 GitHub Pages 从 `main` 根目录发布。
 
 ## 这是什么
 
@@ -248,18 +248,22 @@ native-atlas/
 └── docs/preview.png
 ```
 
-## 部署与可见性
+## 部署
 
-本仓库当前为 **private**。GitHub Pages 的公开地址是否仍可访问，取决于 GitHub 账号计划与 Pages 设置；不要把 private 仓库的内容当作公开站点。
+本仓库当前为 **public**，GitHub Pages 从 `main` 分支根目录发布：
 
-本地运行是推荐方式：
+**https://liangqiwen123.github.io/cpp-ascend/**
+
+综合练习入口：
+
+**https://liangqiwen123.github.io/cpp-ascend/#/projects**
+
+本地运行：
 
 ```bash
 python3 -m http.server 4173
 # http://127.0.0.1:4173/
 ```
-
-如果后续需要公开演示，建议单独构建一个不含源码与未公开内容的静态产物，或另建 public 仓库/站点，不要把 private 仓库直接暴露为公开 Pages。
 
 ## License
 

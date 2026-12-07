@@ -8214,3 +8214,31 @@ td.table-key {
   .project-page { padding-top: 16px; }
   .project-overview { padding: 16px; }
 }
+
+/* Module project index */
+.projects-page { padding-bottom: 70px; }
+.projects-hero { background: radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 46%); }
+.projects-content { padding-top: 30px; }
+.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.project-card {
+  display: flex; flex-direction: column; gap: 10px; min-height: 190px;
+  padding: 18px; border: 1px solid var(--border); border-radius: 16px;
+  background: var(--surface-2); color: var(--text); text-decoration: none;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.project-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--track-accent) 60%, var(--border)); background: color-mix(in srgb, var(--track-accent) 7%, var(--surface-2)); }
+.project-card.is-done { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.project-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.project-track { color: var(--track-accent); font: 600 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.project-state { color: var(--text-soft); font: 500 10px/1.4 var(--mono); }
+.project-card.is-done .project-state { color: var(--accent); }
+.project-card h3 { margin: 0; font-size: 18px; line-height: 1.35; }
+.project-card p { flex: 1; margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.65; }
+.project-card-foot { display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); color: var(--text-soft); font-size: 11px; }
+.project-card-foot span:last-child { display: inline-flex; align-items: center; gap: 4px; color: var(--track-accent); }
+@media (max-width: 1000px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .project-grid { grid-template-columns: 1fr; }
+  .project-card { min-height: 0; }
+  .projects-hero .hero-actions { flex-direction: column; align-items: stretch; }
+}
