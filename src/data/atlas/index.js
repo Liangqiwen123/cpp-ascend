@@ -50,8 +50,16 @@ import { NETWORK_PLUS2_C_TOPICS } from "./network-plus2-c.js";
 import { NETWORK_PLUS2_D_TOPICS } from "./network-plus2-d.js";
 import { STORAGE_DB_TOPICS } from "./storage-db.js";
 import { STORAGE_DB_PLUS_TOPICS } from "./storage-db-plus.js";
+import { STORAGE_PLUS2_IO_A_TOPICS } from "./storage-plus2-io-a.js";
+import { STORAGE_PLUS2_IO_B_TOPICS } from "./storage-plus2-io-b.js";
+import { STORAGE_PLUS2_DB_A_TOPICS } from "./storage-plus2-db-a.js";
+import { STORAGE_PLUS2_DB_B_TOPICS } from "./storage-plus2-db-b.js";
 import { EDGE_AI_TOPICS } from "./edge-ai.js";
 import { EDGE_AI_PLUS_TOPICS } from "./edge-ai-plus.js";
+import { EDGE_PLUS2_MODEL_A_TOPICS } from "./edge-plus2-model-a.js";
+import { EDGE_PLUS2_MODEL_B_TOPICS } from "./edge-plus2-model-b.js";
+import { EDGE_PLUS2_RUNTIME_A_TOPICS } from "./edge-plus2-runtime-a.js";
+import { EDGE_PLUS2_RUNTIME_B_TOPICS } from "./edge-plus2-runtime-b.js";
 import { JETPACK_EXTRA } from "./jetpack-extra.js";
 
 export const ATLAS_DOMAINS = [
@@ -97,7 +105,7 @@ export const ATLAS_DOMAINS = [
       "Kotlin 语言细节、协程、KMP 架构与内存模型、Ktor/SQLDelight、Compose Multiplatform、Flutter/RN 与跨端工程。",
     icon: "puzzle",
     accent: "violet",
-    range: "357—372",
+    range: "381—420",
   },
   {
     id: "network",
@@ -119,7 +127,7 @@ export const ATLAS_DOMAINS = [
       "Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体与 Bitmap。",
     icon: "database",
     accent: "amber",
-    range: "341—356",
+    range: "341—380",
   },
   {
     id: "edge-ai",
@@ -130,7 +138,7 @@ export const ATLAS_DOMAINS = [
       "TFLite/ONNX/ExecuTorch、量化校准、卷积与 GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML 与部署评测。",
     icon: "cpu",
     accent: "green",
-    range: "357—372",
+    range: "381—420",
   },
 ];
 
@@ -187,8 +195,16 @@ const RAW_TOPICS = [
   ...NETWORK_PLUS2_D_TOPICS,
   ...STORAGE_DB_TOPICS,
   ...STORAGE_DB_PLUS_TOPICS,
+  ...STORAGE_PLUS2_IO_A_TOPICS,
+  ...STORAGE_PLUS2_IO_B_TOPICS,
+  ...STORAGE_PLUS2_DB_A_TOPICS,
+  ...STORAGE_PLUS2_DB_B_TOPICS,
   ...EDGE_AI_TOPICS,
   ...EDGE_AI_PLUS_TOPICS,
+  ...EDGE_PLUS2_MODEL_A_TOPICS,
+  ...EDGE_PLUS2_MODEL_B_TOPICS,
+  ...EDGE_PLUS2_RUNTIME_A_TOPICS,
+  ...EDGE_PLUS2_RUNTIME_B_TOPICS,
 ];
 
 const FRAMEWORK_MODULES = {

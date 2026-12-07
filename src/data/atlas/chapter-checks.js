@@ -4,6 +4,14 @@ import { FRAMEWORK_CHAPTER_CHECKS_A } from "./chapter-checks-framework-a.js";
 import { FRAMEWORK_CHAPTER_CHECKS_B } from "./chapter-checks-framework-b.js";
 import { KOTLIN_NETWORK_CHAPTER_CHECKS } from "./chapter-checks-kotlin-network.js";
 import { STORAGE_EDGE_CHAPTER_CHECKS } from "./chapter-checks-storage-edge.js";
+import { STORAGE_PLUS2_IO_A_CHECKS } from "./storage-plus2-io-a.js";
+import { STORAGE_PLUS2_IO_B_CHECKS } from "./storage-plus2-io-b.js";
+import { STORAGE_PLUS2_DB_A_CHECKS } from "./storage-plus2-db-a.js";
+import { STORAGE_PLUS2_DB_B_CHECKS } from "./storage-plus2-db-b.js";
+import { EDGE_PLUS2_MODEL_A_CHECKS } from "./edge-plus2-model-a.js";
+import { EDGE_PLUS2_MODEL_B_CHECKS } from "./edge-plus2-model-b.js";
+import { EDGE_PLUS2_RUNTIME_A_CHECKS } from "./edge-plus2-runtime-a.js";
+import { EDGE_PLUS2_RUNTIME_B_CHECKS } from "./edge-plus2-runtime-b.js";
 import { ANDROID_APP_PLUS_CHECKS } from "./android-app-plus.js";
 import { JETPACK_PLUS_CHECKS } from "./jetpack-plus.js";
 import { FRAMEWORK_PLUS_A_CHECKS } from "./framework-plus-a.js";
@@ -61,6 +69,14 @@ const groups = [
   FRAMEWORK_CHAPTER_CHECKS_B,
   KOTLIN_NETWORK_CHAPTER_CHECKS,
   STORAGE_EDGE_CHAPTER_CHECKS,
+  STORAGE_PLUS2_IO_A_CHECKS,
+  STORAGE_PLUS2_IO_B_CHECKS,
+  STORAGE_PLUS2_DB_A_CHECKS,
+  STORAGE_PLUS2_DB_B_CHECKS,
+  EDGE_PLUS2_MODEL_A_CHECKS,
+  EDGE_PLUS2_MODEL_B_CHECKS,
+  EDGE_PLUS2_RUNTIME_A_CHECKS,
+  EDGE_PLUS2_RUNTIME_B_CHECKS,
   ANDROID_APP_PLUS_CHECKS,
   JETPACK_PLUS_CHECKS,
   FRAMEWORK_PLUS_A_CHECKS,

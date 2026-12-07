@@ -12,7 +12,15 @@ import { NETWORK_PLUS2_B_CAPSTONES } from "./network-plus2-b.js";
 import { NETWORK_PLUS2_C_CAPSTONES } from "./network-plus2-c.js";
 import { NETWORK_PLUS2_D_CAPSTONES } from "./network-plus2-d.js";
 import { STORAGE_DB_CAPSTONES } from "./capstones-storage-db.js";
+import { STORAGE_PLUS2_IO_A_CAPSTONES } from "./storage-plus2-io-a.js";
+import { STORAGE_PLUS2_IO_B_CAPSTONES } from "./storage-plus2-io-b.js";
+import { STORAGE_PLUS2_DB_A_CAPSTONES } from "./storage-plus2-db-a.js";
+import { STORAGE_PLUS2_DB_B_CAPSTONES } from "./storage-plus2-db-b.js";
 import { EDGE_AI_CAPSTONES } from "./capstones-edge-ai.js";
+import { EDGE_PLUS2_MODEL_A_CAPSTONES } from "./edge-plus2-model-a.js";
+import { EDGE_PLUS2_MODEL_B_CAPSTONES } from "./edge-plus2-model-b.js";
+import { EDGE_PLUS2_RUNTIME_A_CAPSTONES } from "./edge-plus2-runtime-a.js";
+import { EDGE_PLUS2_RUNTIME_B_CAPSTONES } from "./edge-plus2-runtime-b.js";
 import { ANDROID_APP_PLUS2_A_CAPSTONES } from "./android-app-plus2-a.js";
 import { ANDROID_APP_PLUS2_B_CAPSTONES } from "./android-app-plus2-b.js";
 import { ANDROID_APP_PLUS2_C_CAPSTONES } from "./android-app-plus2-c.js";
@@ -55,7 +63,15 @@ const groups = [
   NETWORK_PLUS2_C_CAPSTONES,
   NETWORK_PLUS2_D_CAPSTONES,
   STORAGE_DB_CAPSTONES,
+  STORAGE_PLUS2_IO_A_CAPSTONES,
+  STORAGE_PLUS2_IO_B_CAPSTONES,
+  STORAGE_PLUS2_DB_A_CAPSTONES,
+  STORAGE_PLUS2_DB_B_CAPSTONES,
   EDGE_AI_CAPSTONES,
+  EDGE_PLUS2_MODEL_A_CAPSTONES,
+  EDGE_PLUS2_MODEL_B_CAPSTONES,
+  EDGE_PLUS2_RUNTIME_A_CAPSTONES,
+  EDGE_PLUS2_RUNTIME_B_CAPSTONES,
   ANDROID_APP_PLUS2_A_CAPSTONES,
   ANDROID_APP_PLUS2_B_CAPSTONES,
   ANDROID_APP_PLUS2_C_CAPSTONES,

@@ -18,23 +18,23 @@
 
 Native Atlas 有两套互补的学习体系：
 
-1. **Native Atlas 知识图谱**：7 个领域、372 个面试级章节，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个章节都有机制讲解、真实故障、取舍、6 道面试追问、3 道自测和 3 道场景综合题。
+1. **Native Atlas 知识图谱**：7 个领域、420 个面试级章节，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个章节都有机制讲解、真实故障、取舍、6 道面试追问、3 道自测和 3 道场景综合题。
 2. **Native Lab 可编译实验室**：144 个可编译关卡、430 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
 
-面试题库把两套体系里的 **2520 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
+面试题库把两套体系里的 **2808 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
 
 ## 内容规模
 
 - **7 个 Atlas 领域**
-- **372 个 Atlas 章节**
+- **420 个 Atlas 章节**
 - **18 个 Native Lab 模块**
 - **144 个 Native Lab 关卡**
-- **2520 道面试追问**
-- **288 道 Native Lab 自测 + 1116 道 Atlas 综合自测**
-- **2604 个知识点检查**
-- **372 个章节综合场景测试**
+- **2808 道面试追问**
+- **288 道 Native Lab 自测 + 1260 道 Atlas 综合自测**
+- **2940 个知识点检查**
+- **420 个章节综合场景测试**
 - **430 个自动测试**
-- **约 349 小时学习量**
+- **约 382 小时学习量**
 
 ## Native Atlas 领域
 
@@ -45,8 +45,8 @@ Native Atlas 有两套互补的学习体系：
 | Android Framework | 120 个章节：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、渲染、ART/GC、HAL/SELinux、安全 | 141–260 |
 | Kotlin / KMP / 跨端 | Kotlin 语言、协程内核、KMP expect/actual、Native 内存与 Swift 互操作、Ktor/SQLDelight、CMP、Flutter/RN | 261–300 |
 | 网络 | TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp/Retrofit、弱网、WebView、抓包定位 | 301–340 |
-| IO / 存储 / 数据库 | Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体/Bitmap | 341–356 |
-| 端侧 AI | TFLite/ONNX/ExecuTorch、模型转换、量化、卷积/GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML、部署评测 | 357–372 |
+| IO / 存储 / 数据库 | Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体/Bitmap | 341–380 |
+| 端侧 AI | TFLite/ONNX/ExecuTorch、模型转换、量化、卷积/GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML、部署评测 | 381–420 |
 
 ### Android Framework 子系统拆分
 
@@ -96,7 +96,7 @@ Android App 的 4 个模块、Jetpack 的 3 个模块、Framework 的 6 个模�
 
 ## 章节化学习
 
-全部 372 个章节采用“先章节、后检查”的结构，每个领域至少 40 个可交互知识点：
+全部 420 个章节采用“先章节、后检查”的结构，每个领域至少 40 个可交互知识点：
 
 1. 顶部 **本章目录** 显示 1–4 节、每节检查进度
 2. 每节折叠为独立章节卡，先读机制，再进入 **本章知识点检查**
@@ -112,8 +112,8 @@ Android App 的 4 个模块、Jetpack 的 3 个模块、Framework 的 6 个模�
 | Framework | 120 | 840 |
 | Kotlin / KMP | 40 | 280 |
 | 网络 | 40 | 280 |
-| IO / 数据库 | 16 | 80 |
-| 端侧 AI | 16 | 80 |
+| IO / 数据库 | 40 | 280 |
+| 端侧 AI | 40 | 280 |
 
 ## 图解与学习阶梯
 
@@ -177,8 +177,8 @@ Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个
 - **路由**：hash 路由，适配 GitHub Pages 子路径。
 - **进度**：localStorage，保存 Lab 草稿、完成状态、Atlas 掌握状态。
 - **面试题库**：页面内搜索与领域筛选，648 道 Q&A。
-- **章节检查**：372 个 Atlas 章节 × 7 个 Key Point，共 2604 道即时反馈题。
-- **综合场景**：372 个章节各 3 道场景题，共 1116 道，考定位、取舍与验证。
+- **章节检查**：420 个 Atlas 章节 × 7 个 Key Point，共 2940 道即时反馈题。
+- **综合场景**：420 个章节各 3 道场景题，共 1260 道，考定位、取舍与验证。
 
 > 编译依赖 Wandbox 公共沙箱，可能受排队或速率限制影响。请勿提交敏感代码。
 
