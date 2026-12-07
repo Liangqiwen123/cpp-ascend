@@ -70,13 +70,13 @@ export const CURRICULUM = {
       id: "inference-graph",
       title: "数值与计算图",
       summary: "Softmax、融合、量化 FC 与图执行",
-      lessons: ["softmax", "fusion", "quantized-fc", "model-graph", "layernorm", "gelu", "graph-toposort", "operator-fusion"],
+      lessons: ["softmax", "fusion", "quantized-fc", "model-graph", "layernorm", "gelu", "graph-toposort", "operator-fusion", "softmax-stable", "softmax-online", "layernorm-fused", "gelu-approx", "graph-constant-fold", "graph-dead-code", "graph-memory", "graph-scheduler", "graph-quant", "graph-fusion-pass", "graph-layout", "graph-bench"],
     },
     {
       id: "inference-systems",
       title: "系统级推理优化",
       summary: "Attention、内存规划、线程与数值测试",
-      lessons: ["attention", "memory-planner", "runtime-threads", "numerical-testing", "kv-cache", "arena-allocator", "thread-pool-infer", "perf-model"],
+      lessons: ["attention", "memory-planner", "runtime-threads", "numerical-testing", "kv-cache", "arena-allocator", "thread-pool-infer", "perf-model", "attention-flash", "attention-mask", "kv-cache-paged", "memory-pool", "thread-affinity", "runtime-dispatch", "num-stability", "num-tolerance", "runtime-allocator", "perf-roofline", "perf-bandwidth", "runtime-profiler"],
     },
   ],
   systems: [

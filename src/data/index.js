@@ -50,6 +50,14 @@ import { INFERENCE_LAB_PLUS2_A_LESSONS } from "./inference-lab-plus2-a.js";
 import { INFERENCE_LAB_PLUS2_B_LESSONS } from "./inference-lab-plus2-b.js";
 import { INFERENCE_LAB_PLUS2_C_LESSONS } from "./inference-lab-plus2-c.js";
 import { INFERENCE_LAB_PLUS2_D_LESSONS } from "./inference-lab-plus2-d.js";
+import { INFERENCE_LAB_PLUS2_E_LESSONS } from "./inference-lab-plus2-e.js";
+import { INFERENCE_LAB_PLUS2_F_LESSONS } from "./inference-lab-plus2-f.js";
+import { INFERENCE_LAB_PLUS2_G_LESSONS } from "./inference-lab-plus2-g.js";
+import { INFERENCE_LAB_PLUS2_H_LESSONS } from "./inference-lab-plus2-h.js";
+import { INFERENCE_LAB_PLUS2_I_LESSONS } from "./inference-lab-plus2-i.js";
+import { INFERENCE_LAB_PLUS2_J_LESSONS } from "./inference-lab-plus2-j.js";
+import { INFERENCE_LAB_PLUS2_K_LESSONS } from "./inference-lab-plus2-k.js";
+import { INFERENCE_LAB_PLUS2_L_LESSONS } from "./inference-lab-plus2-l.js";
 import { INFERENCE_LESSONS } from "./inference.js";
 import { INFERENCE_EXTENDED_LESSONS } from "./inference-extended.js";
 import { INFERENCE_LAB_PLUS_A_LESSONS } from "./inference-lab-plus-a.js";
@@ -126,6 +134,14 @@ const RAW_LESSONS = [
   ...INFERENCE_LAB_PLUS2_B_LESSONS,
   ...INFERENCE_LAB_PLUS2_C_LESSONS,
   ...INFERENCE_LAB_PLUS2_D_LESSONS,
+  ...INFERENCE_LAB_PLUS2_E_LESSONS,
+  ...INFERENCE_LAB_PLUS2_F_LESSONS,
+  ...INFERENCE_LAB_PLUS2_G_LESSONS,
+  ...INFERENCE_LAB_PLUS2_H_LESSONS,
+  ...INFERENCE_LAB_PLUS2_I_LESSONS,
+  ...INFERENCE_LAB_PLUS2_J_LESSONS,
+  ...INFERENCE_LAB_PLUS2_K_LESSONS,
+  ...INFERENCE_LAB_PLUS2_L_LESSONS,
   ...SYSTEMS_LESSONS,
   ...SYSTEMS_EXTENDED_LESSONS,
   ...SYSTEMS_LAB_PLUS_A_LESSONS,
