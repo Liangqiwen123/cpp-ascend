@@ -1,8 +1,0 @@
-const int channel = o / M;   // 这个输出通道看哪个输入通道
-const int kernel  = o % M;   // 是该通道的第几张核
-
-// [C*M, 1, K, K] 布局：偏移只依赖输出通道 o
-w_index = (o * K + kh) * K + kw;
-
-// [K, K, C, M] 布局：偏移依赖 channel 与 kernel
-w_index = ((kh * K + kw) * C + channel) * M + kernel;

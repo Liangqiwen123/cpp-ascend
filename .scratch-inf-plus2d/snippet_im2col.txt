@@ -1,8 +1,0 @@
-const int Hout = (H + S - 1) / S;                    // SAME 的输出尺寸
-const int total = std::max((Hout - 1) * S + K - H, 0);
-const int pad_begin = total / 2;
-const int pad_end = total - pad_begin;
-
-// 展开时的坐标必须带上 pad_begin，越界采样写 0
-const int ih = oh * S + kh - pad_begin;
-const int iw = ow * S + kw - pad_begin;
