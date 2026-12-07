@@ -802,6 +802,8 @@ function renderAtlasPage() {
         <div class="atlas-sources">
           <div><span class="mono">面经与资料参考</span><p>内容为基于公开面经主题的原创整理，不复制原文；具体 API 与版本行为以官方文档和源码为准。</p></div>
           <div class="atlas-source-links">
+            <a href="https://developer.android.com/courses?hl=zh-cn" target="_blank" rel="noopener noreferrer">Android 官方课程 ↗</a>
+            <a href="https://developer.android.com/courses/android-basics-compose/course?hl=zh-cn" target="_blank" rel="noopener noreferrer">Compose 基础课程 ↗</a>
             <a href="https://juejin.cn/post/7517945367796138047" target="_blank" rel="noopener noreferrer">Android 面试总结 ↗</a>
             <a href="https://cloud.tencent.com.cn/developer/article/2498543" target="_blank" rel="noopener noreferrer">Framework 高频题 ↗</a>
             <a href="https://developer.cloud.tencent.com/article/2495792" target="_blank" rel="noopener noreferrer">渲染/Binder 面经 ↗</a>

@@ -1,6 +1,11 @@
 import { ANDROID_APP_TOPICS } from "./android-app.js";
+import { ANDROID_APP_EXTENDED_TOPICS } from "./android-app-extended.js";
 import { JETPACK_TOPICS } from "./jetpack.js";
+import { JETPACK_EXTENDED_TOPICS } from "./jetpack-extended.js";
 import { FRAMEWORK_TOPICS } from "./framework.js";
+import { FRAMEWORK_BOOT_AMS_TOPICS } from "./framework-boot-ams.js";
+import { FRAMEWORK_WMS_PMS_TOPICS } from "./framework-wms-pms.js";
+import { FRAMEWORK_RENDER_RUNTIME_TOPICS } from "./framework-render-runtime.js";
 import { KOTLIN_CROSS_TOPICS } from "./kotlin-cross.js";
 import { NETWORK_TOPICS } from "./network.js";
 import { STORAGE_DB_TOPICS } from "./storage-db.js";
@@ -14,10 +19,10 @@ export const ATLAS_DOMAINS = [
     title: "Android 应用与架构",
     tagline: "从组件生命周期到生产级架构",
     description:
-      "Activity/Fragment、View、RecyclerView、Compose、MVVM/MVI、协程、Jetpack 数据层、性能与 ANR，覆盖应用层面试的主战场。",
+      "16 个专题：Activity/Fragment、View、RecyclerView、Compose、MVVM/MVI、协程、Jetpack 数据层、性能与 ANR、权限隐私、后台任务、网络离线、相机媒体、大屏适配、无障碍、测试与安全。",
     icon: "smartphone",
     accent: "blue",
-    range: "01—08",
+    range: "01—16",
   },
   {
     id: "jetpack",
@@ -25,10 +30,10 @@ export const ATLAS_DOMAINS = [
     title: "Jetpack 与 Compose",
     tagline: "把 Compose 的运行时讲透",
     description:
-      "Composition、Snapshot、Modifier、副作用、Navigation、Hilt、性能与互操作，深入到可解释重组与测量行为。",
+      "12 个专题：Composition、Snapshot、Modifier、副作用、Navigation、Hilt、性能、互操作、动画、测试、无障碍与自适应布局。",
     icon: "layers",
     accent: "mint",
-    range: "09—16",
+    range: "17—28",
   },
   {
     id: "framework",
@@ -36,10 +41,10 @@ export const ATLAS_DOMAINS = [
     title: "Android Framework",
     tagline: "从 Zygote 到 SurfaceFlinger",
     description:
-      "启动链路、Binder、AMS、WMS、输入、渲染、PMS、ART、HAL、SELinux，建立系统层的因果链。",
+      "24 个专题：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、SurfaceFlinger/渲染、ART/GC、HAL/SELinux 与 Framework 安全。",
     icon: "settings",
     accent: "rose",
-    range: "17—24",
+    range: "29—52",
   },
   {
     id: "kotlin-cross",
@@ -50,7 +55,7 @@ export const ATLAS_DOMAINS = [
       "Kotlin 语言细节、协程、KMP 架构与内存模型、Ktor/SQLDelight、Compose Multiplatform、Flutter/RN 与跨端工程。",
     icon: "puzzle",
     accent: "violet",
-    range: "25—32",
+    range: "53—60",
   },
   {
     id: "network",
@@ -61,7 +66,7 @@ export const ATLAS_DOMAINS = [
       "TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp、弱网、WebView 与线上故障定位。",
     icon: "globe",
     accent: "cyan",
-    range: "33—40",
+    range: "61—68",
   },
   {
     id: "storage-db",
@@ -72,7 +77,7 @@ export const ATLAS_DOMAINS = [
       "Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体与 Bitmap。",
     icon: "database",
     accent: "amber",
-    range: "41—48",
+    range: "69—76",
   },
   {
     id: "edge-ai",
@@ -83,24 +88,82 @@ export const ATLAS_DOMAINS = [
       "TFLite/ONNX/ExecuTorch、量化校准、卷积与 GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML 与部署评测。",
     icon: "cpu",
     accent: "green",
-    range: "49—56",
+    range: "77—84",
   },
 ];
 
 const RAW_TOPICS = [
   ...ANDROID_APP_TOPICS,
+  ...ANDROID_APP_EXTENDED_TOPICS,
   ...JETPACK_TOPICS,
+  ...JETPACK_EXTENDED_TOPICS,
   ...FRAMEWORK_TOPICS,
+  ...FRAMEWORK_BOOT_AMS_TOPICS,
+  ...FRAMEWORK_WMS_PMS_TOPICS,
+  ...FRAMEWORK_RENDER_RUNTIME_TOPICS,
   ...KOTLIN_CROSS_TOPICS,
   ...NETWORK_TOPICS,
   ...STORAGE_DB_TOPICS,
   ...EDGE_AI_TOPICS,
 ];
 
+const FRAMEWORK_ORDER = [
+  "android-boot",
+  "zygote-systemserver",
+  "ams-process",
+  "process-priority-oom",
+  "binder-ipc",
+  "ams-activity",
+  "activity-task-stack",
+  "component-launch",
+  "wms-surface-input",
+  "wms-window",
+  "wms-surface-control",
+  "wms-insets-multiwindow",
+  "pms-install-sign",
+  "pms-package-scan",
+  "pms-permissions",
+  "app-data-multiuser",
+  "choreographer-render",
+  "surfaceflinger-buffer",
+  "input-system",
+  "frame-jank",
+  "art-gc-native-crash",
+  "art-classloading-jit",
+  "hal-treble-selinux",
+  "framework-security",
+];
+
+const FRAMEWORK_MODULE_BY_ID = Object.fromEntries([
+  ...["android-boot", "zygote-systemserver", "ams-process", "process-priority-oom"].map((id) => [id, "启动与进程"]),
+  ...["binder-ipc", "ams-activity", "activity-task-stack", "component-launch"].map((id) => [id, "IPC 与组件"]),
+  ...["wms-surface-input", "wms-window", "wms-surface-control", "wms-insets-multiwindow"].map((id) => [id, "WMS 与显示"]),
+  ...["pms-install-sign", "pms-package-scan", "pms-permissions", "app-data-multiuser"].map((id) => [id, "PMS 与安装"]),
+  ...["choreographer-render", "surfaceflinger-buffer", "input-system", "frame-jank"].map((id) => [id, "渲染与输入"]),
+  ...["art-gc-native-crash", "art-classloading-jit", "hal-treble-selinux", "framework-security"].map((id) => [id, "运行时与安全"]),
+]);
+
+const RAW_BY_DOMAIN = new Map(ATLAS_DOMAINS.map((domain) => [domain.id, []]));
+for (const topic of RAW_TOPICS) {
+  const list = RAW_BY_DOMAIN.get(topic.domainId);
+  if (!list) throw new Error(`Unknown atlas domain: ${topic.domainId}`);
+  list.push(topic);
+}
+
+const ORDERED_RAW = ATLAS_DOMAINS.flatMap((domain) => {
+  const list = RAW_BY_DOMAIN.get(domain.id) || [];
+  if (domain.id !== "framework") return list;
+  const byId = new Map(list.map((topic) => [topic.id, topic]));
+  return FRAMEWORK_ORDER.map((id) => {
+    const topic = byId.get(id);
+    if (!topic) throw new Error(`Missing framework topic: ${id}`);
+    return { ...topic, module: FRAMEWORK_MODULE_BY_ID[id] };
+  });
+});
 const DOMAIN_MAP = new Map(ATLAS_DOMAINS.map((domain) => [domain.id, domain]));
 const seen = new Set();
 
-export const ATLAS_TOPICS = RAW_TOPICS.map((topic, index) => {
+export const ATLAS_TOPICS = ORDERED_RAW.map((topic, index) => {
   if (seen.has(topic.id)) throw new Error(`Duplicate atlas topic: ${topic.id}`);
   seen.add(topic.id);
   const domain = DOMAIN_MAP.get(topic.domainId);

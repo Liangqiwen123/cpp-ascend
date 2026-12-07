@@ -61,14 +61,39 @@ for (const lesson of LESSONS) {
 }
 
 if (ATLAS_DOMAINS.length !== 7) errors.push(`expected 7 atlas domains, got ${ATLAS_DOMAINS.length}`);
-if (ATLAS_TOPICS.length !== 56) errors.push(`expected 56 atlas topics, got ${ATLAS_TOPICS.length}`);
-if (TOTAL_ATLAS_INTERVIEWS !== 336) errors.push(`expected 336 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
-if (TOTAL_ATLAS_QUIZZES !== 168) errors.push(`expected 168 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
+if (ATLAS_TOPICS.length !== 84) errors.push(`expected 84 atlas topics, got ${ATLAS_TOPICS.length}`);
+if (TOTAL_ATLAS_INTERVIEWS !== 504) errors.push(`expected 504 atlas interview questions, got ${TOTAL_ATLAS_INTERVIEWS}`);
+if (TOTAL_ATLAS_QUIZZES !== 252) errors.push(`expected 252 atlas quizzes, got ${TOTAL_ATLAS_QUIZZES}`);
+const EXPECTED_DOMAIN_TOPICS = {
+  "android-app": 16,
+  jetpack: 12,
+  framework: 24,
+  "kotlin-cross": 8,
+  network: 8,
+  "storage-db": 8,
+  "edge-ai": 8,
+};
+const EXPECTED_DOMAIN_MODULES = {
+  "android-app": 4,
+  jetpack: 3,
+  framework: 6,
+  "kotlin-cross": 2,
+  network: 2,
+  "storage-db": 2,
+  "edge-ai": 2,
+};
 for (const domain of ATLAS_DOMAINS) {
   const modules = ATLAS_MODULES_BY_DOMAIN.get(domain.id) || [];
   const topics = modules.flatMap((module) => module.topics);
-  if (modules.length !== 2) errors.push(`${domain.id}: expected 2 atlas modules, got ${modules.length}`);
-  if (topics.length !== 8) errors.push(`${domain.id}: expected 8 atlas topics, got ${topics.length}`);
+  if (modules.length !== EXPECTED_DOMAIN_MODULES[domain.id]) {
+    errors.push(`${domain.id}: expected ${EXPECTED_DOMAIN_MODULES[domain.id]} atlas modules, got ${modules.length}`);
+  }
+  if (topics.length !== EXPECTED_DOMAIN_TOPICS[domain.id]) {
+    errors.push(`${domain.id}: expected ${EXPECTED_DOMAIN_TOPICS[domain.id]} atlas topics, got ${topics.length}`);
+  }
+  for (const module of modules) {
+    if (module.topics.length !== 4) errors.push(`${domain.id}/${module.id}: expected 4 topics, got ${module.topics.length}`);
+  }
 }
 const atlasIds = new Set();
 for (const topic of ATLAS_TOPICS) {

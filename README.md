@@ -14,33 +14,44 @@
 
 Native Atlas 有两套互补的学习体系：
 
-1. **Native Atlas 知识图谱**：7 个领域、56 个面试级专题，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个专题都有机制讲解、真实故障、取舍、6 道面试追问和 3 道自测。
+1. **Native Atlas 知识图谱**：7 个领域、84 个面试级专题，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个专题都有机制讲解、真实故障、取舍、6 道面试追问和 3 道自测。
 2. **Native Lab 可编译实验室**：72 个可编译关卡、214 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
 
-面试题库把两套体系里的 **480 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
+面试题库把两套体系里的 **648 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
 
 ## 内容规模
 
 - **7 个 Atlas 领域**
-- **56 个 Atlas 专题**
+- **84 个 Atlas 专题**
 - **18 个 Native Lab 模块**
 - **72 个 Native Lab 关卡**
-- **480 道面试追问**
-- **144 道 Native Lab 自测 + 168 道 Atlas 自测**
+- **648 道面试追问**
+- **144 道 Native Lab 自测 + 252 道 Atlas 自测**
 - **214 个自动测试**
-- **约 78 小时学习量**
+- **约 100 小时学习量**
 
 ## Native Atlas 领域
 
 | 领域 | 覆盖内容 | 专题 |
 | --- | --- | --- |
-| Android App | Activity/Fragment、View、RecyclerView、Compose 状态、MVVM/MVI、协程 Flow、Jetpack 数据层、性能与 ANR | 01–08 |
-| Jetpack & Compose | Composition、Snapshot、Modifier、副作用、Navigation/Hilt、性能、View 互操作、CMP | 09–16 |
-| Android Framework | 启动链路、Binder、AMS、WMS/Input、渲染、PMS、ART/GC、HAL/SELinux | 17–24 |
-| Kotlin / KMP / 跨端 | Kotlin 语言、协程内核、KMP expect/actual、Native 内存与 Swift 互操作、Ktor/SQLDelight、CMP、Flutter/RN | 25–32 |
-| 网络 | TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp/Retrofit、弱网、WebView、抓包定位 | 33–40 |
-| IO / 存储 / 数据库 | Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体/Bitmap | 41–48 |
-| 端侧 AI | TFLite/ONNX/ExecuTorch、模型转换、量化、卷积/GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML、部署评测 | 49–56 |
+| Android App | 16 个专题：组件/View/RecyclerView/Compose、架构、协程、Jetpack 数据层、性能/ANR、权限隐私、后台、离线、媒体、大屏、无障碍、测试、安全 | 01–16 |
+| Jetpack & Compose | 12 个专题：Composition、Snapshot、Modifier、副作用、Navigation/Hilt、性能、互操作、动画、测试、无障碍、自适应、CMP | 17–28 |
+| Android Framework | 24 个专题：启动/Zygote/SystemServer、Binder、AMS/ATMS/进程/task、WMS/Surface/Insets、PMS/安装/权限/多用户、输入、渲染、ART/GC、HAL/SELinux、安全 | 29–52 |
+| Kotlin / KMP / 跨端 | Kotlin 语言、协程内核、KMP expect/actual、Native 内存与 Swift 互操作、Ktor/SQLDelight、CMP、Flutter/RN | 53–60 |
+| 网络 | TCP/IP、HTTP/2/3、QUIC、TLS、DNS/CDN、OkHttp/Retrofit、弱网、WebView、抓包定位 | 61–68 |
+| IO / 存储 / 数据库 | Page Cache、mmap、Scoped Storage、原子写、SQLite/WAL、Room、事务索引、DataStore、媒体/Bitmap | 69–76 |
+| 端侧 AI | TFLite/ONNX/ExecuTorch、模型转换、量化、卷积/GEMM、Transformer/KV Cache、内存规划、NNAPI/QNN/CoreML、部署评测 | 77–84 |
+
+### Android Framework 子系统拆分
+
+Framework 领域扩到 24 个专题，按 6 个模块组织：
+
+- **启动与进程**：init → Zygote → SystemServer、fork/socket、AMS 进程启动、oom_adj/LMK/PSI
+- **IPC 与组件**：Binder 线程池、AIDL、AMS/ATMS、Activity 启动全链路、Task/ActivityRecord、launchMode/taskAffinity
+- **WMS 与显示**：WindowManagerGlobal/WindowState/WindowToken、SurfaceControl/Layer/Transaction、Insets/多窗口/分屏/foldable
+- **PMS 与安装**：APK 扫描/PackageParser、签名的安装校验、权限模型/AppOps、installd/CE/DE 多用户数据
+- **渲染与输入**：Choreographer、RenderThread/HWUI、SurfaceFlinger/BufferQueue/HWC、InputReader/Dispatcher、jank 归因
+- **运行时与安全**：ART/JIT/AOT/GC/ClassLoader、native crash/tombstone、HAL/Treble/SELinux、Binder 身份与组件暴露面
 
 ## Native Lab 路径
 
@@ -52,6 +63,17 @@ Native Atlas 有两套互补的学习体系：
 | 端侧推理 | 张量、GEMM、卷积、量化、Softmax、融合、计算图、Attention、内存规划 | 37–48 |
 | 编译、链接与运行 | IR/优化、TLS/CRT、交叉编译、沙箱安全、ELF、动态链接、ABI | 49–60 |
 | 综合挑战 | JSON、分配器、线程池、JNI、符号化、Softmax、图执行、端到端推理 | 61–72 |
+
+## Android 课程覆盖
+
+Android App 领域按 Google Android 官方课程的能力地图扩展为 16 个专题，覆盖：
+
+- Android 基础与 Compose 基础：组件、状态、布局、导航、生命周期
+- 架构与数据：ViewModel、Flow、Room、DataStore、WorkManager、Hilt
+- 性能与质量：启动、掉帧、ANR、Baseline Profiles、测试、无障碍
+- 平台能力：权限与隐私、后台任务、网络与离线、CameraX/Media3
+- 大屏与自适应：WindowSizeClass、多窗口、折叠屏
+- 安全：Keystore、加密、Network Security Config、WebView、组件暴露面
 
 ## 内容标准
 
@@ -75,6 +97,8 @@ Native Atlas 有两套互补的学习体系：
 
 专题选题参考了公开面经中的高频主题，并对机制做了原创整理；不复制原文。主要公开来源包括：
 
+- [Android 官方课程](https://developer.android.com/courses?hl=zh-cn)
+- [Android Basics with Compose](https://developer.android.com/courses/android-basics-compose/course?hl=zh-cn)
 - [最近 Android 面试的一些总结](https://juejin.cn/post/7517945367796138047)
 - [月薪 50K 的 Android 面试官：7 个 Framework 问题](https://cloud.tencent.com.cn/developer/article/2498543)
 - [2025 Android 资深岗必问的 8 个原理级问题](https://developer.cloud.tencent.com/article/2495792)
@@ -89,7 +113,7 @@ Native Atlas 有两套互补的学习体系：
 - **前端**：原生 ES Modules，自研代码编辑器、C++ 高亮、行级 diff。
 - **路由**：hash 路由，适配 GitHub Pages 子路径。
 - **进度**：localStorage，保存 Lab 草稿、完成状态、Atlas 掌握状态。
-- **面试题库**：页面内搜索与领域筛选，480 道 Q&A。
+- **面试题库**：页面内搜索与领域筛选，648 道 Q&A。
 
 > 编译依赖 Wandbox 公共沙箱，可能受排队或速率限制影响。请勿提交敏感代码。
 
@@ -107,7 +131,7 @@ python3 -m http.server 4173
 # 校验 72 个 Lab 参考实现与 214 个测试
 node scripts/validate.mjs
 
-# 校验 56 个 Atlas 专题、7 个领域、18 个 Lab 模块
+# 校验 84 个 Atlas 专题、7 个领域、18 个 Lab 模块
 node scripts/audit.mjs
 ```
 
