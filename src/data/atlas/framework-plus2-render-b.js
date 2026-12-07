@@ -417,7 +417,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_TOPICS = [
       "SurfaceView 的 created 与 changed 回调由 WMS 和 SF 驱动，回调触发不代表 buffer 已经就绪。",
       "销毁要走 Transaction：remove 或 reparent 到 null，事务被应用后图层才真正消失。",
       "release 之后再 dequeue 得到 NO_INIT，queue 得到 STALE，这两个返回码是生命周期错乱的直接证据。",
-      "SurfaceTexture 的 onSurfaceTextureDestroyed 返回 true 表示交给框架释放，返回 false 就必须自己调用 release。",
+      "取证看 SF 图层列表、BufferQueue 的活跃 buffer 数与返回码，三者能区分生产端停了还是消费端没取。",
     ],
     sections: [
       {
@@ -827,7 +827,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
         "queueBuffer 时 FrameTimelineInfo 随 buffer 一起入队，SF 出队时读出并建立 SurfaceFrame，这是跨进程对账的关键。",
     },
     {
-      chapter: 1,
+      chapter: 0,
       keyPoint: 2,
       q: "expected 的推算会参考以下哪一项？",
       options: [
@@ -841,7 +841,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
         "expected 与刷新周期、链路延迟、frameInterval 和 buffer 到达时间有关，堆大小与存储速度不参与推算。",
     },
     {
-      chapter: 1,
+      chapter: 2,
       keyPoint: 3,
       q: "jankType 中 AppDeadlineMissed 表示？",
       options: [
@@ -870,7 +870,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
     },
     {
       kind: "integration",
-      chapter: 0,
+      chapter: 1,
       keyPoint: 5,
       q: "Perfetto 里大量帧只有 expected 没有 actual，最先应该怀疑？",
       options: [
@@ -910,7 +910,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
         "RenderThread 在 DrawFrame 中同步 RenderNode 并录制绘制命令，主线程只负责遍历与构建。",
     },
     {
-      chapter: 0,
+      chapter: 1,
       keyPoint: 1,
       q: "framestats 中 DrawStart 到 SyncQueued 这一段反映？",
       options: ["GPU 执行时间", "主线程绘制耗时", "合成耗时", "输入采样延迟"],
@@ -919,7 +919,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
         "这一段覆盖主线程的绘制与提交准备，GPU 执行要看 SwapBuffers 到 FrameCompleted。",
     },
     {
-      chapter: 1,
+      chapter: 0,
       keyPoint: 2,
       q: "dequeueBuffer 长时间阻塞通常说明？",
       options: [
@@ -933,7 +933,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
         "没有空槽才会阻塞，指向 SF 消费慢或在途帧过多；应用画得慢表现为 queue 之后长时间空等。",
     },
     {
-      chapter: 1,
+      chapter: 2,
       keyPoint: 3,
       q: "trace 里 doFrame 与 DrawFrame 都正常但帧仍迟到，应先查？",
       options: ["应用的锁竞争", "SF 的 composite 与 present", "图片解码线程", "Binder 线程池"],
@@ -972,7 +972,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
     },
     {
       kind: "integration",
-      chapter: 2,
+      chapter: 1,
       keyPoint: 6,
       q: "把 jank 帧按原因分组比按时间排序更有用，原因是？",
       options: [
@@ -1025,7 +1025,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
         "至少跨两拍，每拍 16.6 毫秒，合计约 33 毫秒；三缓冲与排队会把延迟继续推高。",
     },
     {
-      chapter: 1,
+      chapter: 0,
       keyPoint: 3,
       q: "相位偏移过小的直接后果是？",
       options: [
@@ -1054,7 +1054,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
     },
     {
       kind: "integration",
-      chapter: 0,
+      chapter: 1,
       keyPoint: 5,
       q: "120Hz 设备上按 16.6 毫秒计算 deadline，会出现？",
       options: [
@@ -1127,7 +1127,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
         "事务把图层的增删改打包，在同一个 vsync 一起生效，避免合成看到中间态。",
     },
     {
-      chapter: 1,
+      chapter: 2,
       keyPoint: 3,
       q: "queueBuffer 返回 STALE 说明？",
       options: [
@@ -1229,7 +1229,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
         "plane 数量有限，超出的图层只能由 GPU 先合成，格式与缩放限制也会触发回退。",
     },
     {
-      chapter: 1,
+      chapter: 0,
       keyPoint: 3,
       q: "SF 对 validate 返回的 changed composition types 应该？",
       options: [
@@ -1350,7 +1350,7 @@ export const FRAMEWORK_PLUS2_RENDER_B_CHECKS = {
     },
     {
       kind: "integration",
-      chapter: 0,
+      chapter: 1,
       keyPoint: 5,
       q: "应用请求 120Hz 但系统停在 60Hz，合理的处理是？",
       options: [
