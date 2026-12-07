@@ -10,7 +10,7 @@
 
 ![章节化阅读与知识点检查](docs/chapter-preview.png)
 
-![Native Lab 192 关与图解](docs/lab-preview.png)
+![Native Lab 216 关与图解](docs/lab-preview.png)
 
 > 仓库名 `cpp-ascend` 是项目早期名称，线上站点已更名为 **Native Atlas**。保留旧仓库地址是为了不破坏已有链接。
 
@@ -19,22 +19,22 @@
 Native Atlas 有两套互补的学习体系：
 
 1. **Native Atlas 知识图谱**：7 个领域、420 个面试级章节，覆盖 Android App、Jetpack、Framework、网络、IO/数据库、Kotlin/KMP/跨端、端侧 AI。每个章节都有机制讲解、真实故障、取舍、6 道面试追问、3 道自测和 3 道场景综合题。
-2. **Native Lab 可编译实验室**：192 个可编译关卡、670 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
+2. **Native Lab 可编译实验室**：216 个可编译关卡、790 个自动测试，覆盖 C++ Primer 深度的语言与标准库、ELF/链接/加载、Android NDK/JNI 和端侧推理内核。
 
-面试题库把两套体系里的 **2904 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
+面试题库把两套体系里的 **2952 道面试追问**聚合在一起，支持按领域筛选和关键词搜索。
 
 ## 内容规模
 
 - **7 个 Atlas 领域**
 - **420 个 Atlas 章节**
 - **18 个 Native Lab 模块**
-- **192 个 Native Lab 关卡**
-- **2904 道面试追问**
-- **384 道 Native Lab 自测 + 1260 道 Atlas 综合自测**
+- **216 个 Native Lab 关卡**
+- **2952 道面试追问**
+- **432 道 Native Lab 自测 + 1260 道 Atlas 综合自测**
 - **2940 个知识点检查**
 - **420 个章节综合场景测试**
-- **670 个自动测试**
-- **约 401 小时学习量**
+- **790 个自动测试**
+- **约 414 小时学习量**
 
 ## Native Atlas 领域
 
@@ -68,11 +68,11 @@ Framework 领域扩到 48 个章节，按 6 个模块组织：
 | 性能与 Android NDK | NEON、Gradle/CMake、JNI 数组/DirectBuffer、native 线程、内存与 profiling | 49–72 |
 | 端侧推理 | 张量、GEMM、卷积、量化、Softmax、融合、计算图、Attention、内存规划 | 73–96 |
 | 编译、链接与运行 | IR/优化、TLS/CRT、交叉编译、沙箱安全、ELF、动态链接、ABI | 97–120 |
-| 综合挑战 | JSON、分配器、线程池、JNI、符号化、Softmax、图执行、端到端推理 | 121–192 |
+| 综合挑战 | JSON、分配器、线程池、JNI、符号化、Softmax、图执行、端到端推理 | 121–216 |
 
 ## Native Lab：18 个模块 × 8 关
 
-Native Lab 也按同一结构扩到 192 关：
+Native Lab 也按同一结构扩到 216 关：
 
 - 18 个模块，每个模块 8 关
 - 每关 3 个自动测试 + 2 道自测 = 5 个交互单元
@@ -193,7 +193,7 @@ python3 -m http.server 4173
 ## 校验
 
 ```bash
-# 校验 192 个 Lab 参考实现与 670 个测试
+# 校验 216 个 Lab 参考实现与 790 个测试
 node scripts/validate.mjs
 
 # 校验 84 个 Atlas 章节、7 个领域、18 个 Lab 模块
@@ -213,7 +213,7 @@ native-atlas/
 │   ├── editor.js               # C++ 编辑器
 │   ├── data/
 │   │   ├── atlas/              # 7 个领域 × 8 个章节
-│   │   ├── curriculum.js       # 192 个 Lab 的模块编排
+│   │   ├── curriculum.js       # 216 个 Lab 的模块编排
 │   │   ├── *-extended.js       # 扩写的 Lab 课程
 │   │   └── ...
 │   └── styles.css

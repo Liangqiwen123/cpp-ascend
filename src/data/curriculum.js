@@ -30,13 +30,13 @@ export const CURRICULUM = {
       id: "modern-generics",
       title: "资源与泛型",
       summary: "所有权、移动语义、模板与标准算法",
-      lessons: ["smart-pointers", "move-semantics", "templates", "algorithms", "unique-ptr", "shared-weak", "template-specialization", "lambda-capture"],
+      lessons: ["smart-pointers", "move-semantics", "templates", "algorithms", "unique-ptr", "shared-weak", "template-specialization", "lambda-capture", "template-concepts", "variadic-templates", "sfinae", "type-traits", "range-algorithms", "policy-design", "allocator-aware", "small-buffer", "custom-deleter", "weak-ptr-cycle", "concept-overload", "compile-time-if"],
     },
     {
       id: "modern-errors",
       title: "错误与系统接口",
       summary: "异常、动态内存、文件流与并发",
-      lessons: ["exceptions", "dynamic-memory", "io-streams", "concurrency", "exception-safety", "optional-variant", "filesystem", "thread-sync"],
+      lessons: ["exceptions", "dynamic-memory", "io-streams", "concurrency", "exception-safety", "optional-variant", "filesystem", "thread-sync", "error-code", "expected-error", "nothrow-move", "resource-leak", "deadlock", "condition-variable", "atomic-memory-order", "thread-pool", "filesystem-error", "async-future", "stop-token", "sanitizer-exception"],
     },
   ],
   android: [

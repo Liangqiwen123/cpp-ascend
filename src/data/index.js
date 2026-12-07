@@ -18,6 +18,14 @@ import { MODERN_LAB_PLUS2_A_LESSONS } from "./modern-lab-plus2-a.js";
 import { MODERN_LAB_PLUS2_B_LESSONS } from "./modern-lab-plus2-b.js";
 import { MODERN_LAB_PLUS2_C_LESSONS } from "./modern-lab-plus2-c.js";
 import { MODERN_LAB_PLUS2_D_LESSONS } from "./modern-lab-plus2-d.js";
+import { MODERN_LAB_PLUS2_E_LESSONS } from "./modern-lab-plus2-e.js";
+import { MODERN_LAB_PLUS2_F_LESSONS } from "./modern-lab-plus2-f.js";
+import { MODERN_LAB_PLUS2_G_LESSONS } from "./modern-lab-plus2-g.js";
+import { MODERN_LAB_PLUS2_H_LESSONS } from "./modern-lab-plus2-h.js";
+import { MODERN_LAB_PLUS2_I_LESSONS } from "./modern-lab-plus2-i.js";
+import { MODERN_LAB_PLUS2_J_LESSONS } from "./modern-lab-plus2-j.js";
+import { MODERN_LAB_PLUS2_K_LESSONS } from "./modern-lab-plus2-k.js";
+import { MODERN_LAB_PLUS2_L_LESSONS } from "./modern-lab-plus2-l.js";
 import { MODERN_LESSONS } from "./modern.js";
 import { MODERN_EXTENDED_LESSONS } from "./modern-extended.js";
 import { MODERN_PLUS_A_LESSONS } from "./modern-plus-a.js";
@@ -70,6 +78,14 @@ const RAW_LESSONS = [
   ...MODERN_LAB_PLUS2_B_LESSONS,
   ...MODERN_LAB_PLUS2_C_LESSONS,
   ...MODERN_LAB_PLUS2_D_LESSONS,
+  ...MODERN_LAB_PLUS2_E_LESSONS,
+  ...MODERN_LAB_PLUS2_F_LESSONS,
+  ...MODERN_LAB_PLUS2_G_LESSONS,
+  ...MODERN_LAB_PLUS2_H_LESSONS,
+  ...MODERN_LAB_PLUS2_I_LESSONS,
+  ...MODERN_LAB_PLUS2_J_LESSONS,
+  ...MODERN_LAB_PLUS2_K_LESSONS,
+  ...MODERN_LAB_PLUS2_L_LESSONS,
   ...ANDROID_LESSONS,
   ...ANDROID_EXTENDED_LESSONS,
   ...ANDROID_LAB_PLUS_A_LESSONS,
